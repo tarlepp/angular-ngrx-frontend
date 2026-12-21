@@ -38,16 +38,20 @@
 
 set -euo pipefail
 
-if [ -n "${NO_COLOR:-}" ]; then
+if [ -n "${NO_COLOR:-}" ] || [ "${COLOR:-auto}" = never ] || {
+    [ "${COLOR:-auto}" != always ] && { [ ! -t 1 ] || [ "${TERM:-}" = dumb ]; }
+}; then
     RED=''
     GREEN=''
     YELLOW=''
+    BLUE=''
     BOLD=''
     NC=''
 else
     RED=$'\033[0;31m'
     GREEN=$'\033[0;32m'
     YELLOW=$'\033[1;33m'
+    BLUE=$'\033[0;34m'
     BOLD=$'\033[1m'
     NC=$'\033[0m'
 fi
@@ -909,7 +913,7 @@ manifest_head() {
 }
 
 # Print available update for image reference.
-# Usage: print_update <type> <version> <reference>
+# Usage: print_update <type> <version> <reference> <current version>
 # Sets: UPDATE_PIN to pin reference, or to reference with problem description
 print_update() {
     local digest result=0 problem=""
@@ -938,11 +942,13 @@ print_update() {
 
     if [ -z "$problem" ]; then
         UPDATE_PIN="${3}@${digest}"
-        printf '  %sUPDATE%s %-5s %s\n' "$YELLOW" "$NC" "$1" "$2"
-        printf '         FROM %s\n' "$UPDATE_PIN"
+        printf '    %s[UPDATE]%s %-5s %s -> %s\n' "$YELLOW" "$NC" "$1" "$4" "$2"
+        printf '      FROM %s\n' "$UPDATE_PIN"
     else
         UPDATE_PIN="${3} (${problem})"
-        printf '  %sUPDATE%s %-5s %s %s(%s)%s\n' "$YELLOW" "$NC" "$1" "$2" "$RED" "$problem" "$NC"
+        PIN_FAILURES=$((PIN_FAILURES + 1))
+        printf '    %s[UPDATE]%s %-5s %s -> %s\n' "$YELLOW" "$NC" "$1" "$4" "$2"
+        printf '      %s[FAIL]%s %s: %s\n' "$RED" "$NC" "$3" "$problem"
     fi
 }
 
@@ -978,13 +984,15 @@ check_dockerfile_updates() {
 
         [ "$is_stage" -eq 1 ] && continue
 
-        printf '  line %s: %s\n' "$line_number" "$ref"
+        CHECKED=$((CHECKED + 1))
+        printf '\n  %s (line %s)\n' "${ref%@*}" "$line_number"
 
         parse_image_ref "$ref"
         name="$(image_repository "$ref")"
 
         if ! [[ "$REF_TAG" =~ $semver ]]; then
-            printf '  %sSKIP%s   Tag "%s" is not a semver version (X.Y.Z[-suffix])\n' "$YELLOW" "$NC" "${REF_TAG:-<none>}"
+            printf '    %s[SKIP]%s Tag "%s" is not a semver version (X.Y.Z[-suffix])\n' "$YELLOW" "$NC" "${REF_TAG:-<none>}"
+            SKIPPED=$((SKIPPED + 1))
             continue
         fi
 
@@ -1013,7 +1021,7 @@ check_dockerfile_updates() {
                     problem="Could not list tags of ${key}"
                 fi
 
-                printf '  %sFAIL%s   %s\n' "$RED" "$NC" "$problem"
+                printf '    %s[FAIL]%s %s\n' "$RED" "$NC" "$problem"
                 github_annotation error "$file" "$line_number" "Base image update check failed" "${ref}: ${problem}"
                 UPDATE_ROWS+=("| \`${file}\` | ${line_number} | \`${ref}\` | :x: ${problem} |")
                 FAILED=$((FAILED + 1))
@@ -1051,7 +1059,7 @@ check_dockerfile_updates() {
         [ "$latest_major" = "$latest_patch" ] || [ "$latest_major" = "$latest_minor" ] && latest_major=""
 
         if [ -z "${latest_patch}${latest_minor}${latest_major}" ]; then
-            printf '  %sOK%s     Up to date (%s)\n' "$GREEN" "$NC" "$version"
+            printf '    %s[OK]%s Up to date\n' "$GREEN" "$NC"
             UPDATE_ROWS+=("| \`${file}\` | ${line_number} | \`${ref}\` | :white_check_mark: Up to date |")
             continue
         fi
@@ -1068,7 +1076,7 @@ check_dockerfile_updates() {
 
             [ -n "$candidate" ] || continue
 
-            print_update "$type" "$candidate" "${name}:${prefix}${candidate}${suffix}"
+            print_update "$type" "$candidate" "${name}:${prefix}${candidate}${suffix}" "$version"
             pins+=("${type} ${candidate}: FROM ${UPDATE_PIN}")
             UPDATE_ROWS+=("| \`${file}\` | ${line_number} | \`${ref}\` | :x: ${type} ${candidate}: \`FROM ${UPDATE_PIN}\` |")
         done
@@ -1091,8 +1099,14 @@ write_updates_summary() {
         github_summary ":x: **Could not check ${FAILED} base image(s).**" ""
     fi
 
+    if [ "$PIN_FAILURES" -gt 0 ]; then
+        github_summary ":x: **Could not resolve ${PIN_FAILURES} update pin(s).** See the check output for details." ""
+    fi
+
     if [ "$UPDATES" -gt 0 ]; then
         github_summary ":x: **${UPDATES} base image(s) have newer versions.** Update \`FROM\` lines with the pin references below, see $(doc_link)." ""
+    elif [ "$SKIPPED" -gt 0 ]; then
+        github_summary ":warning: ${SKIPPED} base image(s) skipped; no updates found among completed checks." ""
     elif [ "$FAILED" -eq 0 ]; then
         github_summary ":white_check_mark: All base images are up to date." ""
     fi
@@ -1114,6 +1128,9 @@ command_updates() {
     declare -g UPDATES=0
     declare -g FAILED=0
     declare -g RATE_LIMITED=0
+    declare -g CHECKED=0
+    declare -g SKIPPED=0
+    declare -g PIN_FAILURES=0
 
     files=(Dockerfile docker/**/Dockerfile docker/**/Dockerfile.*)
 
@@ -1122,7 +1139,7 @@ command_updates() {
         exit 1
     fi
 
-    info "OK" "Checking base image updates of ${#files[@]} Dockerfiles"
+    printf '%s[RUN]%s Docker base image version checks (%s Dockerfiles)\n' "$BLUE" "$NC" "${#files[@]}"
     printf '\n'
 
     for file in "${files[@]}"; do
@@ -1135,19 +1152,32 @@ command_updates() {
 
     write_updates_summary
 
-    if [ "$FAILED" -gt 0 ]; then
-        error "Could not check ${FAILED} base image(s)"
-    fi
+    printf '%sSummary%s\n' "$BOLD" "$NC"
+    printf '  %-22s %s\n' \
+        'Base image references:' "$CHECKED" \
+        'Up to date:' "$((CHECKED - SKIPPED - FAILED - UPDATES))" \
+        'Updates available:' "$UPDATES" \
+        'Failed checks:' "$FAILED" \
+        'Unresolved pins:' "$PIN_FAILURES" \
+        'Skipped:' "$SKIPPED"
+    printf '\n'
 
-    if [ "$UPDATES" -gt 0 ]; then
-        error "${UPDATES} base image(s) have newer versions, update FROM lines with the pin references above"
-    fi
-
-    if [ "$FAILED" -gt 0 ] || [ "$UPDATES" -gt 0 ]; then
+    if [ "$FAILED" -gt 0 ] || [ "$PIN_FAILURES" -gt 0 ]; then
+        printf '%s[FAIL]%s %s base image check(s) failed; %s update pin(s) unresolved; %s base image(s) have updates\n' \
+            "$RED" "$NC" "$FAILED" "$PIN_FAILURES" "$UPDATES" >&2
         exit 1
     fi
 
-    info "OK" "All base images are up to date"
+    if [ "$UPDATES" -gt 0 ]; then
+        warning "WARN" "${UPDATES} base image(s) have newer versions; update FROM lines with the pin references above"
+        exit 1
+    fi
+
+    if [ "$SKIPPED" -gt 0 ]; then
+        warning "SKIP" "${SKIPPED} base image(s) skipped; no updates found among completed checks"
+    else
+        info "OK" "All base images are up to date"
+    fi
 }
 
 command_platforms() {

@@ -144,8 +144,8 @@ Dockerfile, run `make docker-image-verify-pins` from the Docker host.
 The root Dockerfile pins the Node dependency and development images and the
 nginx production image to multi-platform index digests. Keep the Node versions
 aligned between those stages and retain the explicit Debian variant when
-updating them. Check the nginx image's Alpine package versions before changing
-its tag or digest, since the production stage also pins runtime packages.
+updating them. The production stage upgrades BusyBox packages from Alpine's
+repositories to pick up security fixes not yet included in the nginx image.
 
 The existing GitHub Actions workflow builds an image for its runner's platform;
 the helper's multi-platform push command is a manual publishing tool and does

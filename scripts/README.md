@@ -118,6 +118,10 @@ make docker-build-multi-platform PLATFORMS=linux/amd64,linux/arm64 TAG=ghcr.io/O
 See `doc/DOCKER_MULTI_PLATFORM.md` for command parameters, registry publishing,
 and base-image pinning guidance.
 
+Run the output regression checks on the Docker host with
+`bash scripts/tests/docker-images.sh`. They require `jq` and use isolated
+Docker/registry stubs without network requests or a running Docker daemon.
+
 ### Project stats script [ᐞ](#table-of-contents)
 
 <a id="project-stats-script"></a>

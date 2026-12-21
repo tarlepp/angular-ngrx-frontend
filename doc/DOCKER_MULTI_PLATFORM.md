@@ -61,6 +61,16 @@ example `-trixie-slim`). Each update includes a ready-to-use `FROM` pin
 reference with its multi-platform index digest. Tags that are not semver
 versions, such as `latest`, are skipped. This command requires `curl` and `jq`.
 
+Terminal output groups readable image tags and line numbers by Dockerfile,
+with `[OK]`, `[UPDATE]`, `[SKIP]`, and `[FAIL]` labels and a final count of base
+image references by outcome. Current digest pins are omitted from the headings;
+replacement `FROM` references still include the complete digest for copying.
+Available updates finish with `[WARN]`, while lookup or pin-resolution errors
+finish with `[FAIL]`. Unresolved replacement pins are counted separately.
+Colors are enabled automatically for terminal output and disabled when piped
+or redirected. Set `COLOR=always` to force colors or `COLOR=never` to disable
+them; a non-empty `NO_COLOR` always disables colors.
+
 The command exits with status `1` when any update is available or an image
 cannot be checked, and with `0` when all base images are up to date. The CI
 workflow runs the same check (`./scripts/docker-images.sh updates`), so a new
@@ -134,8 +144,8 @@ Dockerfile, run `make docker-image-verify-pins` from the Docker host.
 The root Dockerfile pins the Node dependency and development images and the
 nginx production image to multi-platform index digests. Keep the Node versions
 aligned between those stages and retain the explicit Debian variant when
-updating them. Check the nginx image's Alpine package versions before changing
-its tag or digest, since the production stage also pins runtime packages.
+updating them. The production stage upgrades BusyBox packages from Alpine's
+repositories to pick up security fixes not yet included in the nginx image.
 
 The existing GitHub Actions workflow builds an image for its runner's platform;
 the helper's multi-platform push command is a manual publishing tool and does

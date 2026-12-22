@@ -211,6 +211,7 @@ What it does:
 * Resolves the full commit SHA for discovered updates.
 * Shows summary output and source lines for each finding.
 * Reports discovery warnings such as unpinned refs.
+* Reports failed or incomplete release tag and commit SHA lookups.
 * Detects "same version, new SHA" refreshes when a tag is repointed or an
   annotated tag resolves to a new commit.
 
@@ -233,6 +234,7 @@ UPDATE AVAILABLE: actions/setup-node
 ================================================================================
 Total actions checked:   7
 Discovery warnings:      0
+Lookup failures:         0
 Up-to-date:              5
 Updates available:       2
 ```
@@ -242,6 +244,11 @@ Exit codes:
 * `0`: no discovery warnings and no updates.
 * `1`: updates are available.
 * `2`: discovery warnings found.
+* `3`: a release tag or commit SHA lookup failed or returned no usable result.
+  This takes precedence over updates and discovery warnings.
+
+The `make check-action-updates` wrapper displays codes `1` and `2` as
+informational findings, but fails when a lookup returns code `3`.
 
 Use in CI:
 

@@ -37,15 +37,39 @@ scenario = os.environ["SCENARIO"]
 old = "a" * 40
 new = "b" * 40
 if args == ["ls-remote", "--tags", "--refs", url]:
+    if scenario == "list-failure":
+        print("simulated tag listing failure", file=sys.stderr)
+        sys.exit(1)
+    if scenario == "one-version-fails":
+        with open(os.environ["GIT_CALL_LOG"]) as log:
+            listings = sum("--refs " in line for line in log)
+        if listings == 2:
+            sys.exit(1)
+    if scenario == "list-empty":
+        sys.exit(0)
+    if scenario == "list-nonversion":
+        print(old + "\\trefs/tags/latest")
+        sys.exit(0)
     print(old + "\\trefs/tags/v1.2.3")
-    if scenario == "update":
+    if scenario in ("update", "one-version-fails"):
         print(new + "\\trefs/tags/v1.3.0")
-elif args == ["ls-remote", "--tags", url, "refs/tags/v1.3.0^{}"] and scenario == "update":
+elif args == ["ls-remote", "--tags", url, "refs/tags/v1.3.0^{}"] and scenario in ("update", "one-version-fails"):
     print(new + "\\trefs/tags/v1.3.0^{}")
 elif args == ["ls-remote", "--tags", url, "refs/tags/v1.2.3^{}"]:
+    if scenario == "peeled-failure":
+        print("simulated peeled tag failure", file=sys.stderr)
+        sys.exit(1)
     if scenario == "refresh":
         print(new + "\\trefs/tags/v1.2.3^{}")
 elif args == ["ls-remote", "--tags", url, "refs/tags/v1.2.3"]:
+    if scenario == "direct-failure":
+        print("simulated direct tag failure", file=sys.stderr)
+        sys.exit(1)
+    if scenario == "direct-empty":
+        sys.exit(0)
+    if scenario == "invalid-sha":
+        print("invalid\\trefs/tags/v1.2.3")
+        sys.exit(0)
     print(old + "\\trefs/tags/v1.2.3")
 else:
     sys.exit(1)
@@ -147,6 +171,86 @@ else:
         self.assertIn("v1.2.3 (up-to-date)", result.stdout)
         self.assertIn("refs/tags/v1.2.3^{}", self.log.read_text(encoding="utf-8"))
         self.assertIn("refs/tags/v1.2.3\n", self.log.read_text(encoding="utf-8"))
+
+    def test_failed_or_missing_tag_list_is_an_incomplete_check(self):
+        self.workflow.write_text(
+            f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n",
+            encoding="utf-8",
+        )
+        for scenario in ("list-failure", "list-empty", "list-nonversion"):
+            with self.subTest(scenario=scenario):
+                result = self.run_checker(scenario=scenario)
+                self.assertEqual(result.returncode, 3)
+                self.assertIn("Unable to retrieve a release tag for actions/checkout", result.stderr)
+                self.assertIn("Lookup failures:         1", result.stdout)
+                self.assertNotIn("All actions are up-to-date!", result.stdout)
+                if scenario == "list-failure":
+                    self.assertIn("simulated tag listing failure", result.stderr)
+
+    def test_failed_or_missing_tag_resolution_is_an_incomplete_check(self):
+        self.workflow.write_text(
+            f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n",
+            encoding="utf-8",
+        )
+        for scenario in ("peeled-failure", "direct-failure", "direct-empty", "invalid-sha"):
+            with self.subTest(scenario=scenario):
+                result = self.run_checker(scenario=scenario)
+                self.assertEqual(result.returncode, 3)
+                self.assertIn("Unable to resolve the commit SHA for actions/checkout", result.stderr)
+                self.assertIn("Lookup failures:         1", result.stdout)
+                self.assertNotIn("All actions are up-to-date!", result.stdout)
+                if scenario == "peeled-failure":
+                    calls = self.log.read_text(encoding="utf-8").splitlines()
+                    self.assertFalse(any(line.endswith("refs/tags/v1.2.3") for line in calls))
+
+    def test_lookup_failure_takes_precedence_over_updates_and_discovery_warnings(self):
+        self.workflow.write_text(
+            f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n"
+            "  - uses: other/action@v2.0.0\n",
+            encoding="utf-8",
+        )
+
+        result = self.run_checker(scenario="update")
+
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("v1.2.3 -> v1.3.0", result.stdout)
+        self.assertIn("Unpinned action reference", result.stderr)
+        self.assertIn("Unable to retrieve a release tag for other/action", result.stderr)
+        self.assertNotIn("All actions are up-to-date!", result.stdout)
+
+    def test_update_and_lookup_failure_for_versions_of_the_same_action(self):
+        self.workflow.write_text(
+            f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n"
+            f"  - uses: actions/checkout@{NEW_SHA} # v1.1.0\n",
+            encoding="utf-8",
+        )
+
+        result = self.run_checker(scenario="one-version-fails")
+
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("UPDATE AVAILABLE: actions/checkout", result.stdout)
+        self.assertIn("(unable to fetch)", result.stdout)
+        self.assertIn("Unable to retrieve a release tag for actions/checkout", result.stderr)
+        self.assertIn("Updates available:       1", result.stdout)
+        self.assertNotIn("All actions are up-to-date!", result.stdout)
+
+    def test_make_target_propagates_lookup_failures(self):
+        self.workflow.write_text(
+            f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n",
+            encoding="utf-8",
+        )
+
+        result = subprocess.run(
+            ["make", "-C", str(SCRIPT.parents[1]), "INSIDE_DOCKER=1", "check-action-updates"],
+            env={**self.env, "SCENARIO": "list-failure"},
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Unable to retrieve a release tag for actions/checkout", result.stderr)
+        self.assertNotIn("All actions are up-to-date!", result.stdout)
 
 
 if __name__ == "__main__":

@@ -421,6 +421,7 @@ The main GitHub Actions workflow in `.github/workflows/main.yml` currently runs:
 * markdown documentation linting
 * GitHub Actions workflow validation
 * headless Karma unit tests
+* GitHub Actions update-checker regression tests
 * translation extraction drift checks
 * untranslated text tag checks
 * Docker base image update checks (`./scripts/docker-images.sh updates`)

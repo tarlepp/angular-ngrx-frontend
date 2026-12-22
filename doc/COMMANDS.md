@@ -79,11 +79,16 @@ make lint               # Run TypeScript, SCSS, and Markdown linting
 make lint-ts            # Run Angular/TypeScript linting
 make lint-scss          # Run SCSS linting with stylelint
 make lint-md            # Run markdownlint for all tracked Markdown files
+make lint-workflows     # Validate GitHub Actions workflows with actionlint
 make fix                # Run TypeScript, SCSS, and Markdown auto-fixes
 make fix-ts             # Run Angular/TypeScript lint fixes
 make fix-scss           # Run SCSS auto-fixes with stylelint
 make fix-md             # Run markdownlint auto fixes for tracked Markdown files
 ```
+
+Workflow validation downloads a checksum-pinned Linux actionlint release and
+requires network access. Run it inside the development container; from the host,
+`make lint-workflows` delegates to the running `node` container.
 
 ### Translations [ᐞ](#table-of-contents)
 

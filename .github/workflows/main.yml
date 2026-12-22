@@ -65,6 +65,17 @@ jobs:
       - name: Run `yarn lint:md`
         run: yarn lint:md
 
+  lint-workflows:
+    name: Validate GitHub Actions workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - *checkout_step
+
+      - name: Run workflow validation
+        run: bash scripts/lint-workflows.sh
+
   check-translations:
     name: Check that translations are up-to-date
     runs-on: ubuntu-24.04
@@ -112,6 +123,7 @@ jobs:
       - lint-typescript
       - lint-scss
       - lint-documentation
+      - lint-workflows
       - check-translations
       - check-untranslated-text-tags
       - check-docker-base-image-updates

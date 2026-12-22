@@ -383,6 +383,7 @@ yarn lint:ts
 yarn lint:scss
 yarn lint:md
 make lint # Runs lint:ts, lint:scss, and lint:md
+make lint-workflows # Validates GitHub Actions workflows
 
 # Auto-fixing
 yarn fix:ts
@@ -418,6 +419,7 @@ The main GitHub Actions workflow in `.github/workflows/main.yml` currently runs:
 * TypeScript linting
 * SCSS linting
 * markdown documentation linting
+* GitHub Actions workflow validation
 * translation extraction drift checks
 * untranslated text tag checks
 * Docker base image update checks (`./scripts/docker-images.sh updates`)

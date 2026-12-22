@@ -36,6 +36,7 @@ matching skill does not waive repository rules or required validation.
 | [update-github-actions](update-github-actions/SKILL.md) | Reviewing or updating pinned GitHub Actions. |
 | [update-github-workflows](update-github-workflows/SKILL.md) | Changing GitHub Actions workflow behavior or shared setup. |
 | [fix-cve](fix-cve/SKILL.md) | Remediating reported dependency or image vulnerabilities. |
+| [update-localization](update-localization/SKILL.md) | Changing translations, supported languages, locales, or timezones. |
 | [plan-pull-requests](plan-pull-requests/SKILL.md) | Choosing a direct, independent, or stacked pull request structure. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

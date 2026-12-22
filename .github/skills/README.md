@@ -38,6 +38,7 @@ matching skill does not waive repository rules or required validation.
 | [fix-cve](fix-cve/SKILL.md) | Remediating reported dependency or image vulnerabilities. |
 | [update-localization](update-localization/SKILL.md) | Changing translations, supported languages, locales, or timezones. |
 | [update-application-configuration](update-application-configuration/SKILL.md) | Changing frontend runtime or build-time configuration. |
+| [implement-frontend-authentication](implement-frontend-authentication/SKILL.md) | Changing frontend login, authentication, role guards, or token handling. |
 | [update-docker-environment](update-docker-environment/SKILL.md) | Changing Docker development, runtime, Compose, or Dev Container behavior. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

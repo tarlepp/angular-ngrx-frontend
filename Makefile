@@ -105,11 +105,12 @@ else
 	$(WARNING_DOCKER)
 endif
 
-lint: ## Lint TypeScript, SCSS, and Markdown files
+lint: ## Lint TypeScript, SCSS, Markdown, and skill documentation
 ifeq ($(INSIDE_DOCKER), 1)
 	@make lint-ts
 	@make lint-scss
 	@make lint-md
+	@make check-skills
 else ifeq ($(strip $(IS_RUNNING)),)
 	$(WARNING_DOCKER)
 else
@@ -148,6 +149,28 @@ else ifeq ($(strip $(IS_RUNNING)),)
 else
 	$(NOTICE_HOST)
 	@HOST_UID=$(HOST_UID) HOST_GID=$(HOST_GID) docker compose exec node make lint-md
+endif
+
+check-skills: ## Check skill metadata, index entries, and links
+ifeq ($(INSIDE_DOCKER), 1)
+	@yarn lint:skills
+else ifeq ($(strip $(IS_RUNNING)),)
+	$(WARNING_DOCKER)
+	@exit 1
+else
+	$(NOTICE_HOST)
+	@HOST_UID=$(HOST_UID) HOST_GID=$(HOST_GID) docker compose exec node make check-skills
+endif
+
+test-skills: ## Run skill validation regression tests
+ifeq ($(INSIDE_DOCKER), 1)
+	@yarn test:skills
+else ifeq ($(strip $(IS_RUNNING)),)
+	$(WARNING_DOCKER)
+	@exit 1
+else
+	$(NOTICE_HOST)
+	@HOST_UID=$(HOST_UID) HOST_GID=$(HOST_GID) docker compose exec node make test-skills
 endif
 
 lint-workflows: ## Validate GitHub Actions workflows

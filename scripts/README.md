@@ -14,6 +14,7 @@ This directory contains different scripts that are used during development.
     * [Project stats script](#project-stats-script)
     * [GitHub Actions update checker](#github-actions-update-checker)
     * [GitHub Actions workflow validation](#github-actions-workflow-validation)
+    * [AI skill validation](#ai-skill-validation)
     * [Skill PR conflict automation](#skill-pr-conflict-automation)
 
 ## Resources [ᐞ](#table-of-contents)
@@ -30,6 +31,8 @@ This directory contains different scripts that are used during development.
   * Check for updates to pinned GitHub Actions
 * [GitHub Actions workflow validation](#github-actions-workflow-validation)
   * Validate workflows using a checksum-pinned actionlint release
+* [AI skill validation](#ai-skill-validation)
+  * Check skill metadata, index entries, and local links
 * [Skill PR conflict automation](#skill-pr-conflict-automation)
   * Resolve narrowly scoped skill-index conflicts in eligible pull requests
 
@@ -199,6 +202,22 @@ It requires network access and supports Linux amd64 and arm64.
 Optional workflow paths may be passed to the script to check specific files.
 ShellCheck and pyflakes integration is disabled for consistent results across
 environments.
+
+### AI skill validation [ᐞ](#table-of-contents)
+
+<a id="ai-skill-validation"></a>
+
+Run `make check-skills` and `make test-skills` from the host with the Node
+development container running, or run `yarn lint:skills` and `yarn test:skills`
+inside the container. `scripts/check-skills.cjs` checks YAML front matter,
+skill names and descriptions, index coverage, and local inline links and
+Markdown anchors in `.github/skills/`. It ignores external links and code
+examples; it does not verify client discovery or delegation. The regression
+tests use temporary fixtures and do not contact external services.
+
+The checker defaults to the repository root and accepts `--root DIRECTORY` for
+an alternate checkout or fixture. It exits with `0` on success, `1` for
+validation failures, and `2` for invalid command-line arguments.
 
 ### Skill PR conflict automation [ᐞ](#table-of-contents)
 

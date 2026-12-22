@@ -67,6 +67,7 @@ TOTAL=0
 CURRENT=0
 OUTDATED=0
 DISCOVERY_WARNINGS=0
+LOOKUP_FAILURES=0
 
 print_separator() {
     printf '%s=================================================================================%s\n' "$BLUE" "$NC"
@@ -268,39 +269,39 @@ print_current_pins_markdown() {
 get_latest_compatible_release() {
     local action="$1"
     local current_version="$2"
-    local tags latest repo_path
+    local refs tags latest repo_path
 
     # Extract owner/repo (first two parts) for git ls-remote, handles both:
     # - actions/checkout
     # - github/codeql-action/init
     repo_path=$(printf '%s\n' "$action" | cut -d/ -f1-2)
 
-    tags=$($TIMEOUT_BIN 10 $GIT_BIN ls-remote --tags --refs "https://github.com/$repo_path.git" 2>/dev/null | awk '{print $2}' | sed 's#refs/tags/##')
-
-    if [ -z "$tags" ]; then
-        printf '\n'
-        return
-    fi
+    refs=$("$TIMEOUT_BIN" 10 "$GIT_BIN" ls-remote --tags --refs "https://github.com/$repo_path.git") || return 1
+    tags=$(printf '%s\n' "$refs" | awk '{print $2}' | sed 's#refs/tags/##')
 
     # Get the absolute latest version tag (semver-like only, at least X.Y to exclude
     # floating major alias tags like v1, v2 and non-version tags like "verbose")
     latest=$(printf '%s\n' "$tags" | grep -E '^v?[0-9]+\.[0-9]+' | sort -V | tail -n 1)
 
+    [ -n "$latest" ] || return 1
     printf '%s\n' "$latest"
 }
 
 resolve_tag_commit_sha() {
     local repo_path="$1"
     local tag="$2"
-    local sha
+    local refs sha
 
     # Prefer peeled tag SHA (commit), fallback to direct ref for lightweight tags.
-    sha=$($TIMEOUT_BIN 10 $GIT_BIN ls-remote --tags "https://github.com/$repo_path.git" "refs/tags/$tag^{}" 2>/dev/null | awk '{print $1}')
+    refs=$("$TIMEOUT_BIN" 10 "$GIT_BIN" ls-remote --tags "https://github.com/$repo_path.git" "refs/tags/$tag^{}") || return 1
+    sha=$(printf '%s\n' "$refs" | awk '{print $1}')
 
     if [ -z "$sha" ]; then
-        sha=$($TIMEOUT_BIN 10 $GIT_BIN ls-remote --tags "https://github.com/$repo_path.git" "refs/tags/$tag" 2>/dev/null | awk '{print $1}')
+        refs=$("$TIMEOUT_BIN" 10 "$GIT_BIN" ls-remote --tags "https://github.com/$repo_path.git" "refs/tags/$tag") || return 1
+        sha=$(printf '%s\n' "$refs" | awk '{print $1}')
     fi
 
+    printf '%s\n' "$sha" | grep -Eq '^[0-9a-f]{40}$' || return 1
     printf '%s\n' "$sha"
 }
 
@@ -362,10 +363,10 @@ for repo_name in $(printf '%s\n' "${!repo_versions[@]}" | sort); do
         current_version="${ACTIONS[$action_key]}"
         ((TOTAL++))
 
-        latest=$(get_latest_compatible_release "$repo_name" "$current_version")
-
-        if [ -z "$latest" ] || [ "$latest" = "null" ]; then
-            versions_info+=("$current_version||unable||")
+        if ! latest=$(get_latest_compatible_release "$repo_name" "$current_version"); then
+            printf '%sUnable to retrieve a release tag for %s (%s).%s\n' "$RED" "$repo_name" "$current_version" "$NC" >&2
+            ((LOOKUP_FAILURES++))
+            versions_info+=("${current_version}	unable	")
             continue
         fi
 
@@ -373,10 +374,10 @@ for repo_name in $(printf '%s\n' "${!repo_versions[@]}" | sort); do
         current_normalized="${current_version#v}"
 
         repo_path=$(printf '%s\n' "$repo_name" | cut -d/ -f1-2)
-        sha=$(resolve_tag_commit_sha "$repo_path" "$latest")
-
-        if [ -z "$sha" ]; then
-            versions_info+=("$current_version||error||")
+        if ! sha=$(resolve_tag_commit_sha "$repo_path" "$latest"); then
+            printf '%sUnable to resolve the commit SHA for %s (%s).%s\n' "$RED" "$repo_name" "$latest" "$NC" >&2
+            ((LOOKUP_FAILURES++))
+            versions_info+=("${current_version}	error	")
             continue
         fi
 
@@ -471,6 +472,7 @@ done
 print_centered_banner "Summary"
 printf 'Total actions checked:   %s\n' "$TOTAL"
 printf 'Discovery warnings:      %s%s%s\n' "$YELLOW" "$DISCOVERY_WARNINGS" "$NC"
+printf 'Lookup failures:         %s%s%s\n' "$RED" "$LOOKUP_FAILURES" "$NC"
 printf 'Up-to-date:              %s%s%s\n' "$GREEN" "$CURRENT" "$NC"
 printf 'Updates available:       %s%s%s\n' "$RED" "$OUTDATED" "$NC"
 printf '\n'
@@ -482,6 +484,12 @@ if [ $OUTDATED -gt 0 ]; then
     printf '3. Test changes in a feature branch\n'
     printf '4. Create a PR and verify CI passes\n'
     printf '\n'
+fi
+
+if [ "$LOOKUP_FAILURES" -gt 0 ]; then
+    printf '%sAction lookups failed. Results are incomplete; retry the check.%s\n' "$RED" "$NC"
+    printf '\n'
+    exit 3
 fi
 
 if [ "$DISCOVERY_WARNINGS" -gt 0 ]; then

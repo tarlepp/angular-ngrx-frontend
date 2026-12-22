@@ -170,6 +170,11 @@ Exit codes:
 * `0` = no discovery issues and no updates found
 * `1` = updates available
 * `2` = discovery issues found (for example unpinned refs or conflicting versions)
+* `3` = release tag or commit SHA lookup failed or returned no usable result;
+  takes precedence over updates and discovery issues
+
+The Make target displays codes `1` and `2` as informational findings, but fails
+on lookup errors.
 
 ### GitHub Actions workflow validation [ᐞ](#table-of-contents)
 

@@ -209,13 +209,14 @@ and can also be run manually from the default branch. It does not merge PRs.
 PRs that change the automation run its isolated tests without receiving the
 app token.
 
-Before enabling it, create a dedicated GitHub App, install it only on this
-repository, and grant repository **Contents: read and write** and
-**Pull requests: read** permissions. Set repository variable
-`SKILL_PR_UPDATE_APP_CLIENT_ID` to its client ID and repository secret
-`SKILL_PR_UPDATE_APP_PRIVATE_KEY` to its private key. Configure these before
-merging the workflow; otherwise the update job fails and must be rerun after
-setup. App-authenticated pushes can trigger normal PR checks.
+The workflow uses the existing Docker image updater GitHub App credentials:
+repository variable `DOCKER_IMAGE_UPDATE_APP_CLIENT_ID` and repository secret
+`DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY`. The app must be installed on this
+repository with **Contents: read and write** and at least **Pull requests:
+read** permissions. The generated token is restricted to this repository and
+those permissions. Both workflows share the app identity and private key, so
+changes to either credential affect both. App-authenticated pushes can trigger
+normal PR checks.
 
 Only same-repository PRs adding skill files and their matching index rows are
 eligible. The automation never checks out or executes PR code. It preserves

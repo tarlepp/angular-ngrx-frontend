@@ -4,14 +4,11 @@
 name: CI
 
 on:
-  # Trigger the workflow on push or pull request,
-  # but only for the master branch
+  # Run on master pushes and pull requests to any branch, including stack layers.
   push:
     branches:
       - master
   pull_request:
-    branches:
-      - master
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -76,6 +73,20 @@ jobs:
       - name: Run workflow validation
         run: bash scripts/lint-workflows.sh
 
+  test-unit:
+    name: Run unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - *checkout_step
+
+      - name: Setup Node + Corepack + Yarn deps
+        uses: ./.github/actions/setup-yarn
+
+      - name: Run headless unit tests
+        run: yarn test --watch=false --browsers=ChromeHeadless
+
   check-translations:
     name: Check that translations are up-to-date
     runs-on: ubuntu-24.04
@@ -124,6 +135,7 @@ jobs:
       - lint-scss
       - lint-documentation
       - lint-workflows
+      - test-unit
       - check-translations
       - check-untranslated-text-tags
       - check-docker-base-image-updates

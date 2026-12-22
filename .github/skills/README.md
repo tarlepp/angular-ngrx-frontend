@@ -44,6 +44,7 @@ matching skill does not waive repository rules or required validation.
 | [maintain-repository-scripts](maintain-repository-scripts/SKILL.md) | Adding or changing repository scripts, callers, or focused script tests. |
 | [plan-pull-requests](plan-pull-requests/SKILL.md) | Choosing a direct, independent, or stacked pull request structure. |
 | [resolve-git-conflicts](resolve-git-conflicts/SKILL.md) | Resolving authorized merge, rebase, or cherry-pick conflicts. |
+| [diagnose-frontend](diagnose-frontend/SKILL.md) | Investigating frontend failures using Angular, NgRx, and environment evidence. |
 | [handle-frontend-events](handle-frontend-events/SKILL.md) | Adding or changing Angular event bindings, observable subscriptions, or event-driven behavior. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

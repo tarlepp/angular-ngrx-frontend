@@ -40,6 +40,7 @@ matching skill does not waive repository rules or required validation.
 | [update-application-configuration](update-application-configuration/SKILL.md) | Changing frontend runtime or build-time configuration. |
 | [implement-frontend-authentication](implement-frontend-authentication/SKILL.md) | Changing frontend login, authentication, role guards, or token handling. |
 | [implement-ngrx-feature](implement-ngrx-feature/SKILL.md) | Adding or changing shared NgRx state, selectors, or effects. |
+| [update-docker-environment](update-docker-environment/SKILL.md) | Changing Docker development, runtime, Compose, or Dev Container behavior. |
 | [maintain-frontend-diagnostics](maintain-frontend-diagnostics/SKILL.md) | Changing frontend error reporting, diagnostic output, or logging behavior. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

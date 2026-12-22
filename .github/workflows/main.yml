@@ -62,6 +62,12 @@ jobs:
       - name: Run `yarn lint:md`
         run: yarn lint:md
 
+      - name: Validate skill metadata and links
+        run: yarn lint:skills
+
+      - name: Test skill validation
+        run: yarn test:skills
+
   lint-workflows:
     name: Validate GitHub Actions workflows
     runs-on: ubuntu-24.04

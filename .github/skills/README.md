@@ -29,6 +29,7 @@ matching skill does not waive repository rules or required validation.
 
 | Skill | Use when |
 | --- | --- |
+| [plan-pull-requests](plan-pull-requests/SKILL.md) | Choosing a direct, independent, or stacked pull request structure. |
 | [write-tests](write-tests/SKILL.md) | Adding or changing Angular, NgRx, Karma, or Jasmine tests. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

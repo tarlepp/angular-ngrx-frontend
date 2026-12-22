@@ -9,8 +9,8 @@ This `CLAUDE.md` file is the long-form AI and contributor context guide for
 this repository. It explains architecture, workflow, and project conventions so
 changes stay aligned with existing Angular, NgRx, and CI expectations.
 
-Use this document for deeper context, while keeping
-`.github/copilot-instructions.md` as the short operational rules source.
+Read and follow [`AGENTS.md`](AGENTS.md) for repository-wide AI operating
+rules. Use this document for deeper project context.
 
 ## Table of Contents [ᐞ](#table-of-contents)
 
@@ -42,10 +42,11 @@ Use this document for deeper context, while keeping
 
 Use the repository AI guidance in this order:
 
-1. `.github/copilot-instructions.md` - short repository-level operational rules
-2. `CLAUDE.md` - long-form project context, architecture, and workflow notes
-3. `doc/AI_RULES.md` - AI policy maintenance and CI strategy guidance
-4. `.github/pull_request_template.md` - human review checklist for pull requests
+1. `AGENTS.md` - authoritative repository-wide AI operating rules
+2. `.github/copilot-instructions.md` - Copilot entry point to those rules
+3. `CLAUDE.md` - project context, architecture, and workflow notes
+4. `doc/AI_RULES.md` - AI policy maintenance and CI strategy guidance
+5. `.github/pull_request_template.md` - human review checklist for pull requests
 
 If one of these documents drifts from the implementation, prefer the actual
 repository code, scripts, and CI configuration as the source of truth.
@@ -355,41 +356,22 @@ yarn start-prod
 
 <a id="ai-change-reporting-and-commit-policy"></a>
 
-When AI assistants are used for repository changes:
-
-* do not create commits unless a developer explicitly asks for a commit
-* report a concise summary of changes after edits, including touched files and
-  intent
-* include proposed commit message text in that summary for each logical change
-  scope, following repository style (for example:
-  `Chore(scope): short summary`)
-* when asked for pull request or commit titles, inspect the full branch diff
-  against the target base branch and suggest titles that describe the whole
-  change set
-* when a commit is requested, show the planned commit scope in the response
-  before creating it
+See the [Git and reporting rules](AGENTS.md#git-and-reporting-rules) for
+commit approval, change summaries, and title suggestions.
 
 ### AI clarification and assumptions policy [ᐞ](#table-of-contents)
 
 <a id="ai-clarification-and-assumptions-policy"></a>
 
-When requirements are unclear during AI-assisted work:
-
-* ask the developer for clarification before implementing ambiguous behavior
-* do not silently assume missing product, API, UX, or acceptance details
-* if a temporary assumption is necessary, state it explicitly and ask the
-  developer to confirm
+See the [clarification and assumptions rules](AGENTS.md#clarification-and-assumptions-rules)
+before implementing unclear requirements.
 
 ### AI documentation update policy [ᐞ](#table-of-contents)
 
 <a id="ai-documentation-update-policy"></a>
 
-When AI-assisted changes modify code behavior or contributor workflow:
-
-* update the relevant documentation in the same change when practical
-* keep `.github/copilot-instructions.md`, `CLAUDE.md`, and `doc/AI_RULES.md`
-  aligned for repository-level AI policy changes
-* if documentation updates are deferred, state that explicitly with the reason
+See the [documentation maintenance rules](AGENTS.md#documentation-maintenance-rules)
+when changes affect documented behavior or repository AI policies.
 
 ## Common tasks [ᐞ](#table-of-contents)
 
@@ -625,6 +607,7 @@ package manager version.
 
 This file is long-form context, not the only rules source. Keep it aligned with:
 
+* `AGENTS.md`
 * `.github/copilot-instructions.md`
 * `doc/AI_RULES.md`
 * `.github/pull_request_template.md`
@@ -634,31 +617,8 @@ This file is long-form context, not the only rules source. Keep it aligned with:
 
 <a id="practical-guidance-for-ai-assistants"></a>
 
-When making changes in this repository:
-
-1. Use standalone Angular patterns.
-2. Follow existing NgRx actions, reducers, selectors, and effects structure.
-3. Prefer selectors for all shared state reads.
-4. Keep side effects in effects or services.
-5. Reuse existing shared components, directives, pipes, and services first.
-6. Add translations for new user-facing text in both `en.json` and `fi.json`.
-7. Prefer the smallest change that fully solves the task.
-8. Avoid unrelated refactors unless explicitly required.
-9. Run the smallest relevant validation commands for the files you changed
-   inside the running `node` container.
-10. Use Docker or Dev Container workflows when local tool availability is
-    uncertain.
-11. Update relevant documentation when code changes affect documented behavior,
-    architecture, workflow, or contributor guidance.
-12. Do not create commits unless a developer explicitly asks for one.
-13. Ask clarifying questions when requirements are ambiguous; do not proceed on
-    silent assumptions.
-14. Include proposed commit message text in change summaries using the
-    repository's commit subject style.
-15. Keep markdown files in the same directory structurally consistent,
-    including shared footer back-link conventions.
-16. When asked for pull request or commit titles, base the suggestion on the
-    full branch diff against the target base branch.
+Follow [`AGENTS.md`](AGENTS.md) when making changes, and use the architecture
+and workflow sections above for project-specific context.
 
 ---
 

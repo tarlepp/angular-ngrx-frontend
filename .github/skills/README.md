@@ -36,6 +36,7 @@ matching skill does not waive repository rules or required validation.
 | [update-github-actions](update-github-actions/SKILL.md) | Reviewing or updating pinned GitHub Actions. |
 | [update-github-workflows](update-github-workflows/SKILL.md) | Changing GitHub Actions workflow behavior or shared setup. |
 | [fix-cve](fix-cve/SKILL.md) | Remediating reported dependency or image vulnerabilities. |
+| [update-localization](update-localization/SKILL.md) | Changing translations, supported languages, locales, or timezones. |
 | [handle-frontend-events](handle-frontend-events/SKILL.md) | Adding or changing Angular event bindings, observable subscriptions, or event-driven behavior. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

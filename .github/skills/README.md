@@ -46,6 +46,7 @@ matching skill does not waive repository rules or required validation.
 | [resolve-git-conflicts](resolve-git-conflicts/SKILL.md) | Resolving authorized merge, rebase, or cherry-pick conflicts. |
 | [diagnose-frontend](diagnose-frontend/SKILL.md) | Investigating frontend failures using Angular, NgRx, and environment evidence. |
 | [integrate-frontend-api](integrate-frontend-api/SKILL.md) | Adding or changing frontend HTTP requests and API contracts. |
+| [implement-form-validation](implement-form-validation/SKILL.md) | Adding or changing Angular forms and user-facing validation. |
 | [handle-frontend-events](handle-frontend-events/SKILL.md) | Adding or changing Angular event bindings, observable subscriptions, or event-driven behavior. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

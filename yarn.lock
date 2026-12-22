@@ -4840,10 +4840,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/jasmine@npm:7.0.0":
-  version: 7.0.0
-  resolution: "@types/jasmine@npm:7.0.0"
-  checksum: 10c0/165dd685981ee34a451ab6d16065531fc6b1789af382ce7186bda1fe814fef319c88f757ac9c267272f213771186a518fe59878f936f490cd8591fb602349e66
+"@types/jasmine@npm:6.0.0":
+  version: 6.0.0
+  resolution: "@types/jasmine@npm:6.0.0"
+  checksum: 10c0/9521bb7bd9c897ba6333478cd1c4acd68f813ea9b2ebf0f61283cc0357a9d7581c44f1798f4733ad662b3d1498449ebbb074a0e8bf96b95d6c72e9651fe7e047
   languageName: node
   linkType: hard
 
@@ -5637,7 +5637,7 @@ __metadata:
     "@schematics/angular": "npm:22.2.2"
     "@snyk/protect": "npm:1.1308.0"
     "@stylistic/eslint-plugin": "npm:5.10.0"
-    "@types/jasmine": "npm:7.0.0"
+    "@types/jasmine": "npm:6.0.0"
     "@types/jasminewd2": "npm:2.0.13"
     "@types/luxon": "npm:3.7.6"
     "@types/node": "npm:26.6.4"
@@ -5649,7 +5649,7 @@ __metadata:
     eslint: "npm:10.12.0"
     eslint-plugin-import: "npm:2.32.0"
     istanbul-lib-instrument: "npm:6.0.3"
-    jasmine-core: "npm:7.0.2"
+    jasmine-core: "npm:6.3.0"
     jasmine-spec-reporter: "npm:7.0.0"
     karma: "npm:6.4.4"
     karma-chrome-launcher: "npm:3.2.0"
@@ -9784,10 +9784,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jasmine-core@npm:7.0.2":
-  version: 7.0.2
-  resolution: "jasmine-core@npm:7.0.2"
-  checksum: 10c0/335304a185284bb7cac23810e5f4547211b6b00c783ea1fad02e24bb0ef4a3b8f87d46a72c6650cbaed647bcf325b22a5a0322afc17602565450dc3bd8f24cda
+"jasmine-core@npm:6.3.0":
+  version: 6.3.0
+  resolution: "jasmine-core@npm:6.3.0"
+  checksum: 10c0/4176118dce0545f841a9bd57b22db82eff7a974d94fc73e06b4c7148d29ea276cdc00fbe2bb9631bc4264e6868b423650c818987b4f79bd512295c9abef0d344
   languageName: node
   linkType: hard
 

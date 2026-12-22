@@ -575,6 +575,11 @@ authentication, and version-related behavior.
 * framework: Jasmine
 * test files: `*.spec.ts`
 
+For a single headless run, use `yarn test --watch=false --browsers=ChromeHeadless`
+inside the development environment. A Chrome or Chromium binary must be
+available there; set `CHROME_BIN` if it is not on the launcher search path.
+The development image does not currently install a browser.
+
 ### E2E tests [ᐞ](#table-of-contents)
 
 <a id="e2e-tests"></a>

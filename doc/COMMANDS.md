@@ -196,6 +196,11 @@ yarn e2e                  # Run end-to-end tests
 yarn up -i                # Interactively update dependency versions (Yarn 4)
 ```
 
+For a single headless unit-test run inside the development environment, use
+`yarn test --watch=false --browsers=ChromeHeadless`. Karma needs a Chrome or
+Chromium binary in that environment; the development image does not currently
+install one. Set `CHROME_BIN` when the launcher cannot find the browser.
+
 ## Examples [ᐞ](#table-of-contents)
 
 <a id="examples"></a>

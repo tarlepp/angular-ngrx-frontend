@@ -13,6 +13,7 @@
 #   digest      Show multi-platform index digest and pin reference for image
 #   verify      Verify that Dockerfile base images are multi-platform
 #   updates     Check newer semver versions of Dockerfile base images
+#   update-pins Apply same-major updates and refresh existing digest pins
 #   platforms   Show platforms that the current buildx builder supports
 #   setup-qemu  Install QEMU emulators for cross-platform builds
 #   build       Build image for a single platform and load it locally
@@ -78,6 +79,7 @@ Commands:
   digest      Show multi-platform index digest and pin reference for image
   verify      Verify that Dockerfile base images are multi-platform
   updates     Check newer semver versions of Dockerfile base images
+  update-pins Apply same-major updates and refresh existing digest pins
   platforms   Show platforms that the current buildx builder supports
   setup-qemu  Install QEMU emulators for cross-platform builds
   build       Build image for a single platform and load it locally
@@ -98,6 +100,7 @@ Make targets:
   make docker-image-digest
   make docker-image-verify-pins
   make docker-image-updates
+  make docker-image-update-pins
   make docker-builder-platforms
   make docker-setup-qemu PLATFORMS=arm64,amd64
   make docker-build-platform PLATFORM=linux/arm64
@@ -823,6 +826,7 @@ retryable_status() {
 registry_tags() {
     local host url headers body status next attempt
     local -a auth=()
+    local -A visited=()
 
     is_rate_limited "tags-$1" && return 3
 
@@ -834,6 +838,12 @@ registry_tags() {
     body="$(mktemp -p "$STATE_DIR")"
 
     while [ -n "$url" ]; do
+        if [ -n "${visited[$url]+set}" ]; then
+            error "Repeated tag pagination URL for $1/$2"
+            return 1
+        fi
+        visited["$url"]=1
+
         for ((attempt = 1; attempt <= RETRY_ATTEMPTS; attempt++)); do
             status="$(curl -s -D "$headers" -o "$body" -w '%{http_code}' "${auth[@]}" "$url")" || status="000"
 
@@ -849,16 +859,23 @@ registry_tags() {
             retry_wait "$attempt" "$RETRY_REASON"
         done
 
-        jq -r '.tags[]?' "$body" || return 1
+        if ! jq -e '(.tags | type == "array") and all(.tags[]; type == "string")' "$body" > /dev/null; then
+            error "Invalid tag response for $1/$2"
+            return 1
+        fi
+        jq -r '.tags[]' "$body" || return 1
 
         next="$(tr -d '\r' < "$headers" | sed -n 's/^[Ll]ink: *<\([^>]*\)>; *rel="next".*/\1/p')"
 
         if [ -z "$next" ]; then
             url=""
-        elif [[ "$next" == http* ]]; then
+        elif [[ "$next" == "https://${host}/"* ]]; then
             url="$next"
-        else
+        elif [[ "$next" == /* && "$next" != //* ]]; then
             url="https://${host}${next}"
+        else
+            error "Unexpected tag pagination URL for $1/$2"
+            return 1
         fi
     done
 }
@@ -952,6 +969,66 @@ print_update() {
     fi
 }
 
+is_node_image() {
+    case "$1" in
+        node|library/node|docker.io/node|docker.io/library/node|index.docker.io/node|index.docker.io/library/node) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+plan_pin_update() {
+    local file="$1" line_number="$2" ref="$3" name="$4" prefix="$5" version="$6" suffix="$7"
+    local latest_minor="$8" latest_patch="$9" candidate selected new_ref old_raw new_raw old_platforms new_platforms platform
+
+    selected="${latest_minor:-${latest_patch:-$version}}"
+    candidate="${name}:${prefix}${selected}${suffix}"
+
+    if ! manifest_head "$candidate"; then
+        error "Could not resolve digest for ${candidate}"
+        return 1
+    fi
+
+    if ! is_index "$HEAD_TYPE" || ! [[ "$HEAD_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+        error "${candidate} does not resolve to a valid multi-platform index digest"
+        return 1
+    fi
+
+    new_ref="${candidate}@${HEAD_DIGEST}"
+
+    if [ "$file" = Dockerfile ] && is_node_image "$name"; then
+        if [ -n "$NODE_VERSION" ] && [ "$NODE_VERSION" != "${prefix}${selected}" ]; then
+            error "Node base images would have mismatched versions"
+            return 1
+        fi
+        NODE_VERSION="${prefix}${selected}"
+    fi
+
+    [ "$new_ref" != "$ref" ] || return 0
+
+    if ! old_raw="$(raw_manifest "$ref")" || ! new_raw="$(raw_manifest "$new_ref")"; then
+        error "Could not inspect current and replacement manifests for ${ref}"
+        return 1
+    fi
+
+    if ! is_index "$(media_type "$old_raw")" || ! is_index "$(media_type "$new_raw")" \
+        || ! old_platforms="$(image_platforms "$old_raw")" \
+        || ! new_platforms="$(image_platforms "$new_raw")" \
+        || [ -z "$old_platforms" ] || [ -z "$new_platforms" ]; then
+        error "Could not determine image platforms for ${ref}"
+        return 1
+    fi
+
+    for platform in $old_platforms; do
+        if [[ " $new_platforms " != *" $platform "* ]]; then
+            error "${new_ref} would remove platform ${platform}"
+            return 1
+        fi
+    done
+
+    PIN_PLANS["$file"]+="${line_number}"$'\t'"${ref}"$'\t'"${new_ref}"$'\n'
+    info UPDATE "${file}:${line_number}: ${ref} -> ${new_ref}"
+}
+
 # Check semver updates of external base images in a single Dockerfile.
 # Usage: check_dockerfile_updates <file>
 check_dockerfile_updates() {
@@ -990,6 +1067,15 @@ check_dockerfile_updates() {
         parse_image_ref "$ref"
         name="$(image_repository "$ref")"
 
+        if [ "${UPDATE_MODE:-check}" = apply ] && [ "$file" = Dockerfile ] && is_node_image "$name"; then
+            if ! [[ "$REF_TAG" =~ $semver ]] || ! [[ "$ref" =~ @sha256:[a-f0-9]{64}$ ]] \
+                || [[ "${REF_TAG,,}" =~ -(alpha|beta|rc|preview|dev)([0-9.-]|$) ]]; then
+                error "${file}:${line_number}: Node images must have stable version tags and digest pins"
+                FAILED=$((FAILED + 1))
+                continue
+            fi
+        fi
+
         if ! [[ "$REF_TAG" =~ $semver ]]; then
             printf '    %s[SKIP]%s Tag "%s" is not a semver version (X.Y.Z[-suffix])\n' "$YELLOW" "$NC" "${REF_TAG:-<none>}"
             SKIPPED=$((SKIPPED + 1))
@@ -1001,6 +1087,17 @@ check_dockerfile_updates() {
         minor="${BASH_REMATCH[3]}"
         version="${major}.${minor}.${BASH_REMATCH[4]}"
         suffix="${BASH_REMATCH[5]}"
+
+        if [ "${UPDATE_MODE:-check}" = apply ]; then
+            if ! [[ "$ref" =~ @sha256:[a-f0-9]{64}$ ]]; then
+                warning SKIP "${file}:${line_number}: image is not pinned with a digest"
+                continue
+            fi
+            if [[ "${suffix,,}" =~ ^-(alpha|beta|rc|preview|dev)([0-9.-]|$) ]]; then
+                warning SKIP "${file}:${line_number}: prerelease tag"
+                continue
+            fi
+        fi
 
         key="${REF_REGISTRY}/${REF_REPOSITORY}"
 
@@ -1057,6 +1154,13 @@ check_dockerfile_updates() {
 
         [ "$latest_minor" = "$latest_patch" ] && latest_minor=""
         [ "$latest_major" = "$latest_patch" ] || [ "$latest_major" = "$latest_minor" ] && latest_major=""
+
+        if [ "${UPDATE_MODE:-check}" = apply ]; then
+            if ! plan_pin_update "$file" "$line_number" "$ref" "$name" "$prefix" "$version" "$suffix" "$latest_minor" "$latest_patch"; then
+                FAILED=$((FAILED + 1))
+            fi
+            continue
+        fi
 
         if [ -z "${latest_patch}${latest_minor}${latest_major}" ]; then
             printf '    %s[OK]%s Up to date\n' "$GREEN" "$NC"
@@ -1178,6 +1282,76 @@ command_updates() {
     else
         info "OK" "All base images are up to date"
     fi
+}
+
+command_update_pins() {
+    local file temporary i
+    local -a files temporary_files=()
+    local -A PIN_PLANS=()
+    local UPDATE_MODE=apply NODE_VERSION=""
+    declare -ga UPDATE_ROWS=()
+    declare -gA TAGS_CACHE=() TOKEN_CACHE=()
+    declare -g FAILED=0 RATE_LIMITED=0 CHECKED=0 SKIPPED=0
+
+    files=(Dockerfile docker/**/Dockerfile docker/**/Dockerfile.*)
+    if [ "${#files[@]}" -eq 0 ]; then
+        error "No Dockerfiles found"
+        return 1
+    fi
+
+    for file in "${files[@]}"; do
+        check_dockerfile_updates "$file"
+    done
+
+    if [ "$FAILED" -ne 0 ]; then
+        error "Could not resolve all image updates; no Dockerfiles were changed"
+        return 1
+    fi
+
+    for file in "${files[@]}"; do
+        [ -n "${PIN_PLANS[$file]:-}" ] || continue
+        temporary="$(mktemp -p "$STATE_DIR")"
+
+        if ! awk -v updates="${PIN_PLANS[$file]}" '
+            BEGIN {
+                n = split(updates, rows, "\n")
+                for (i = 1; i <= n; i++) {
+                    if (rows[i] == "") continue
+                    split(rows[i], columns, "\t")
+                    old[columns[1]] = columns[2]
+                    new[columns[1]] = columns[3]
+                    expected++
+                }
+            }
+            NR in old {
+                rest = $0
+                offset = 0
+                while (match(rest, /[^ \t\r]+/)) {
+                    token = substr(rest, RSTART, RLENGTH)
+                    if (token == old[NR]) {
+                        $0 = substr($0, 1, offset + RSTART - 1) new[NR] \
+                            substr($0, offset + RSTART + RLENGTH)
+                        changed++
+                        break
+                    }
+                    offset += RSTART + RLENGTH - 1
+                    rest = substr(rest, RSTART + RLENGTH)
+                }
+            }
+            { print }
+            END { if (changed != expected) exit 1 }
+        ' "$file" > "$temporary"; then
+            error "Could not rewrite image references in ${file}; no Dockerfiles were changed"
+            return 1
+        fi
+        chmod --reference="$file" "$temporary"
+        temporary_files+=("$file" "$temporary")
+    done
+
+    for ((i = 0; i < ${#temporary_files[@]}; i += 2)); do
+        mv -- "${temporary_files[i + 1]}" "${temporary_files[i]}"
+    done
+    info OK "Docker image pins updated"
 }
 
 command_platforms() {
@@ -1307,6 +1481,7 @@ case "${1:-}" in
     digest ) require_docker; require_jq; command_digest ;;
     verify ) require_docker; require_jq; command_verify ;;
     updates ) require_docker; require_jq; require_curl; command_updates ;;
+    update-pins ) require_docker; require_jq; require_curl; command_update_pins ;;
     platforms ) require_docker; command_platforms ;;
     setup-qemu ) require_docker; command_setup_qemu ;;
     build ) require_docker; command_build ;;

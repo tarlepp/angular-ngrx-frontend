@@ -10,11 +10,22 @@ mkdir -p "$WORK/bin" "$WORK/project"
 
 cat > "$WORK/bin/docker" << 'EOF'
 #!/bin/bash
-[ "$*" = "buildx version" ]
+case "$*" in
+    'buildx version') exit 0 ;;
+    'buildx imagetools inspect --raw '*)
+        if [ "$SCENARIO" = platform-loss ] && [[ "$*" == *':1.3.0-slim@'* ]]; then
+            printf '{"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[{"platform":{"os":"linux","architecture":"amd64"}}]}'
+        else
+            printf '{"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[{"platform":{"os":"linux","architecture":"amd64"}},{"platform":{"os":"linux","architecture":"arm64"}}]}'
+        fi
+        ;;
+    *) exit 1 ;;
+esac
 EOF
 
 cat > "$WORK/bin/curl" << 'EOF'
 #!/bin/bash
+request="$*"
 headers="" body=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -27,16 +38,17 @@ done
 if [ "$body" = /dev/null ]; then
     printf 'HTTP/1.1 200 OK\r\n'
 elif [ -n "$body" ]; then
-    if [ "$SCENARIO" = tags-fail ]; then
+    if [ "$SCENARIO" = tags-fail ] || { [ "$SCENARIO" = second-fail ] && [[ "$request" == *'/library/broken/'* ]]; }; then
         printf 'HTTP/1.1 403 Forbidden\r\n' > "$headers"
         printf 403
     else
         printf 'HTTP/1.1 200 OK\r\n' > "$headers"
-        if [ "$SCENARIO" = current ]; then
-            printf '{"tags":["1.2.3-slim","9.0.0-other"]}' > "$body"
-        else
-            printf '{"tags":["1.2.3-slim","1.2.4-slim","1.3.0-slim","2.0.0-slim","9.0.0-other"]}' > "$body"
-        fi
+        case "$SCENARIO" in
+            current) printf '{"tags":["1.2.3-slim","9.0.0-other"]}' > "$body" ;;
+            major-only) printf '{"tags":["1.2.3-slim","2.0.0-slim"]}' > "$body" ;;
+            invalid-tags) printf '{"errors":[]}' > "$body" ;;
+            *) printf '{"tags":["1.2.3-slim","1.2.4-slim","1.3.0-slim","2.0.0-slim","1.2.4-trixie","9.0.0-other"]}' > "$body" ;;
+        esac
         printf 200
     fi
 elif [ "$SCENARIO" = pin-fail ]; then
@@ -128,5 +140,55 @@ COLOR=always NO_COLOR=1 run_check current 0
 unset COLOR
 run_check current 0
 [[ "$output" != *$'\033'* ]]
+
+printf 'FROM --platform=linux/amd64 example:1.2.3-slim@sha256:%064d AS base\nFROM base AS final\n' 0 > Dockerfile
+SCENARIO=updates bash "$SCRIPT" update-pins
+grep -Fq "FROM --platform=linux/amd64 example:1.3.0-slim@sha256:$(printf '%064d' 1) AS base" Dockerfile
+grep -Fxq 'FROM base AS final' Dockerfile
+
+printf 'FROM example:1.2.3-slim@sha256:%064d\n' 0 > Dockerfile
+SCENARIO=major-only bash "$SCRIPT" update-pins
+grep -Fxq "FROM example:1.2.3-slim@sha256:$(printf '%064d' 1)" Dockerfile
+cp Dockerfile "$WORK/current"
+SCENARIO=current bash "$SCRIPT" update-pins
+cmp Dockerfile "$WORK/current"
+
+printf 'FROM example:1.2.3-slim@sha256:%064d\n' 0 > Dockerfile
+cp Dockerfile "$WORK/before"
+for scenario in pin-fail platform-loss invalid-tags; do
+    if SCENARIO="$scenario" bash "$SCRIPT" update-pins; then
+        printf 'Expected update-pins to fail for %s\n' "$scenario" >&2
+        exit 1
+    fi
+    cmp Dockerfile "$WORK/before"
+done
+
+printf 'FROM node:1.2.3-trixie@sha256:%064d AS base\nFROM node:1.2.3-slim@sha256:%064d\n' 0 0 > Dockerfile
+cp Dockerfile "$WORK/before"
+if SCENARIO=updates bash "$SCRIPT" update-pins; then
+    printf 'Expected mismatched Node versions to fail\n' >&2
+    exit 1
+fi
+cmp Dockerfile "$WORK/before"
+
+printf 'FROM node:1.2.3-trixie@sha256:%064d AS base\nFROM node:1.2.3-slim\n' 0 > Dockerfile
+cp Dockerfile "$WORK/before"
+if SCENARIO=updates bash "$SCRIPT" update-pins; then
+    printf 'Expected unpinned Node version to fail\n' >&2
+    exit 1
+fi
+cmp Dockerfile "$WORK/before"
+
+mkdir -p docker/other
+printf 'FROM example:1.2.3-slim@sha256:%064d\n' 0 > Dockerfile
+printf 'FROM broken:1.2.3-slim@sha256:%064d\n' 0 > docker/other/Dockerfile
+cp Dockerfile "$WORK/before"
+cp docker/other/Dockerfile "$WORK/before-other"
+if SCENARIO=second-fail bash "$SCRIPT" update-pins; then
+    printf 'Expected second Dockerfile lookup to fail\n' >&2
+    exit 1
+fi
+cmp Dockerfile "$WORK/before"
+cmp docker/other/Dockerfile "$WORK/before-other"
 
 printf 'Docker image output checks passed\n'

@@ -121,6 +121,8 @@ and base-image pinning guidance.
 Run the output regression checks on the Docker host with
 `bash scripts/tests/docker-images.sh`. They require `jq` and use isolated
 Docker/registry stubs without network requests or a running Docker daemon.
+The same helper can apply same-major image updates and digest refreshes with
+`make docker-image-update-pins`; see the Docker guide for automated PR setup.
 
 ### Project stats script [ᐞ](#table-of-contents)
 

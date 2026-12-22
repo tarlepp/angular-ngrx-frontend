@@ -1,0 +1,52 @@
+# What is this?
+
+This directory contains task-specific AI skills adapted to this frontend.
+Skills supplement [repository instructions](../../AGENTS.md); they do not
+replace them or grant permission for Git operations.
+
+## Table of Contents [ᐞ](#table-of-contents)
+
+<a id="table-of-contents"></a>
+
+* [What is this?](#what-is-this)
+  * [Table of Contents](#table-of-contents)
+  * [Using skills](#using-skills)
+  * [Available skills](#available-skills)
+  * [Maintaining skills](#maintaining-skills)
+
+## Using skills [ᐞ](#table-of-contents)
+
+<a id="using-skills"></a>
+
+Choose skills based on the actual task and affected boundaries. Follow the
+[shared guidance](shared-guidance.md) and current repository instructions.
+Client support for skill discovery and loading varies; the absence of a
+matching skill does not waive repository rules or required validation.
+
+## Available skills [ᐞ](#table-of-contents)
+
+<a id="available-skills"></a>
+
+| Skill | Use when |
+| --- | --- |
+| [write-tests](write-tests/SKILL.md) | Adding or changing Angular, NgRx, Karma, or Jasmine tests. |
+
+## Maintaining skills [ᐞ](#table-of-contents)
+
+<a id="maintaining-skills"></a>
+
+* Put each skill in `<skill-name>/SKILL.md`, with matching `name` and a
+  task-specific `description` in YAML front matter.
+* Keep shared preparation, safety, and handoff guidance in
+  [shared guidance](shared-guidance.md); keep task-specific workflows and
+  validation in the skill.
+* Use repository Markdown conventions and update this index when a skill is
+  added, renamed, or removed. Check links and metadata as well as Markdown
+  formatting; Markdown lint alone does not validate skill discovery.
+* Verify referenced commands and paths against the implementation and CI.
+  Run `yarn lint:md` in the Node development container. Since it uses
+  `git ls-files`, explicitly lint new untracked Markdown files too.
+
+---
+
+[Back to main README.md](../../README.md)

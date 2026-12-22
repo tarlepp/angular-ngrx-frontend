@@ -288,6 +288,9 @@ In the documented local development workflow, run those commands inside the
 running `node` development container or Dev Container where the pinned Yarn
 toolchain is available.
 
+The [skill index](.github/skills/README.md) provides task-specific guidance
+that supplements the repository-wide AI instructions.
+
 ## Backend? [ᐞ](#table-of-contents)
 
 <a id="backend"></a>

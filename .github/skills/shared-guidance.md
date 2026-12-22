@@ -1,0 +1,60 @@
+# What is this?
+
+This document provides common guidance for the repository's
+[task-specific skills](README.md). [`AGENTS.md`](../../AGENTS.md) remains the
+authority for repository-wide operating rules.
+
+## Table of Contents [ᐞ](#table-of-contents)
+
+<a id="table-of-contents"></a>
+
+* [What is this?](#what-is-this)
+  * [Table of Contents](#table-of-contents)
+  * [Preparation](#preparation)
+  * [Test-first changes](#test-first-changes)
+  * [Validation and handoff](#validation-and-handoff)
+
+## Preparation [ᐞ](#table-of-contents)
+
+<a id="preparation"></a>
+
+Inspect the affected implementation, callers, tests, and current configuration
+before choosing a change. Clarify missing behavior or decisions with the
+developer. Preserve existing work and do not treat a skill as authorization
+to stage, commit, publish, or rewrite Git history.
+
+## Test-first changes [ᐞ](#table-of-contents)
+
+<a id="test-first-changes"></a>
+
+For a feature or bug fix, first write or extend an executable test, or use an
+existing test that exposes the issue. Choose the highest feasible meaningful
+behavior boundary. Run the test before changing implementation and record the
+command and failure; confirm it fails for the intended behavior rather than
+an environment or setup problem. If valid red evidence is unavailable, stop
+and report the blocker.
+
+For a bug regression, temporarily mark the test description `WIP` without
+disabling it. Make the smallest fix, run the test until green, and refactor
+without changing behavior. Remove the marker and rerun affected tests on the
+final contents, confirming that the intended tests ran. Do not leave
+task-introduced focused or disabled tests. Documentation-only changes do not
+require application tests solely for this workflow.
+
+## Validation and handoff [ᐞ](#table-of-contents)
+
+<a id="validation-and-handoff"></a>
+
+Choose the smallest relevant checks using repository tooling and CI. Run
+project commands in the Node development container as described in
+[`AGENTS.md`](../../AGENTS.md). Inspect command side effects first: translation
+extraction and checking can modify tracked catalogs.
+
+Report changed paths, exact commands and observed results, relevant red and
+green evidence, and any unverified behavior or blocked checks. Do not treat
+unavailable checks as passing or claim that static skill checks prove live
+client discovery.
+
+---
+
+[Back to previous](README.md) - [Back to main README.md](../../README.md)

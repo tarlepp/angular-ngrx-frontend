@@ -73,6 +73,9 @@ jobs:
       - name: Run workflow validation
         run: bash scripts/lint-workflows.sh
 
+      - name: Test GitHub Actions update checker
+        run: python3 scripts/tests/check-action-updates.py
+
   test-unit:
     name: Run unit tests
     runs-on: ubuntu-24.04

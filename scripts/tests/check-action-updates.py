@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "check-action-updates.sh"
+OLD_SHA = "a" * 40
+NEW_SHA = "b" * 40
+
+
+class ActionUpdateCheckerTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="action-update-tests-")
+        self.addCleanup(self.temporary.cleanup)
+        root = Path(self.temporary.name)
+        self.workflows = root / "workflows"
+        self.actions = root / "actions"
+        self.workflows.mkdir()
+        (self.actions / "setup").mkdir(parents=True)
+        self.workflow = self.workflows / "ci.yml"
+        self.action = self.actions / "setup" / "action.yml"
+        self.log = root / "git-calls"
+        git = root / "git"
+        git.write_text(
+            """#!/usr/bin/env python3
+import os
+import sys
+with open(os.environ["GIT_CALL_LOG"], "a") as log:
+    log.write(" ".join(sys.argv[1:]) + "\\n")
+args = sys.argv[1:]
+url = "https://github.com/actions/checkout.git"
+scenario = os.environ["SCENARIO"]
+old = "a" * 40
+new = "b" * 40
+if args == ["ls-remote", "--tags", "--refs", url]:
+    print(old + "\\trefs/tags/v1.2.3")
+    if scenario == "update":
+        print(new + "\\trefs/tags/v1.3.0")
+elif args == ["ls-remote", "--tags", url, "refs/tags/v1.3.0^{}"] and scenario == "update":
+    print(new + "\\trefs/tags/v1.3.0^{}")
+elif args == ["ls-remote", "--tags", url, "refs/tags/v1.2.3^{}"]:
+    if scenario == "refresh":
+        print(new + "\\trefs/tags/v1.2.3^{}")
+elif args == ["ls-remote", "--tags", url, "refs/tags/v1.2.3"]:
+    print(old + "\\trefs/tags/v1.2.3")
+else:
+    sys.exit(1)
+""",
+            encoding="utf-8",
+        )
+        git.chmod(0o755)
+        self.env = {
+            **os.environ,
+            "ACTIONS_DIR": str(self.actions),
+            "WORKFLOW_DIR": str(self.workflows),
+            "GIT_BIN": str(git),
+            "GIT_CALL_LOG": str(self.log),
+            "NO_COLOR": "1",
+            "SCENARIO": "current",
+        }
+
+    def run_checker(self, *args, scenario="current"):
+        return subprocess.run(
+            ["bash", str(SCRIPT), *args],
+            env={**self.env, "SCENARIO": scenario},
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+    def test_inventory_discovers_workflows_and_composite_actions_offline(self):
+        self.workflow.write_text(
+            f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n"
+            "  - uses: ./local/action\n",
+            encoding="utf-8",
+        )
+        self.action.write_text(
+            f"runs:\n  steps:\n    - uses: actions/checkout@{OLD_SHA} # v1.2.3\n",
+            encoding="utf-8",
+        )
+
+        result = self.run_checker("--current-pins-md")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("| actions/checkout@v1.2.3 | v1.2.3 | `aaaaaaaa` |", result.stdout)
+        self.assertIn(str(self.workflow), result.stdout)
+        self.assertIn(str(self.action), result.stdout)
+        self.assertNotIn("./local/action", result.stdout)
+        self.assertFalse(self.log.exists(), "Inventory mode must not query Git")
+
+    def test_unpinned_and_conflicting_references_fail_discovery(self):
+        self.workflow.write_text(
+            f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n"
+            "  - uses: other/action@v2.0.0\n",
+            encoding="utf-8",
+        )
+        self.action.write_text(
+            f"runs:\n  steps:\n    - uses: actions/checkout@{NEW_SHA} # v1.2.3\n",
+            encoding="utf-8",
+        )
+
+        result = self.run_checker("--current-pins-md")
+
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Unpinned action reference", result.stderr)
+        self.assertIn("Conflicting pinned refs", result.stderr)
+
+    def test_reports_new_release_using_peeled_tag_commit(self):
+        self.workflow.write_text(
+            f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n",
+            encoding="utf-8",
+        )
+
+        result = self.run_checker(scenario="update")
+
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("v1.2.3 -> v1.3.0", result.stdout)
+        self.assertIn(NEW_SHA, result.stdout)
+        self.assertIn("refs/tags/v1.3.0^{}", self.log.read_text(encoding="utf-8"))
+
+    def test_reports_a_changed_pin_for_the_same_release(self):
+        self.workflow.write_text(
+            f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n",
+            encoding="utf-8",
+        )
+
+        result = self.run_checker(scenario="refresh")
+
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("v1.2.3 -> v1.2.3 (pin SHA refresh)", result.stdout)
+        self.assertIn(OLD_SHA, result.stdout)
+        self.assertIn(NEW_SHA, result.stdout)
+
+    def test_accepts_current_lightweight_tag(self):
+        self.workflow.write_text(
+            f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n",
+            encoding="utf-8",
+        )
+
+        result = self.run_checker()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("v1.2.3 (up-to-date)", result.stdout)
+        self.assertIn("refs/tags/v1.2.3^{}", self.log.read_text(encoding="utf-8"))
+        self.assertIn("refs/tags/v1.2.3\n", self.log.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

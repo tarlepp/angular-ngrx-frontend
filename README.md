@@ -268,6 +268,10 @@ conventions already documented in this order:
 * `.github/pull_request_template.md` for the human review checklist used in
   pull requests.
 
+The [feature-agent workflow](doc/FEATURE_AGENTS.md) provides a user-facing
+feature lead and hidden implementation and verification specialists. Client
+discovery and nested delegation remain unverified until tested in that client.
+
 As a simple rule of thumb, update the AI guidance when the same review comment,
 architectural correction, or project convention appears repeatedly and should
 become a repository default.

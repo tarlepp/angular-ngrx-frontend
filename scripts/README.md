@@ -14,6 +14,7 @@ This directory contains different scripts that are used during development.
     * [Project stats script](#project-stats-script)
     * [GitHub Actions update checker](#github-actions-update-checker)
     * [GitHub Actions workflow validation](#github-actions-workflow-validation)
+    * [Skill PR conflict automation](#skill-pr-conflict-automation)
 
 ## Resources [ᐞ](#table-of-contents)
 
@@ -29,6 +30,8 @@ This directory contains different scripts that are used during development.
   * Check for updates to pinned GitHub Actions
 * [GitHub Actions workflow validation](#github-actions-workflow-validation)
   * Validate workflows using a checksum-pinned actionlint release
+* [Skill PR conflict automation](#skill-pr-conflict-automation)
+  * Resolve narrowly scoped skill-index conflicts in eligible pull requests
 
 ### Yarn management scripts [ᐞ](#table-of-contents)
 
@@ -196,6 +199,47 @@ It requires network access and supports Linux amd64 and arm64.
 Optional workflow paths may be passed to the script to check specific files.
 ShellCheck and pyflakes integration is disabled for consistent results across
 environments.
+
+### Skill PR conflict automation [ᐞ](#table-of-contents)
+
+<a id="skill-pr-conflict-automation"></a>
+
+The `skill-pr-conflicts.yml` workflow checks open PRs after pushes to `master`
+and can also be run manually from the default branch. It does not merge PRs.
+PRs that change the automation run its isolated tests without receiving the
+app token.
+
+The workflow uses the existing Docker image updater GitHub App credentials:
+repository variable `DOCKER_IMAGE_UPDATE_APP_CLIENT_ID` and repository secret
+`DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY`. The app must be installed on this
+repository with **Contents: read and write** and at least **Pull requests:
+read** permissions. The generated token is restricted to this repository and
+those permissions. Both workflows share the app identity and private key, so
+changes to either credential affect both. App-authenticated pushes can trigger
+normal PR checks.
+
+Only same-repository PRs adding skill files and their matching index rows are
+eligible. The automation never checks out or executes PR code. It preserves
+the current PR head as the first parent and the current base as the second,
+combines verified index additions, and publishes only a fast-forward guarded by
+an exact-head lease. It skips clean merges, forks, extra PR changes, other
+conflicts, modified index content, and PRs whose workflow files differ from
+the base. Stale heads, base changes, and unsupported cases are reported for
+review; failures are not silently treated as success. The lease protects branch
+updates, but PR or base state can still change between the final check and push.
+Adding this workflow itself changes the base's workflow files: existing skill
+PRs behind that change will be skipped until they are updated manually. Later
+workflow changes can cause the same limitation.
+
+Run the isolated tests inside the Node development container:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/update-skill-prs.py
+```
+
+These tests use temporary Git repositories and do not verify the installed
+GitHub App or hosted workflow. Confirm app authentication, PR checks, and
+skipped cases in an authorized live run before relying on automation.
 
 ---
 

@@ -46,7 +46,8 @@ Use the repository AI guidance in this order:
 2. `.github/copilot-instructions.md` - Copilot entry point to those rules
 3. `CLAUDE.md` - project context, architecture, and workflow notes
 4. `doc/AI_RULES.md` - AI policy maintenance and CI strategy guidance
-5. `.github/pull_request_template.md` - human review checklist for pull requests
+5. `doc/FEATURE_AGENTS.md` - optional feature-agent roles and handoffs
+6. `.github/pull_request_template.md` - human review checklist for pull requests
 
 If one of these documents drifts from the implementation, prefer the actual
 repository code, scripts, and CI configuration as the source of truth.

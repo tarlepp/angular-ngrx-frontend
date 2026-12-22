@@ -29,6 +29,7 @@ matching skill does not waive repository rules or required validation.
 
 | Skill | Use when |
 | --- | --- |
+| [implement-frontend-authentication](implement-frontend-authentication/SKILL.md) | Changing frontend login, authentication, role guards, or token handling. |
 | [write-tests](write-tests/SKILL.md) | Adding or changing Angular, NgRx, Karma, or Jasmine tests. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

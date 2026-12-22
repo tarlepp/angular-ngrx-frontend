@@ -305,6 +305,7 @@ development environment that this frontend expects by default.
 <a id="resources"></a>
 
 * [Resource index](doc/README.md)
+* [Security policy](SECURITY.md)
 * [AI-assisted change policy](doc/AI_RULES.md)
 * [Custom commands](doc/COMMANDS.md)
 * [GitHub Actions update guide](doc/ACTIONS_UPDATE.md)

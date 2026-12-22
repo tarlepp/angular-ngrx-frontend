@@ -35,6 +35,8 @@ topic.
   in Dev Container capable IDEs.
 * [Multi-platform Docker images](DOCKER_MULTI_PLATFORM.md) - inspect base-image
   manifests and build the application image for multiple platforms.
+* [Security policy](../SECURITY.md) - supported versions and private
+  vulnerability reporting.
 * [Speed problems with application?](SPEED_UP_DOCKER_COMPOSE.md) - tips for
   improving Docker-based development performance.
 * [Tools](TOOLS.md) - project tooling overview.

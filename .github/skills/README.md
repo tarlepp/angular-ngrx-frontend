@@ -29,6 +29,7 @@ matching skill does not waive repository rules or required validation.
 
 | Skill | Use when |
 | --- | --- |
+| [fix-cve](fix-cve/SKILL.md) | Remediating reported dependency or image vulnerabilities. |
 | [write-tests](write-tests/SKILL.md) | Adding or changing Angular, NgRx, Karma, or Jasmine tests. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

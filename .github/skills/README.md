@@ -29,6 +29,7 @@ matching skill does not waive repository rules or required validation.
 
 | Skill | Use when |
 | --- | --- |
+| [implement-ngrx-feature](implement-ngrx-feature/SKILL.md) | Adding or changing shared NgRx state, selectors, or effects. |
 | [write-tests](write-tests/SKILL.md) | Adding or changing Angular, NgRx, Karma, or Jasmine tests. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

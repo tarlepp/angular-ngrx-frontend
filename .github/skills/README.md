@@ -37,6 +37,7 @@ matching skill does not waive repository rules or required validation.
 | [update-github-workflows](update-github-workflows/SKILL.md) | Changing GitHub Actions workflow behavior or shared setup. |
 | [fix-cve](fix-cve/SKILL.md) | Remediating reported dependency or image vulnerabilities. |
 | [update-localization](update-localization/SKILL.md) | Changing translations, supported languages, locales, or timezones. |
+| [update-application-configuration](update-application-configuration/SKILL.md) | Changing frontend runtime or build-time configuration. |
 | [document-repository-scripts](document-repository-scripts/SKILL.md) | Documenting repository scripts, their usage, or their callers. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

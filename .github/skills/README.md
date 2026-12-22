@@ -43,6 +43,7 @@ matching skill does not waive repository rules or required validation.
 | [update-docker-environment](update-docker-environment/SKILL.md) | Changing Docker development, runtime, Compose, or Dev Container behavior. |
 | [maintain-repository-scripts](maintain-repository-scripts/SKILL.md) | Adding or changing repository scripts, callers, or focused script tests. |
 | [plan-pull-requests](plan-pull-requests/SKILL.md) | Choosing a direct, independent, or stacked pull request structure. |
+| [resolve-git-conflicts](resolve-git-conflicts/SKILL.md) | Resolving authorized merge, rebase, or cherry-pick conflicts. |
 | [implement-form-validation](implement-form-validation/SKILL.md) | Adding or changing Angular forms and user-facing validation. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

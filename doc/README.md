@@ -20,9 +20,8 @@ topic.
 
 <a id="available-documents"></a>
 
-* [AI-assisted change policy](AI_RULES.md) - repository-level guidance for
-  AI-assisted changes and how those rules align with CI, contributor workflow,
-  and project conventions.
+* [AI-assisted change policy](AI_RULES.md) - guidance ownership and how AI
+  rules align with CI, contributor workflow, and project conventions.
 * [Custom commands](COMMANDS.md) - common `make` and `yarn` commands used in
   development.
 * [GitHub Actions update guide](ACTIONS_UPDATE.md) - maintenance workflow for

@@ -45,6 +45,7 @@ matching skill does not waive repository rules or required validation.
 | [plan-pull-requests](plan-pull-requests/SKILL.md) | Choosing a direct, independent, or stacked pull request structure. |
 | [resolve-git-conflicts](resolve-git-conflicts/SKILL.md) | Resolving authorized merge, rebase, or cherry-pick conflicts. |
 | [diagnose-frontend](diagnose-frontend/SKILL.md) | Investigating frontend failures using Angular, NgRx, and environment evidence. |
+| [integrate-frontend-api](integrate-frontend-api/SKILL.md) | Adding or changing frontend HTTP requests and API contracts. |
 | [maintain-frontend-diagnostics](maintain-frontend-diagnostics/SKILL.md) | Changing frontend error reporting, diagnostic output, or logging behavior. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

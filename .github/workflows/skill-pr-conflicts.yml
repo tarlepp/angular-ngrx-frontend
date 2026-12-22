@@ -1,0 +1,71 @@
+name: Resolve skill index conflicts
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/skill-pr-conflicts.yml
+      - scripts/update-skill-prs.py
+      - scripts/tests/update-skill-prs.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-pr-conflicts-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'base' }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test skill conflict automation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run isolated regression tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/update-skill-prs.py
+
+  update:
+    name: Update eligible skill PRs
+    needs: test
+    if: ${{ github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.SKILL_PR_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SKILL_PR_UPDATE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: read
+
+      - name: Configure Git authentication
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GIT_CONFIG_GLOBAL: ${{ runner.temp }}/skill-pr-gitconfig
+        run: gh auth setup-git --hostname github.com
+
+      - name: Resolve eligible skill index conflicts
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GIT_CONFIG_GLOBAL: ${{ runner.temp }}/skill-pr-gitconfig
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/update-skill-prs.py

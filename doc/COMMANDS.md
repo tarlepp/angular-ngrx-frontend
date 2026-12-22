@@ -200,6 +200,7 @@ For a single headless unit-test run inside the development environment, use
 `yarn test --watch=false --browsers=ChromeHeadless`. Karma needs a Chrome or
 Chromium binary in that environment; the development image does not currently
 install one. Set `CHROME_BIN` when the launcher cannot find the browser.
+CI runs the same command using Chrome on the GitHub-hosted Ubuntu runner.
 
 ## Examples [ᐞ](#table-of-contents)
 

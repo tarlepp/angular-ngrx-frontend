@@ -420,6 +420,7 @@ The main GitHub Actions workflow in `.github/workflows/main.yml` currently runs:
 * SCSS linting
 * markdown documentation linting
 * GitHub Actions workflow validation
+* headless Karma unit tests
 * translation extraction drift checks
 * untranslated text tag checks
 * Docker base image update checks (`./scripts/docker-images.sh updates`)
@@ -428,6 +429,9 @@ The main GitHub Actions workflow in `.github/workflows/main.yml` currently runs:
 
 The reusable Yarn setup action pins a Node.js version and uses
 `yarn install --immutable`.
+The workflow runs on pushes to `master` and pull requests to any branch,
+including stacked pull requests. Its unit-test job uses Chrome on the
+GitHub-hosted Ubuntu runner and gates the Docker image build.
 
 ### Preferred validation commands for AI-assisted changes [ᐞ](#table-of-contents)
 

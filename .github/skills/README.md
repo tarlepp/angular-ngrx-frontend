@@ -31,6 +31,7 @@ matching skill does not waive repository rules or required validation.
 | --- | --- |
 | [maintain-ai-guidance](maintain-ai-guidance/SKILL.md) | Changing AI instructions, agent profiles, or skill guidance. |
 | [write-tests](write-tests/SKILL.md) | Adding or changing Angular, NgRx, Karma, or Jasmine tests. |
+| [update-dependencies](update-dependencies/SKILL.md) | Reviewing or updating frontend Yarn dependencies. |
 | [update-github-actions](update-github-actions/SKILL.md) | Reviewing or updating pinned GitHub Actions. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

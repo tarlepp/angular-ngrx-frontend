@@ -29,6 +29,7 @@ matching skill does not waive repository rules or required validation.
 
 | Skill | Use when |
 | --- | --- |
+| [integrate-frontend-api](integrate-frontend-api/SKILL.md) | Adding or changing frontend HTTP requests and API contracts. |
 | [write-tests](write-tests/SKILL.md) | Adding or changing Angular, NgRx, Karma, or Jasmine tests. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

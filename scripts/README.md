@@ -111,6 +111,10 @@ a reminder and `git add` command for the new `.yarn/releases/yarn-<version>.cjs`
 binary and both version pins. You must review and commit these files together;
 the scripts never stage or commit automatically.
 
+Run the Yarn upgrade regression tests inside the development container with
+`python3 scripts/tests/yarn-upgrade.py`. They use temporary project files and
+stubbed commands rather than modifying project pins or contacting the network.
+
 ### Multi-platform Docker image helper [ᐞ](#table-of-contents)
 
 <a id="multi-platform-docker-image-helper"></a>

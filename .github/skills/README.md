@@ -29,8 +29,13 @@ matching skill does not waive repository rules or required validation.
 
 | Skill | Use when |
 | --- | --- |
-| [document-repository-scripts](document-repository-scripts/SKILL.md) | Documenting repository scripts, their usage, or their callers. |
+| [maintain-ai-guidance](maintain-ai-guidance/SKILL.md) | Changing AI instructions, agent profiles, or skill guidance. |
 | [write-tests](write-tests/SKILL.md) | Adding or changing Angular, NgRx, Karma, or Jasmine tests. |
+| [update-dependencies](update-dependencies/SKILL.md) | Reviewing or updating frontend Yarn dependencies. |
+| [update-docker-images](update-docker-images/SKILL.md) | Reviewing or updating Docker image tags and digest pins. |
+| [update-github-actions](update-github-actions/SKILL.md) | Reviewing or updating pinned GitHub Actions. |
+| [update-github-workflows](update-github-workflows/SKILL.md) | Changing GitHub Actions workflow behavior or shared setup. |
+| [document-repository-scripts](document-repository-scripts/SKILL.md) | Documenting repository scripts, their usage, or their callers. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)
 

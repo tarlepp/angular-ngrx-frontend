@@ -35,6 +35,7 @@ matching skill does not waive repository rules or required validation.
 | [update-docker-images](update-docker-images/SKILL.md) | Reviewing or updating Docker image tags and digest pins. |
 | [update-github-actions](update-github-actions/SKILL.md) | Reviewing or updating pinned GitHub Actions. |
 | [update-github-workflows](update-github-workflows/SKILL.md) | Changing GitHub Actions workflow behavior or shared setup. |
+| [fix-cve](fix-cve/SKILL.md) | Remediating reported dependency or image vulnerabilities. |
 | [implement-ngrx-feature](implement-ngrx-feature/SKILL.md) | Adding or changing shared NgRx state, selectors, or effects. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

@@ -11,6 +11,7 @@ application's image for one or more platforms.
   * [Table of Contents](#table-of-contents)
   * [Requirements](#requirements)
   * [Inspecting base images](#inspecting-base-images)
+  * [Automated image updates](#automated-image-updates)
   * [Building for one platform](#building-for-one-platform)
   * [Building and pushing multiple platforms](#building-and-pushing-multiple-platforms)
   * [Maintaining multi-platform base images](#maintaining-multi-platform-base-images)
@@ -87,6 +88,42 @@ When a registry rate limit is reached, the command shows a hint once, then
 retries with a countdown. You can press Ctrl+C, run `docker login`, and run the
 command again. If retries are exhausted, the update is still listed, but its
 digest is reported as not resolved.
+
+## Automated image updates [ᐞ](#table-of-contents)
+
+<a id="automated-image-updates"></a>
+
+The `docker-image-updates.yml` workflow runs daily at 04:17 UTC and can also
+be started manually on the default branch. It applies patch and minor updates
+within the current major version and refreshes changed digests for existing
+tagged pins. Major updates remain manual. Dependabot's Docker updates remain
+enabled, so review and close duplicate or stale pull requests as needed.
+
+To run the same update locally on the Docker host:
+
+```bash
+make docker-image-update-pins
+make docker-image-verify-pins
+```
+
+The helper skips unpinned, non-semver and prerelease references. It checks all
+lookups before changing files, rejects updates that lose existing platforms,
+and requires the root Dockerfile's Node stages to have stable, pinned tags and
+remain on the same version. Registry failures stop the workflow without
+opening a pull request.
+
+Install a GitHub App on this repository with **Contents: read and write** and
+**Pull requests: read and write** permissions. Set repository variable
+`DOCKER_IMAGE_UPDATE_APP_CLIENT_ID` to its client ID and repository secret
+`DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY` to its private key. The workflow uses
+an installation token so its pull requests trigger normal CI. If updates are
+available but these credentials are missing or invalid, the workflow fails
+instead of falling back to `GITHUB_TOKEN`.
+
+The automation reserves branch `automation/docker-image-updates`. When there
+are no changes, it does not create or update a pull request. The existing CI
+update check also reports major versions, so a newer major can still require
+manual action even after the automated update.
 
 ## Building for one platform [ᐞ](#table-of-contents)
 

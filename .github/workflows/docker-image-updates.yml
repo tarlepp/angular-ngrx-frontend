@@ -1,0 +1,107 @@
+name: Update Docker image pins
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-image-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update Docker image pins
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Require the default branch
+        env:
+          DEFAULT_REF: refs/heads/${{ github.event.repository.default_branch }}
+          SELECTED_REF: ${{ github.ref }}
+        run: |
+          if [ "$SELECTED_REF" != "$DEFAULT_REF" ]; then
+            echo "::error::Run this workflow on the default branch."
+            exit 1
+          fi
+
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test Docker image automation
+        run: bash scripts/tests/docker-images.sh
+
+      - name: Apply image updates
+        run: ./scripts/docker-images.sh update-pins
+
+      - name: Verify image pins
+        run: ./scripts/docker-images.sh verify
+
+      - name: Detect changes
+        id: changes
+        run: |
+          if git diff --quiet -- Dockerfile docker; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              exit "$status"
+            fi
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create GitHub App token
+        id: app-token
+        if: ${{ steps.changes.outputs.changed == 'true' }}
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.DOCKER_IMAGE_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Create or update pull request
+        if: ${{ steps.changes.outputs.changed == 'true' }}
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          base: ${{ github.event.repository.default_branch }}
+          branch: automation/docker-image-updates
+          add-paths: |
+            Dockerfile
+            docker
+          commit-message: 'Chore(docker): Update base image pins'
+          title: 'Chore(docker): Update base image pins'
+          body: |
+            # Summary
+
+            * Update same-major Docker base image versions and digest pins.
+            * Keep images current while preserving their existing platforms.
+
+            ## Validation
+
+            * [x] Ran the smallest relevant checks for this change
+              * `bash scripts/tests/docker-images.sh` - passed
+              * `./scripts/docker-images.sh update-pins` - passed
+              * `./scripts/docker-images.sh verify` - passed
+            * [ ] Ran markdown lint when documentation files changed (not applicable)
+            * [ ] Updated tests when behavior changed (not applicable)
+            * [ ] Updated translations when user-facing text changed (not applicable)
+            * [ ] Updated relevant documentation when behavior, architecture, workflow, or
+                  contributor-facing commands changed (not applicable)
+
+            ## Repository architecture checklist
+
+            * [x] Kept Angular code aligned with standalone component architecture
+            * [x] Reused existing shared patterns before introducing new ones
+            * [x] Used existing NgRx patterns when shared state changed
+            * [x] Updated related actions, reducers, selectors, and effects together when
+                  shared state changed
+            * [x] Avoided unrelated refactors
+            * [x] Avoided new dependencies unless they were necessary

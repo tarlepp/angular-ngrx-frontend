@@ -278,6 +278,13 @@ else
 	@./scripts/docker-images.sh updates
 endif
 
+docker-image-update-pins: ## Apply same-major Docker image updates and digest refreshes
+ifeq ($(INSIDE_DOCKER), 1)
+	$(WARNING_HOST)
+else
+	@./scripts/docker-images.sh update-pins
+endif
+
 docker-builder-platforms: ## Show platforms supported by the current buildx builder
 ifeq ($(INSIDE_DOCKER), 1)
 	$(WARNING_HOST)

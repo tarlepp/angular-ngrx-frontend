@@ -30,6 +30,7 @@ matching skill does not waive repository rules or required validation.
 | Skill | Use when |
 | --- | --- |
 | [write-tests](write-tests/SKILL.md) | Adding or changing Angular, NgRx, Karma, or Jasmine tests. |
+| [update-docker-images](update-docker-images/SKILL.md) | Reviewing or updating Docker image tags and digest pins. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)
 

@@ -160,3 +160,5 @@ COPY --from=builder /app/dist/angular-frontend/browser /usr/share/nginx/html
 EXPOSE 80
 
 CMD ["nginx", "-g", "daemon off;"]
+
+# Docker updater smoke test; do not merge.

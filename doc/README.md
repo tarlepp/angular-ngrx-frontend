@@ -32,6 +32,8 @@ topic.
   notes.
 * [Dev Containers](DEV_CONTAINERS.md) - opening and working with this project
   in Dev Container capable IDEs.
+* [Feature agents](FEATURE_AGENTS.md) - AI agent roles, approvals, handoffs,
+  and client compatibility limits.
 * [Multi-platform Docker images](DOCKER_MULTI_PLATFORM.md) - inspect base-image
   manifests and build the application image for multiple platforms.
 * [Security policy](../SECURITY.md) - supported versions and private

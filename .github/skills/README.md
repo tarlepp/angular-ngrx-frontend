@@ -38,6 +38,7 @@ matching skill does not waive repository rules or required validation.
 | [fix-cve](fix-cve/SKILL.md) | Remediating reported dependency or image vulnerabilities. |
 | [update-localization](update-localization/SKILL.md) | Changing translations, supported languages, locales, or timezones. |
 | [update-application-configuration](update-application-configuration/SKILL.md) | Changing frontend runtime or build-time configuration. |
+| [implement-frontend-authentication](implement-frontend-authentication/SKILL.md) | Changing frontend login, authentication, role guards, or token handling. |
 | [implement-form-validation](implement-form-validation/SKILL.md) | Adding or changing Angular forms and user-facing validation. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

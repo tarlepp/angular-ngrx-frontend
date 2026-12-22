@@ -13,6 +13,7 @@ This directory contains different scripts that are used during development.
     * [Multi-platform Docker image helper](#multi-platform-docker-image-helper)
     * [Project stats script](#project-stats-script)
     * [GitHub Actions update checker](#github-actions-update-checker)
+    * [GitHub Actions workflow validation](#github-actions-workflow-validation)
 
 ## Resources [ᐞ](#table-of-contents)
 
@@ -26,6 +27,8 @@ This directory contains different scripts that are used during development.
   * Generate simple project statistics
 * [GitHub Actions update checker](#github-actions-update-checker)
   * Check for updates to pinned GitHub Actions
+* [GitHub Actions workflow validation](#github-actions-workflow-validation)
+  * Validate workflows using a checksum-pinned actionlint release
 
 ### Yarn management scripts [ᐞ](#table-of-contents)
 
@@ -163,6 +166,19 @@ Exit codes:
 * `0` = no discovery issues and no updates found
 * `1` = updates available
 * `2` = discovery issues found (for example unpinned refs or conflicting versions)
+
+### GitHub Actions workflow validation [ᐞ](#table-of-contents)
+
+<a id="github-actions-workflow-validation"></a>
+
+Run `make lint-workflows` from the host with the development container running,
+or `bash scripts/lint-workflows.sh` inside the container. The script downloads
+and verifies the pinned Linux actionlint release before checking all workflows.
+It requires network access and supports Linux amd64 and arm64.
+
+Optional workflow paths may be passed to the script to check specific files.
+ShellCheck and pyflakes integration is disabled for consistent results across
+environments.
 
 ---
 

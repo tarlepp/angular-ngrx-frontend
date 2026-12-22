@@ -92,8 +92,11 @@ Use one of these methods to find the SHA for a new version.
 ```bash
 # Get SHA for a specific version tag.
 git ls-remote --tags https://github.com/actions/checkout.git \
-  refs/tags/v6.0.3 | awk '{print $1}'
+  'refs/tags/v6.0.3' 'refs/tags/v6.0.3^{}'
 ```
+
+For an annotated tag, use the peeled `^{}` commit rather than the tag object.
+For a lightweight tag, use the direct ref.
 
 #### Method B: GitHub CLI [ᐞ](#table-of-contents)
 
@@ -101,18 +104,24 @@ git ls-remote --tags https://github.com/actions/checkout.git \
 
 ```bash
 # If GitHub CLI is installed.
-gh api repos/actions/checkout/git/refs/tags/v6.0.3 --jq '.object.sha'
+gh api repos/actions/checkout/git/refs/tags/v6.0.3 --jq '.object | {type, sha, url}'
 ```
+
+Check the returned object type and dereference an annotated tag before using
+its commit SHA.
 
 #### Method C: `curl` + `jq` [ᐞ](#table-of-contents)
 
 <a id="method-c-curl-jq"></a>
 
 ```bash
-# Get latest release metadata.
+# Get the latest release tag, then verify its commit with Method A.
 curl -s https://api.github.com/repos/actions/checkout/releases/latest \
-  | jq '.target_commitish'
+  | jq -r '.tag_name'
 ```
+
+The release's `target_commitish` may be a branch and is not proof of the
+commit identified by the release tag.
 
 ### Step 3: Update workflow files [ᐞ](#table-of-contents)
 
@@ -207,8 +216,9 @@ bash scripts/check-action-updates.sh
 
 What it does:
 
-* Discovers pinned actions dynamically from `.github/workflows/*.yml`.
-* Compares each pin against the latest compatible release tag.
+* Discovers action references in top-level `.yml`/`.yaml` workflow files and
+  one-level local composite action metadata.
+* Compares each pin against the checker's latest version-like tag candidate.
 * Resolves the full commit SHA for discovered updates.
 * Shows summary output and source lines for each finding.
 * Reports discovery warnings such as unpinned refs.
@@ -277,8 +287,8 @@ Requirements:
 
 Important behavior:
 
-* The script tracks updates in the same major version line by default.
-* This avoids false positives from alternate tag streams in some repositories.
+* Its tag pattern can select a different major version or a prerelease-like
+  tag. Review release compatibility and the requested version scope manually.
 * A finding can show `vX.Y.Z -> vX.Y.Z (pin SHA refresh)` when the version
   stays the same but the tag's commit SHA has changed.
 * The script continues checks even when discovery warnings are present.

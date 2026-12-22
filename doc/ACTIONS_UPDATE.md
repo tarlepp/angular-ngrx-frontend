@@ -38,6 +38,7 @@ That gives:
 <a id="workflows-with-pinned-actions"></a>
 
 * `.github/workflows/main.yml` for linting, tests, and builds.
+* `.github/workflows/dependency-review.yml` for pull request dependency review.
 * `.github/workflows/codeql-analysis.yml` for CodeQL scanning.
 * `.github/workflows/scorecard.yml` for supply-chain scoring.
 * `.github/workflows/vulnerability-scan.yml` for vulnerability scanning.

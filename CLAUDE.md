@@ -428,6 +428,12 @@ The main GitHub Actions workflow in `.github/workflows/main.yml` currently runs:
 * Docker image build
 * Trivy vulnerability scanning on the built image
 
+The separate dependency review workflow checks pull requests for newly
+introduced vulnerabilities in dependencies classified as runtime by GitHub.
+It fails the check at low severity or higher. GitHub may classify some
+development dependencies as runtime; review its reported scope and findings.
+Making the check mandatory for merging requires branch protection configuration.
+
 The reusable Yarn setup action pins a Node.js version and uses
 `yarn install --immutable`.
 The workflow runs on pushes to `master` and pull requests to any branch,

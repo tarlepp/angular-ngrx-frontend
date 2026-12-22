@@ -41,6 +41,7 @@ matching skill does not waive repository rules or required validation.
 | [implement-frontend-authentication](implement-frontend-authentication/SKILL.md) | Changing frontend login, authentication, role guards, or token handling. |
 | [implement-ngrx-feature](implement-ngrx-feature/SKILL.md) | Adding or changing shared NgRx state, selectors, or effects. |
 | [update-docker-environment](update-docker-environment/SKILL.md) | Changing Docker development, runtime, Compose, or Dev Container behavior. |
+| [maintain-repository-scripts](maintain-repository-scripts/SKILL.md) | Adding or changing repository scripts, callers, or focused script tests. |
 | [plan-pull-requests](plan-pull-requests/SKILL.md) | Choosing a direct, independent, or stacked pull request structure. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)

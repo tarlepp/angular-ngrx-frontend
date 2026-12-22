@@ -38,6 +38,8 @@ for current behavior. Resolve any drift between those sources and the guidance.
 * [`CLAUDE.md`](../CLAUDE.md) directs Claude to those rules and provides
   project context, architecture, and workflow details.
 * This document owns guidance maintenance and CI enforcement strategy.
+* The [feature-agent workflow](FEATURE_AGENTS.md) defines task-specific agent
+  roles and handoffs without replacing repository-wide rules.
 * [`.github/pull_request_template.md`](../.github/pull_request_template.md)
   provides the human review checklist.
 

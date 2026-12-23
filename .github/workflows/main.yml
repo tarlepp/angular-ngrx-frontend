@@ -85,6 +85,9 @@ jobs:
       - name: Test GitHub Actions update checker
         run: python3 scripts/tests/check-action-updates.py
 
+      - name: Test Yarn upgrade scripts
+        run: python3 scripts/tests/yarn-upgrade.py
+
   test-unit:
     name: Run unit tests
     runs-on: ubuntu-24.04

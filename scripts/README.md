@@ -9,6 +9,7 @@ This directory contains different scripts that are used during development.
 * [What is this?](#what-is-this)
   * [Table of Contents](#table-of-contents)
   * [Resources](#resources)
+    * [Local pre-PR checks](#local-pre-pr-checks)
     * [Yarn management scripts](#yarn-management-scripts)
     * [Multi-platform Docker image helper](#multi-platform-docker-image-helper)
     * [Project stats script](#project-stats-script)
@@ -21,6 +22,8 @@ This directory contains different scripts that are used during development.
 
 <a id="resources"></a>
 
+* [Local pre-PR checks](#local-pre-pr-checks)
+  * Run a bounded set of existing checks before opening a pull request
 * [Yarn management scripts](#yarn-management-scripts)
   * Manage the pinned Yarn version across the project
 * [Multi-platform Docker image helper](#multi-platform-docker-image-helper)
@@ -35,6 +38,44 @@ This directory contains different scripts that are used during development.
   * Check skill metadata, index entries, and local links
 * [Skill PR conflict automation](#skill-pr-conflict-automation)
   * Resolve narrowly scoped skill-index conflicts in eligible pull requests
+
+### Local pre-PR checks [ᐞ](#table-of-contents)
+
+<a id="local-pre-pr-checks"></a>
+
+Run `make pre-pr-checks` from the host with the Node development container
+running, or `bash scripts/pre-pr-checks.sh` inside the container. It runs these
+existing commands in order and stops at the first failure:
+
+```bash
+yarn lint:ts
+yarn lint:scss
+yarn lint:md
+yarn lint:skills
+yarn test:skills
+bash scripts/lint-workflows.sh
+yarn test --watch=false --browsers=ChromeHeadless
+```
+
+Dependencies must already be installed, and Chrome/Chromium must be available
+for Karma (`CHROME_BIN` can select its executable). Workflow validation downloads
+its pinned tooling and requires network access. The helper does not install
+dependencies, auto-fix files, update branches, commit, or publish anything.
+Checks operate on the current working tree, not a commit range; Markdown lint
+includes tracked files only, so lint any new untracked Markdown explicitly.
+Normal caches, test output, and reports may be written by the underlying tools.
+
+This is not a complete CI reproduction. Translation extraction and checking
+can modify catalogs and must be run separately with those changes reviewed.
+Docker image update checks, image build/scanning, hosted checks, and other
+maintenance-script tests also remain separate. No change-based selection or
+`--all` mode is provided in this first increment.
+
+Run the isolated orchestration regression tests inside the container:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/pre-pr-checks.py
+```
 
 ### Yarn management scripts [ᐞ](#table-of-contents)
 

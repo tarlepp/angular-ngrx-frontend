@@ -16,6 +16,7 @@ commands directly from the IDE terminal.
   * [Make commands](#make-commands)
     * [Container lifecycle](#container-lifecycle)
     * [Shell access](#shell-access)
+    * [Local pre-PR checks](#local-pre-pr-checks)
     * [Linting and fixing](#linting-and-fixing)
     * [Translations](#translations)
     * [Maintenance utilities](#maintenance-utilities)
@@ -69,6 +70,25 @@ make stop                # Stop application containers
 make bash               # Open a bash shell inside the node container
 make fish               # Open a fish shell inside the node container
 ```
+
+### Local pre-PR checks [ᐞ](#table-of-contents)
+
+<a id="local-pre-pr-checks"></a>
+
+Run `make pre-pr-checks` from the host with the `node` container running, or
+`bash scripts/pre-pr-checks.sh` inside it. This runs TypeScript, SCSS, Markdown,
+and skill linting, skill regression tests, workflow validation, and headless
+unit tests, stopping on the first failure.
+
+It requires installed dependencies, Chrome/Chromium (set `CHROME_BIN` if needed),
+and network access for workflow tooling. It does not auto-fix files or publish
+anything, but underlying tools can write caches and reports. Markdown lint
+checks tracked files only.
+
+Translation checks, Docker update/build/scanning checks, hosted checks, and
+other script regression tests remain separate; this command is not a guarantee
+that CI will pass. See the [script guide](../scripts/README.md#local-pre-pr-checks)
+for exact commands, side effects, and regression tests.
 
 ### Linting and fixing [ᐞ](#table-of-contents)
 

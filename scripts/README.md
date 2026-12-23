@@ -268,10 +268,37 @@ and verifies pinned Linux actionlint and ShellCheck releases before checking
 all workflows and their embedded shell. It requires network access and
 supports Linux amd64 and arm64.
 
-Optional workflow paths may be passed to the script to check specific files.
-Pyflakes integration remains disabled. This check does not validate shell in
-local composite actions or standalone scripts. Run its offline regression
-tests inside the development container with `python3 scripts/tests/lint-workflows.py`.
+For a separate security audit, run `make audit-workflows` from the host with
+the Node development container running, or `bash scripts/audit-workflows.sh`
+inside the container. This downloads and checksum-verifies zizmor v1.33.1 for
+Linux amd64/arm64, then audits `.github/workflows` and `.github/actions` with
+`--offline --min-severity low`. Only tool download requires network access;
+the audit does not require a GitHub token or execute workflow code.
+
+The audit remains independent of `make lint`, `make lint-workflows`, and CI.
+It preserves zizmor's nonzero finding/error statuses; Make also fails rather
+than treating them as informational. Current credential-persistence, permissions,
+and local-action syntax findings remain visible for separate review. This
+increment adds no suppressions or fixes and does not change existing workflows.
+Offline mode omits API-dependent checks, and zizmor warns that YAML anchors
+can limit source locations and fixes. A clean offline audit is not proof that
+a workflow is secure.
+
+Optional paths are resolved from the checkout root and passed literally rather
+than interpreted as additional audit options:
+
+```bash
+bash scripts/audit-workflows.sh .github/workflows/main.yml .github/actions
+python3 scripts/tests/audit-workflows.py
+```
+
+The regression tests use isolated download, checksum, extraction, audit, and
+Docker stubs without contacting the network or changing repository files.
+
+Optional workflow paths may also be passed to `scripts/lint-workflows.sh`.
+Its Pyflakes integration remains disabled. It does not validate shell in local
+composite actions or standalone scripts. Run its offline regression tests
+inside the development container with `python3 scripts/tests/lint-workflows.py`.
 
 ### CI run summary [ᐞ](#table-of-contents)
 

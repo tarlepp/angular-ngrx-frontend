@@ -196,6 +196,17 @@ else
 	@HOST_UID=$(HOST_UID) HOST_GID=$(HOST_GID) docker compose exec node make lint-workflows
 endif
 
+audit-workflows: ## Audit workflows and local actions with zizmor
+ifeq ($(INSIDE_DOCKER), 1)
+	@bash scripts/audit-workflows.sh
+else ifeq ($(strip $(IS_RUNNING)),)
+	$(WARNING_DOCKER)
+	@exit 1
+else
+	$(NOTICE_HOST)
+	@HOST_UID=$(HOST_UID) HOST_GID=$(HOST_GID) docker compose exec node make audit-workflows
+endif
+
 fix: ## Fix TypeScript, SCSS, and Markdown files
 ifeq ($(INSIDE_DOCKER), 1)
 	@make fix-ts

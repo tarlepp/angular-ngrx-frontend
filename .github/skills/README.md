@@ -49,6 +49,7 @@ matching skill does not waive repository rules or required validation.
 | [implement-form-validation](implement-form-validation/SKILL.md) | Adding or changing Angular forms and user-facing validation. |
 | [handle-frontend-events](handle-frontend-events/SKILL.md) | Adding or changing Angular event bindings, observable subscriptions, or event-driven behavior. |
 | [document-repository-scripts](document-repository-scripts/SKILL.md) | Documenting repository scripts, their usage, or their callers. |
+| [maintain-frontend-diagnostics](maintain-frontend-diagnostics/SKILL.md) | Changing frontend error reporting, diagnostic output, or logging behavior. |
 
 ## Maintaining skills [ᐞ](#table-of-contents)
 

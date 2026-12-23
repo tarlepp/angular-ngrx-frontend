@@ -425,6 +425,7 @@ The main GitHub Actions workflow in `.github/workflows/main.yml` currently runs:
   job
 * headless Karma unit tests
 * GitHub Actions update-checker regression tests
+* CI-summary and change-classifier regression tests
 * zizmor workflow auditing at medium/high severity and audit regression tests
 * translation extraction drift checks
 * untranslated text tag checks
@@ -443,6 +444,11 @@ The reusable Yarn setup action pins a Node.js version and uses
 The workflow runs on pushes to `master` and pull requests to any branch,
 including stacked pull requests. Its unit-test job uses Chrome on the
 GitHub-hosted Ubuntu runner and gates the Docker image build.
+
+The final reporting job appends a report-only change classification after actual
+job results. Only its checkout fetches full history for the event's immutable
+PR base/head comparison; pushes always recommend full CI. No checks are selected
+or skipped by this recommendation, and all existing build gates remain intact.
 
 ### Preferred validation commands for AI-assisted changes [ᐞ](#table-of-contents)
 

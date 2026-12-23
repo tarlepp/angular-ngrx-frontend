@@ -99,6 +99,9 @@ jobs:
       - name: Test CI summary reporting
         run: python3 scripts/tests/ci-summary.py
 
+      - name: Test CI change classification
+        run: python3 scripts/tests/classify-ci-changes.py
+
       - name: Audit workflow security
         env:
           ZIZMOR_MIN_SEVERITY: medium
@@ -215,8 +218,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Write CI job summary
         env:
           CI_NEEDS_JSON: ${{ toJSON(needs) }}
         run: python3 scripts/ci-summary.py >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report CI change classification (shadow only)
+        env:
+          CI_EVENT_NAME: ${{ github.event_name }}
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CI_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 scripts/classify-ci-changes.py \
+            --event "$CI_EVENT_NAME" \
+            --base "$CI_BASE_SHA" \
+            --head "$CI_HEAD_SHA" > "$RUNNER_TEMP/ci-change-classification.json"
+          python3 scripts/ci-summary.py --classification "$RUNNER_TEMP/ci-change-classification.json" >> "$GITHUB_STEP_SUMMARY"

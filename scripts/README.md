@@ -347,11 +347,28 @@ failure. Invalid or missing input exits with code `2`, writes a diagnostic to
 stderr, and produces no partial report. Python 3's standard library is sufficient;
 the reporter makes no network requests and does not print dependency outputs.
 
+After this unchanged actual-results step, a separate step appends a shadow
+change-classification section. Only the summary job's checkout fetches full
+history, with credential persistence still disabled. The classifier receives
+the event's immutable PR base/head SHAs through environment variables, so
+non-default targets and fork heads are not replaced with `master` or the
+synthetic merge commit. Master pushes always recommend `full`.
+
+The optional `python3 scripts/ci-summary.py --classification FILE` mode reads
+existing classifier JSON and renders only this separate section; it does not
+read `CI_NEEDS_JSON`. It validates the report-only schema and candidate
+provenance, displaying the reason and commit metadata as indented JSON so
+filenames cannot inject Markdown. It reports the number of paths in the input,
+not an exhaustive path list; a zero count with an inspection-failure reason
+does not establish that no files changed. Unreadable or invalid reports exit
+`2` with a diagnostic and no partial section. Because CI writes actual job
+results first, a later classification failure cannot erase those results.
+
 This is reporting only: existing event coverage, required check identities,
 validation and build gates, permissions, and concurrency remain unchanged.
 External checks such as Snyk are not included, and the summary is not a new
-required check. Workflow cancellation, runner failure, or checkout failure can
-prevent publication; a missing summary is not evidence that checks passed.
+required check. Workflow cancellation, runner failure, or checkout/fetch failure
+can prevent publication; a missing summary is not evidence that checks passed.
 
 Run the offline regression tests inside the Node development container:
 
@@ -363,9 +380,10 @@ python3 scripts/tests/ci-summary.py
 
 <a id="ci-change-classification"></a>
 
-`scripts/classify-ci-changes.py` is an offline, report-only prototype. It is not
-connected to CI, the run summary, or the pre-PR helper. No checks are selected
-or skipped, and required checks, triggers, and build dependencies are unchanged.
+`scripts/classify-ci-changes.py` is an offline, report-only classifier. Main CI
+appends its recommendation after the actual job-results summary, without
+selecting or skipping checks. Required checks, triggers, and build dependencies
+are unchanged. The pre-PR helper does not call it.
 
 Run it from the repository root inside the Node development container with
 Python 3 and Git available:
@@ -404,8 +422,9 @@ Exit `0` means a report was produced, including conservative `full` reports for
 inspection failures; it does not mean checks passed or authorize skipping them.
 Invalid CLI usage exits `2` with a diagnostic and no partial JSON. The regression
 tests use isolated local Git repositories and do not contact GitHub or registries.
-CI shadow reporting and any executable selection policy remain separate
-increments; actual skipping requires explicit approval.
+Main CI runs these tests in the existing workflow-validation job. Shadow
+reporting does not change execution policy; actual skipping requires explicit
+approval.
 
 ### AI skill validation [ᐞ](#table-of-contents)
 

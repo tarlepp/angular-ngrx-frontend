@@ -1426,6 +1426,8 @@ command_build() {
 
     ask PLATFORM "Target platform (e.g. linux/amd64, linux/arm64)" "linux/arm64"
 
+    # ask assigns PLATFORM dynamically through printf -v.
+    # shellcheck disable=SC2153
     if [[ "$PLATFORM" == *,* ]]; then
         error "Only one platform is supported, use 'make docker-build-multi-platform' for multiple"
         exit 64

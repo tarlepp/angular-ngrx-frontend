@@ -595,7 +595,7 @@ doc_link() {
     if [ -n "${GITHUB_SERVER_URL:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "${GITHUB_SHA:-}" ]; then
         printf '[%s](%s/%s/blob/%s/%s)' "$path" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$path"
     else
-        printf '`%s`' "$path"
+        printf '%s' "\`$path\`"
     fi
 }
 

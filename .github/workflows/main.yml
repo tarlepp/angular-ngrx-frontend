@@ -88,6 +88,9 @@ jobs:
       - name: Test Yarn upgrade scripts
         run: python3 scripts/tests/yarn-upgrade.py
 
+      - name: Test CI summary reporting
+        run: python3 scripts/tests/ci-summary.py
+
   test-unit:
     name: Run unit tests
     runs-on: ubuntu-24.04
@@ -174,3 +177,30 @@ jobs:
           ignore-unfixed: true
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
+
+  summary:
+    name: Report CI job results
+    runs-on: ubuntu-24.04
+    if: ${{ always() }}
+    timeout-minutes: 5
+    needs:
+      - lint-typescript
+      - lint-scss
+      - lint-documentation
+      - lint-workflows
+      - test-unit
+      - check-translations
+      - check-untranslated-text-tags
+      - check-docker-base-image-updates
+      - build
+
+    steps:
+      - name: Make checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Write CI job summary
+        env:
+          CI_NEEDS_JSON: ${{ toJSON(needs) }}
+        run: python3 scripts/ci-summary.py >> "$GITHUB_STEP_SUMMARY"

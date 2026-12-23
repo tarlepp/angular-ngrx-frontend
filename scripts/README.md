@@ -15,6 +15,7 @@ This directory contains different scripts that are used during development.
     * [Project stats script](#project-stats-script)
     * [GitHub Actions update checker](#github-actions-update-checker)
     * [GitHub Actions workflow validation](#github-actions-workflow-validation)
+    * [CI run summary](#ci-run-summary)
     * [AI skill validation](#ai-skill-validation)
     * [Skill PR conflict automation](#skill-pr-conflict-automation)
 
@@ -34,6 +35,8 @@ This directory contains different scripts that are used during development.
   * Check for updates to pinned GitHub Actions
 * [GitHub Actions workflow validation](#github-actions-workflow-validation)
   * Validate workflows and embedded shell using checksum-pinned tools
+* [CI run summary](#ci-run-summary)
+  * Report actual main-workflow job results without replacing required checks
 * [AI skill validation](#ai-skill-validation)
   * Check skill metadata, index entries, and local links
 * [Skill PR conflict automation](#skill-pr-conflict-automation)
@@ -269,6 +272,33 @@ Optional workflow paths may be passed to the script to check specific files.
 Pyflakes integration remains disabled. This check does not validate shell in
 local composite actions or standalone scripts. Run its offline regression
 tests inside the development container with `python3 scripts/tests/lint-workflows.py`.
+
+### CI run summary [ᐞ](#table-of-contents)
+
+<a id="ci-run-summary"></a>
+
+The main workflow's `Report CI job results` job runs after all nine validation
+and build jobs, including when a dependency fails or is skipped. It passes
+GitHub's `needs` context to `scripts/ci-summary.py` through `CI_NEEDS_JSON` and
+appends the generated Markdown to the GitHub Actions step summary.
+
+The report distinguishes `success`, `failure`, `cancelled`, and `skipped`.
+Reporting a failed job does not itself fail the summary job or hide that job's
+failure. Invalid or missing input exits with code `2`, writes a diagnostic to
+stderr, and produces no partial report. Python 3's standard library is sufficient;
+the reporter makes no network requests and does not print dependency outputs.
+
+This is reporting only: existing event coverage, required check identities,
+validation and build gates, permissions, and concurrency remain unchanged.
+External checks such as Snyk are not included, and the summary is not a new
+required check. Workflow cancellation, runner failure, or checkout failure can
+prevent publication; a missing summary is not evidence that checks passed.
+
+Run the offline regression tests inside the Node development container:
+
+```bash
+python3 scripts/tests/ci-summary.py
+```
 
 ### AI skill validation [ᐞ](#table-of-contents)
 

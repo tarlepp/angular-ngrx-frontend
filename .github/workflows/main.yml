@@ -84,6 +84,12 @@ jobs:
       - name: Test workflow validation
         run: python3 scripts/tests/lint-workflows.py
 
+      - name: Run standalone shell lint
+        run: bash scripts/lint-shell.sh
+
+      - name: Test standalone shell lint
+        run: python3 scripts/tests/lint-shell.py
+
       - name: Test GitHub Actions update checker
         run: python3 scripts/tests/check-action-updates.py
 

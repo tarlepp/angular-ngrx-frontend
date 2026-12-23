@@ -421,6 +421,8 @@ The main GitHub Actions workflow in `.github/workflows/main.yml` currently runs:
 * SCSS linting
 * markdown documentation linting
 * GitHub Actions workflow validation
+* standalone ShellCheck linting and regression tests in the workflow-validation
+  job
 * headless Karma unit tests
 * GitHub Actions update-checker regression tests
 * translation extraction drift checks

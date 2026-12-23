@@ -246,6 +246,10 @@ Print current pins as markdown:
 bash scripts/check-action-updates.sh --current-pins-md
 ```
 
+Workspace-relative (`./...`) and self-repository (`$/...`) references are
+excluded from external action inventories and release lookups in both modes.
+They do not require a version comment; external action pin checks are unchanged.
+
 Run its offline regression tests inside the development container with
 `python3 scripts/tests/check-action-updates.py`. The tests use isolated
 fixtures and a Git stub instead of querying GitHub.

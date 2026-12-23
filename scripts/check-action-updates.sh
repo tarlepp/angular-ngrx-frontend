@@ -111,7 +111,7 @@ discover_actions() {
             [ -n "$uses_ref" ] || continue
 
             case "$uses_ref" in
-                ./*|../*|*/.github/workflows/* )
+                ./*|../*|\$/*|*/.github/workflows/* )
                     continue
                     ;;
             esac
@@ -189,7 +189,7 @@ discover_actions() {
             [ -n "$uses_ref" ] || continue
 
             case "$uses_ref" in
-                ./*|../*|*/.github/workflows/* )
+                ./*|../*|\$/*|*/.github/workflows/* )
                     continue
                     ;;
             esac

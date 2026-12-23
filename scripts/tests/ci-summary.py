@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
+import textwrap
 import unittest
 
 
@@ -80,6 +82,111 @@ class CiSummaryTests(unittest.TestCase):
                 payload = {"lint": {"result": "success"}, job: details}
                 result = self.run_summary(json.dumps(payload))
                 self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("CI summary:", result.stderr)
+
+
+class CiClassificationSummaryTests(unittest.TestCase):
+    def report(self, **changes):
+        return {
+            "report_only": True,
+            "classification": "docs-only-candidate",
+            "event": "pull_request",
+            "base_sha": "1" * 40,
+            "head_sha": "2" * 40,
+            "merge_base_sha": "3" * 40,
+            "changed_paths": ["doc/guide.md"],
+            "reason": "Only allowlisted regular documentation changed.",
+            **changes,
+        }
+
+    def run_report(self, payload):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "classification.json"
+            if isinstance(payload, bytes):
+                path.write_bytes(payload)
+            elif payload is not None:
+                path.write_text(payload, encoding="utf-8")
+            return subprocess.run(
+                [sys.executable, str(SCRIPT), "--classification", str(path)],
+                env={**os.environ, "CI_NEEDS_JSON": "{invalid"},
+                text=True, capture_output=True, check=False,
+            )
+
+    def test_candidate_report_is_separate_from_actual_job_results(self):
+        result = self.run_report(json.dumps(self.report()))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("## CI change classification (report only)", result.stdout)
+        self.assertIn("does not authorize skipping checks", result.stdout)
+        self.assertNotIn("## CI job results", result.stdout)
+        self.assertNotIn("All reported jobs succeeded.", result.stdout)
+        details = json.loads(textwrap.dedent(result.stdout.split("\n\n")[-1]))
+        self.assertEqual(details["classification"], "docs-only-candidate")
+        self.assertEqual(details["base_sha"], "1" * 40)
+        self.assertEqual(details["head_sha"], "2" * 40)
+        self.assertEqual(details["merge_base_sha"], "3" * 40)
+        self.assertEqual(details["reported_changed_file_count"], 1)
+
+    def test_full_report_preserves_unknown_input_and_explicit_failure_reason(self):
+        report = self.report(
+            classification="full", event="push", base_sha=None, head_sha="",
+            merge_base_sha=None, changed_paths=[],
+            reason="Git inspection failed; a reliable diff is unavailable.",
+        )
+        result = self.run_report(json.dumps(report))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        details = json.loads(textwrap.dedent(result.stdout.split("\n\n")[-1]))
+        for field in ("classification", "event", "reason", "base_sha",
+                      "head_sha", "merge_base_sha"):
+            self.assertEqual(details[field], report[field])
+        self.assertEqual(details["reported_changed_file_count"], 0)
+        self.assertNotIn("All reported jobs succeeded.", result.stdout)
+
+    def test_untrusted_text_stays_inside_indented_json_not_markdown(self):
+        reason = "doc/|unsafe\n## Forged success\n```\n<script>bad()</script>.md"
+        report = self.report(
+            classification="full", reason=reason,
+            changed_paths=["doc/one.md", "doc/two.md"],
+        )
+        result = self.run_report(json.dumps(report))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        block = result.stdout.split("\n\n")[-1]
+        self.assertTrue(all(line.startswith("    ") for line in block.splitlines()))
+        self.assertEqual(json.loads(textwrap.dedent(block))["reason"], reason)
+        self.assertNotIn("\n## Forged success", result.stdout)
+        self.assertNotIn("\n<script>", result.stdout)
+        self.assertNotIn("\n```", result.stdout)
+
+    def test_missing_unreadable_or_malformed_report_fails_without_partial_output(self):
+        for payload in (None, b"\xff", "", "{", "[]", "null", "{}"):
+            with self.subTest(payload=payload):
+                result = self.run_report(payload)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("CI summary:", result.stderr)
+
+    def test_invalid_report_fields_fail_without_partial_output(self):
+        for field, value in (
+            ("report_only", False), ("report_only", 1),
+            ("classification", "skip"), ("classification", None),
+            ("reason", ""), ("reason", []), ("event", None),
+            ("base_sha", 1), ("head_sha", []), ("merge_base_sha", False),
+            ("changed_paths", "doc/guide.md"), ("changed_paths", [None]),
+            ("changed_paths", [""]),
+            ("event", "push"), ("base_sha", None), ("head_sha", "HEAD"),
+            ("merge_base_sha", ""), ("changed_paths", []),
+        ):
+            with self.subTest(field=field, value=value):
+                result = self.run_report(json.dumps(self.report(**{field: value})))
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("CI summary:", result.stderr)
+        for field in self.report():
+            with self.subTest(missing=field):
+                report = self.report()
+                del report[field]
+                result = self.run_report(json.dumps(report))
+                self.assertEqual(result.returncode, 2)
                 self.assertEqual(result.stdout, "")
                 self.assertIn("CI summary:", result.stderr)
 

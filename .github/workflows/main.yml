@@ -79,6 +79,9 @@ jobs:
       - name: Run workflow validation
         run: bash scripts/lint-workflows.sh
 
+      - name: Test workflow validation
+        run: python3 scripts/tests/lint-workflows.py
+
       - name: Test GitHub Actions update checker
         run: python3 scripts/tests/check-action-updates.py
 
@@ -154,7 +157,7 @@ jobs:
 
       - name: Set tag var
         id: vars
-        run: echo "DOCKER_TAG=$(echo ${GITHUB_REF} | sed -r 's/[\/()\.]+/_/g')-${GITHUB_SHA}" >> $GITHUB_OUTPUT
+        run: echo "DOCKER_TAG=$(echo "$GITHUB_REF" | sed -r 's/[\/()\.]+/_/g')-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Build the Docker image
         run: docker build . --file Dockerfile --build-arg TARGET=production --tag angular-ngrx-frontend:${{ steps.vars.outputs.DOCKER_TAG }}

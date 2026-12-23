@@ -30,7 +30,7 @@ This directory contains different scripts that are used during development.
 * [GitHub Actions update checker](#github-actions-update-checker)
   * Check for updates to pinned GitHub Actions
 * [GitHub Actions workflow validation](#github-actions-workflow-validation)
-  * Validate workflows using a checksum-pinned actionlint release
+  * Validate workflows and embedded shell using checksum-pinned tools
 * [AI skill validation](#ai-skill-validation)
   * Check skill metadata, index entries, and local links
 * [Skill PR conflict automation](#skill-pr-conflict-automation)
@@ -196,12 +196,14 @@ on lookup errors.
 
 Run `make lint-workflows` from the host with the development container running,
 or `bash scripts/lint-workflows.sh` inside the container. The script downloads
-and verifies the pinned Linux actionlint release before checking all workflows.
-It requires network access and supports Linux amd64 and arm64.
+and verifies pinned Linux actionlint and ShellCheck releases before checking
+all workflows and their embedded shell. It requires network access and
+supports Linux amd64 and arm64.
 
 Optional workflow paths may be passed to the script to check specific files.
-ShellCheck and pyflakes integration is disabled for consistent results across
-environments.
+Pyflakes integration remains disabled. This check does not validate shell in
+local composite actions or standalone scripts. Run its offline regression
+tests inside the development container with `python3 scripts/tests/lint-workflows.py`.
 
 ### AI skill validation [ᐞ](#table-of-contents)
 

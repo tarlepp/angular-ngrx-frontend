@@ -73,9 +73,9 @@ Normal caches, test output, and reports may be written by the underlying tools.
 
 This is not a complete CI reproduction. Translation extraction and checking
 can modify catalogs and must be run separately with those changes reviewed.
-Docker image update checks, image build/scanning, hosted checks, and other
-maintenance-script tests also remain separate. No change-based selection or
-`--all` mode is provided in this first increment.
+Standalone shell lint, Docker image update checks, image build/scanning,
+hosted checks, and other maintenance-script tests also remain separate. No
+change-based selection or `--all` mode is provided in this first increment.
 
 Run the isolated orchestration regression tests inside the container:
 
@@ -401,9 +401,15 @@ skipped cases in an authorized live run before relying on automation.
 <a id="standalone-shell-lint"></a>
 
 Run `make lint-shell` from the host with the Node development container running,
-or run `bash scripts/lint-shell.sh` inside the container. This separate command
-does not change `make lint`, workflow validation coverage, or CI gates. Existing
-findings remain visible; no fixes or suppressions are applied.
+or run `bash scripts/lint-shell.sh` inside the container. This command remains
+separate from `make lint` and inline workflow validation. Existing findings
+remain visible; no fixes or suppressions are applied.
+
+Main CI runs this command and its regression tests in the existing
+`Validate GitHub Actions workflows` job on master pushes and pull requests to
+any branch. Findings, download/checksum errors, and regression failures fail
+that job and block the dependent Docker image build. The job name, permissions,
+events, and dependency graph are unchanged.
 
 Git discovers tracked and non-ignored untracked `.sh` files from the checkout
 root. Deleted files, symlinks, and nonregular files are skipped. NUL-delimited

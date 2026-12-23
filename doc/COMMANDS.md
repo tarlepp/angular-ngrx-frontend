@@ -85,10 +85,11 @@ and network access for workflow tooling. It does not auto-fix files or publish
 anything, but underlying tools can write caches and reports. Markdown lint
 checks tracked files only.
 
-Translation checks, Docker update/build/scanning checks, hosted checks, and
-other script regression tests remain separate; this command is not a guarantee
-that CI will pass. See the [script guide](../scripts/README.md#local-pre-pr-checks)
-for exact commands, side effects, and regression tests.
+Translation checks, standalone shell lint, Docker update/build/scanning checks,
+hosted checks, and other script regression tests remain separate; this command
+is not a guarantee that CI will pass. See the
+[script guide](../scripts/README.md#local-pre-pr-checks) for exact commands, side
+effects, and regression tests.
 
 ### Linting and fixing [ᐞ](#table-of-contents)
 
@@ -113,7 +114,9 @@ files, following sourced libraries without executing scripts. It shares the
 workflow validator's ShellCheck version and verified download through
 `scripts/shellcheck-lib.sh`. Run it inside the development container or let
 Make delegate there from the host. Existing findings cause failure; this
-command adds no suppressions and is not included in `make lint` or CI.
+command adds no suppressions and is not included in `make lint`. Main CI runs
+the same shell lint and its regression tests in the existing workflow-validation
+job; failures block its dependent Docker image build.
 See the [script guide](../scripts/README.md#standalone-shell-lint) for details.
 
 Workflow validation downloads checksum-pinned Linux actionlint and ShellCheck

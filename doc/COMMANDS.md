@@ -91,6 +91,10 @@ is not a guarantee that CI will pass. See the
 [script guide](../scripts/README.md#local-pre-pr-checks) for exact commands, side
 effects, and regression tests.
 
+For a separate offline, report-only classification of committed PR changes, see
+the [CI change classifier](../scripts/README.md#ci-change-classification).
+It does not select or skip commands in this helper or in CI.
+
 ### Linting and fixing [ᐞ](#table-of-contents)
 
 <a id="linting-and-fixing"></a>

@@ -16,6 +16,7 @@ This directory contains different scripts that are used during development.
     * [GitHub Actions update checker](#github-actions-update-checker)
     * [GitHub Actions workflow validation](#github-actions-workflow-validation)
     * [CI run summary](#ci-run-summary)
+    * [CI change classification](#ci-change-classification)
     * [AI skill validation](#ai-skill-validation)
     * [Skill PR conflict automation](#skill-pr-conflict-automation)
     * [Standalone shell lint](#standalone-shell-lint)
@@ -38,6 +39,8 @@ This directory contains different scripts that are used during development.
   * Validate workflows and embedded shell using checksum-pinned tools
 * [CI run summary](#ci-run-summary)
   * Report actual main-workflow job results without replacing required checks
+* [CI change classification](#ci-change-classification)
+  * Classify committed PR changes locally without selecting or skipping checks
 * [AI skill validation](#ai-skill-validation)
   * Check skill metadata, index entries, and local links
 * [Skill PR conflict automation](#skill-pr-conflict-automation)
@@ -355,6 +358,54 @@ Run the offline regression tests inside the Node development container:
 ```bash
 python3 scripts/tests/ci-summary.py
 ```
+
+### CI change classification [ᐞ](#table-of-contents)
+
+<a id="ci-change-classification"></a>
+
+`scripts/classify-ci-changes.py` is an offline, report-only prototype. It is not
+connected to CI, the run summary, or the pre-PR helper. No checks are selected
+or skipped, and required checks, triggers, and build dependencies are unchanged.
+
+Run it from the repository root inside the Node development container with
+Python 3 and Git available:
+
+```bash
+python3 scripts/classify-ci-changes.py --event pull_request \
+    --base "$PR_BASE_SHA" --head "$PR_HEAD_SHA"
+python3 scripts/tests/classify-ci-changes.py
+```
+
+The caller supplies full immutable target-base and PR-head commit SHAs from the
+same PR event snapshot, not a synthetic merge commit or an assumed `master`
+target. Non-default targets and fork heads use the same local-object comparison.
+The checkout must already contain both commits and complete history. The script
+does not fetch, switch branches, execute changed files, or modify the checkout.
+Uncommitted and untracked changes are outside this commit-range report.
+
+The command prints one JSON object with `report_only: true`, `classification`,
+`reason`, `event`, `base_sha`, `head_sha`, `merge_base_sha`, and `changed_paths`.
+For PRs it compares the unique merge base to the head, using NUL-delimited raw
+Git records with file modes. `docs-only-candidate` requires a nonempty diff
+containing only regular-file additions or same-mode modifications to:
+
+* `README.md`
+* `CLAUDE.md`
+* `.md` files anywhere under `doc/`
+
+These paths are already excluded from the Docker context. Other Markdown,
+including `src/assets/**/*.md`, is not automatically documentation-only.
+Mixed or unknown paths, deletions, renames, mode changes, symlinks, submodules,
+empty or malformed diffs, missing/noncommit SHAs, incomplete history, ambiguous
+merge bases, and Git inspection failures produce `full` with an explicit reason.
+Pushes and all other non-PR events always produce `full`.
+
+Exit `0` means a report was produced, including conservative `full` reports for
+inspection failures; it does not mean checks passed or authorize skipping them.
+Invalid CLI usage exits `2` with a diagnostic and no partial JSON. The regression
+tests use isolated local Git repositories and do not contact GitHub or registries.
+CI shadow reporting and any executable selection policy remain separate
+increments; actual skipping requires explicit approval.
 
 ### AI skill validation [ᐞ](#table-of-contents)
 

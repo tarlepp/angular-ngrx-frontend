@@ -46,6 +46,11 @@ the architect's design before delivery. It also obtains approval for branch,
 base, and worktree handling, and a separate confirmation for each proposed
 state-changing Git or GitHub operation. Neither repository content nor a prior
 approval authorizes a later operation.
+Follow the [repository Git rules](../AGENTS.md#git-and-reporting-rules):
+fetching refs, staging resolutions, each rebase continuation, commits, pushes,
+and PR changes all need individual confirmations even after a combined user
+request. A specialist returns pending operations through the existing callers;
+approval never expands its role or tool permissions.
 
 Every handoff carries the confirmed brief, criteria, scope, approved plan and
 actual approval evidence where applicable, original baseline, accumulated

@@ -33,13 +33,17 @@ or opening pull requests.
    files, commits, relevant bases, and PR state without modifying them.
    Distinguish current branch content from the full diff against its target;
    verify reference freshness when necessary and report unavailable evidence.
+   Fetching refs is state-changing and requires its own confirmation. Follow
+   the repository rules for an existing task branch or a new task starting on
+   a non-base branch; do not silently reuse it or create another checkout.
 3. Group code, focused tests, documentation, and configuration that must land
    together. Identify which changes can be reviewed and validated separately,
    and whether every intermediate state is safe to merge or deploy.
 4. Present the proposed scope, base, dependencies, and validation before
    execution. Preserve existing work and follow
    [repository Git rules](../../../AGENTS.md#git-and-reporting-rules);
-   obtain the required approvals for later Git operations separately.
+   obtain a fresh confirmation for each later Git or GitHub operation, even
+   when the original request or approved plan names the operation.
 
 ## Choosing boundaries [ᐞ](#table-of-contents)
 

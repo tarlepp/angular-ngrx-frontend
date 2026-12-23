@@ -45,6 +45,10 @@ for current behavior. Resolve any drift between those sources and the guidance.
 
 These resources apply to AI-assisted code, refactoring, documentation,
 translations, tests, and dependency changes.
+The [Git and reporting rules](../AGENTS.md#git-and-reporting-rules) also own
+existing-checkout, branch preparation, and per-operation approval policy.
+Keep skills and agent handoffs aligned with that owner rather than treating a
+combined request or prior approval as permission for later Git operations.
 
 ## Enforcement model [ᐞ](#table-of-contents)
 
@@ -58,6 +62,11 @@ Make is the public entry point for project commands from the host and
 development container. CI and image-build execution modes are guarded internal
 callers used to preserve their native environments, not local routing
 overrides.
+
+Per-operation approval rules are behavioral instructions, not technical
+access controls. Static documentation checks cannot prove that a client asks
+for confirmations or enforces specialist role boundaries. Report unverified
+client behavior as such.
 
 The existing CI workflow in `.github/workflows/main.yml` runs linting,
 translation checks, a Docker image build, and a Trivy image scan. Consult the

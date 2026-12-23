@@ -432,7 +432,7 @@ for repo_name in $(printf '%s\n' "${!repo_versions[@]}" | sort); do
                 sources_array=()
                 i=0
                 while IFS= read -r line; do
-                    [ -n "$line" ] && sources_array[$i]="$line" && ((i++))
+                    [ -n "$line" ] && sources_array[i]="$line" && ((i++))
                 done < <(printf '%s\n' "$sources_str" | tr '|' '\n')
 
                 for idx in "${!sources_array[@]}"; do

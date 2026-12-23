@@ -282,19 +282,36 @@ Linux amd64/arm64, then audits `.github/workflows` and `.github/actions` with
 `--offline --min-severity low`. Only tool download requires network access;
 the audit does not require a GitHub token or execute workflow code.
 
-The audit remains independent of `make lint`, `make lint-workflows`, and CI.
+The audit remains separate from `make lint` and `make lint-workflows`.
 It preserves zizmor's nonzero finding/error statuses; Make also fails rather
-than treating them as informational. Current credential-persistence, permissions,
-and local-action syntax findings remain visible for separate review. This
-audit command does not apply fixes or suppressions.
+than treating them as informational. The default local threshold stays `low`,
+so low-severity recommendations remain visible. No fixes or new suppressions
+are applied.
+
+Main CI runs the audit and its regression tests in the existing
+`Validate GitHub Actions workflows` job. Only the audit step sets
+`ZIZMOR_MIN_SEVERITY=medium`: medium/high findings and tool errors fail that
+job and block the dependent image build. Job names, events, permissions, and
+dependencies are unchanged. The local pre-PR helper does not run this audit.
+
+Inside the development container, a different threshold can be selected with:
+
+```bash
+ZIZMOR_MIN_SEVERITY=medium bash scripts/audit-workflows.sh
+```
+
+`ZIZMOR_MIN_SEVERITY` accepts exactly `low`, `medium`, or `high`. An unset value
+defaults to `low`; empty or invalid values fail with exit code `2` before
+downloading tools.
+
 Offline mode omits API-dependent checks, and zizmor warns that YAML anchors
 can limit source locations and fixes. A clean offline audit is not proof that
 a workflow is secure.
 
 The main CI workflow's shared checkout and separate summary checkout use
 `persist-credentials: false`. These jobs do not need authenticated Git
-operations after checkout. Token permissions, events, required check names,
-and CI gates are unchanged.
+operations after checkout. Token permissions, events, and required check names
+are unchanged.
 
 Optional paths are resolved from the checkout root and passed literally rather
 than interpreted as additional audit options:

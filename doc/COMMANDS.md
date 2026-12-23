@@ -124,10 +124,19 @@ releases and requires network access. Run it inside the development container;
 from the host, `make lint-workflows` delegates to the running `node` container.
 
 `make audit-workflows` uses the same container routing but remains separate from
-linting and CI. It downloads checksum-pinned zizmor for Linux amd64/arm64, then
-audits workflows and local actions offline, without a GitHub token. The download
-still requires network access. Existing findings cause a nonzero exit; the
-command adds no suppressions, applies no fixes, and changes no workflow gates.
+`make lint` and `make lint-workflows`. It downloads checksum-pinned zizmor for
+Linux amd64/arm64, then audits workflows and local actions offline, without a
+GitHub token. The download still requires network access. The default local
+threshold is `low`; findings and errors preserve zizmor's nonzero exit status.
+No new suppressions or fixes are applied.
+
+Main CI runs the audit and its regressions in the existing workflow-validation
+job, using `ZIZMOR_MIN_SEVERITY=medium` only for the audit step. Medium/high
+findings or tool errors block the dependent image build. For a different local
+threshold, run `ZIZMOR_MIN_SEVERITY=medium bash scripts/audit-workflows.sh` inside
+the development container. Valid values are `low`, `medium`, and `high`;
+empty/invalid values fail before downloads. The local pre-PR helper is unchanged
+and does not run this audit.
 See the [script guide](../scripts/README.md#github-actions-workflow-validation)
 for selected-path usage and coverage limits.
 

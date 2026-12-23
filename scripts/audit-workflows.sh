@@ -4,6 +4,15 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
+min_severity="${ZIZMOR_MIN_SEVERITY-low}"
+case "$min_severity" in
+    low|medium|high) ;;
+    *)
+        echo "ZIZMOR_MIN_SEVERITY must be low, medium, or high." >&2
+        exit 2
+        ;;
+esac
+
 if [[ "$(uname -s)" != Linux ]]; then
     echo "Workflow audit requires Linux; use the node development container." >&2
     exit 1
@@ -39,4 +48,4 @@ if (( $# == 0 )); then
 fi
 
 RUST_LOG="${RUST_LOG:-warn}" "$tmp/zizmor" \
-    --offline --no-progress --min-severity low -- "$@"
+    --offline --no-progress --min-severity "$min_severity" -- "$@"

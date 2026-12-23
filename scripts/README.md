@@ -282,10 +282,15 @@ The audit remains independent of `make lint`, `make lint-workflows`, and CI.
 It preserves zizmor's nonzero finding/error statuses; Make also fails rather
 than treating them as informational. Current credential-persistence, permissions,
 and local-action syntax findings remain visible for separate review. This
-increment adds no suppressions or fixes and does not change existing workflows.
+audit command does not apply fixes or suppressions.
 Offline mode omits API-dependent checks, and zizmor warns that YAML anchors
 can limit source locations and fixes. A clean offline audit is not proof that
 a workflow is secure.
+
+The main CI workflow's shared checkout and separate summary checkout use
+`persist-credentials: false`. These jobs do not need authenticated Git
+operations after checkout. Token permissions, events, required check names,
+and CI gates are unchanged.
 
 Optional paths are resolved from the checkout root and passed literally rather
 than interpreted as additional audit options:

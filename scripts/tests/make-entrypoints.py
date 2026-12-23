@@ -169,6 +169,23 @@ sys.exit(int(os.environ["TEST_STATUS"]))
         self.assertEqual(self.calls()[0]["arguments"],
                          ["scripts/tests/docker-images.sh"])
 
+    def test_devcontainer_local_production_task_starts_server_without_docker(self):
+        config = json.loads((ROOT / ".devcontainer/devcontainer.json").read_text())
+        tasks = config["customizations"]["vscode"]["tasks"]["tasks"]
+        task = next(task for task in tasks
+                    if task["label"] == "Dev Container: Start Angular (local prod)")
+        self.assertEqual(task["command"], "make")
+        result = subprocess.run(
+            [MAKE, "--no-print-directory", "INSIDE_DOCKER=1", *task["args"]],
+            cwd=self.root, env=self.env,
+            text=True, capture_output=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            [(call["tool"], call["arguments"]) for call in self.calls()],
+            [("yarn", ["run", "start-prod"])],
+        )
+
     def test_audit_evidence_records_native_exit_not_make_recipe_status(self):
         result = self.run_make(
             "cve-yarn-audit", inside=True, env={"TEST_STATUS": "1"},

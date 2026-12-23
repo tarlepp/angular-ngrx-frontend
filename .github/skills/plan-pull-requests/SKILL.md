@@ -81,10 +81,8 @@ When suggesting titles, inspect the complete branch diff against the target,
 not only the most recent commit. A plan or static skill check does not prove
 the implementation, client discovery, merge readiness, or deployment behavior.
 
-For this skill's Markdown, run `yarn lint:md` in the Node development
-container and explicitly lint the new file with
-`npx markdownlint-cli2 .github/skills/plan-pull-requests/SKILL.md`; the
-repository lint command only includes tracked Markdown files.
+For this skill's Markdown, use `make lint-md`. Its repository scope may not
+include new untracked files; do not bypass Make with a direct linter command.
 
 ---
 

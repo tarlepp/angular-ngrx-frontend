@@ -87,9 +87,9 @@ Start at the affected boundary rather than assuming a cause:
 
 <a id="validation-and-handoff"></a>
 
-Run the smallest relevant reproducer inside the Node development container and
-rerun it after an authorized fix. CI uses
-`yarn test --watch=false --browsers=ChromeHeadless`; a compatible Chrome or
+Run the smallest relevant reproducer with the Make targets and rerun it after
+an authorized fix. CI uses `make test-headless` on its guarded native-runner
+mode; a compatible Chrome or
 Chromium binary is required and the development image does not install one.
 Report missing prerequisites and checks not run. Documentation-only skill
 changes do not require application tests.
@@ -99,10 +99,8 @@ environment, reproduction, results, remaining uncertainty, and any unverified
 fix. Static documentation checks do not prove debugger availability, client
 skill discovery, or runtime behavior.
 
-For this skill's Markdown, run `yarn lint:md` and explicitly lint the new file
-with `npx markdownlint-cli2 .github/skills/diagnose-frontend/SKILL.md` in the
-Node development container; the repository lint command only includes tracked
-Markdown files.
+For this skill's Markdown, use `make lint-md`. Its repository scope may not
+include new untracked files; do not bypass Make with a direct linter command.
 
 ---
 

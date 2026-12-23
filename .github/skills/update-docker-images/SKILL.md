@@ -76,10 +76,10 @@ Run relevant application checks inside the Node container when runtime
 behavior changes. Record exact commands, results, unsupported platforms, and
 any missing registry or build evidence.
 
-For helper changes, use the existing offline regression command
-`bash scripts/tests/docker-images.sh` on the Docker host. Offline fixtures do
-not verify live registry state. Inspect relevant CI and scanner results after
-an authorized push or PR; do not report an unrun build or scan as passing.
+For helper changes, use `make test-docker-images` on the Docker host. Offline
+fixtures do not verify live registry state. Inspect relevant CI and scanner
+results after an authorized push or PR; do not report an unrun build or scan
+as passing.
 
 ---
 

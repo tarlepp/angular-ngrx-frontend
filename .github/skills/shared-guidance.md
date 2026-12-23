@@ -22,6 +22,10 @@ Inspect the affected implementation, callers, tests, and current configuration
 before choosing a change. Clarify missing behavior or decisions with the
 developer. Preserve existing work and do not treat a skill as authorization
 to stage, commit, publish, or rewrite Git history.
+Use Make as the public entry point for project commands from either the host or
+development container. Do not recommend direct package-manager or interpreter
+invocations as alternatives; follow `AGENTS.md` for local routing and guarded
+CI/image-build exceptions.
 
 ## Test-first changes [ᐞ](#table-of-contents)
 

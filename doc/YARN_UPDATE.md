@@ -120,15 +120,16 @@ Upgrade flow:
 2. run `yarn set version` to update `.yarnrc.yml` and release file
 3. run `corepack prepare yarn@<version> --activate`
 
+These are internal implementation steps; use the documented Make targets
+instead of invoking Yarn or Corepack directly.
+
 ## Manual Commands [ᐞ](#table-of-contents)
 
 <a id="manual-commands"></a>
 
 ```bash
-npm pkg set packageManager="yarn@4.17.0"
-yarn set version "4.17.0"
-corepack prepare "yarn@4.17.0" --activate
-
+make yarn-upgrade VERSION=4.17.0
+make install-immutable
 ```
 
 ## Troubleshooting [ᐞ](#table-of-contents)
@@ -161,7 +162,6 @@ make yarn-status
 <a id="confirm-project-pin"></a>
 
 ```bash
-node -p "require('./package.json').packageManager"
 grep "yarnPath:" .yarnrc.yml
 ls -1 .yarn/releases/
 ```

@@ -9,16 +9,16 @@ set -e
 #      `sh -c 'make start-yarn'`
 #
 # Environment variables:
-#   APP_YARN_IMMUTABLE=1  Run `yarn install --immutable` to enforce strict lockfile
-#                     consistency (default: 0, runs `yarn install`).
+#   APP_YARN_IMMUTABLE=1  Run `make install-immutable` to enforce strict lockfile
+#                     consistency (default: 0, runs `make install`).
 #                     Set automatically by `make start-immutable`.
 #
 
 # Step 1
 if [ "${APP_YARN_IMMUTABLE:-0}" = "1" ]; then
-  yarn install --immutable
+  make install-immutable
 else
-  yarn install
+  make install
 fi
 
 # Execute

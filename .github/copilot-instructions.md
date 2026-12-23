@@ -2,7 +2,9 @@
 
 This is the repository's entry point for GitHub Copilot.
 Read and follow [`AGENTS.md`](../AGENTS.md), the authoritative source of
-repository-wide AI instructions, before proposing or making changes.
+repository-wide AI instructions, before proposing or making changes. Make is
+the public entry point for project commands on both the host and in the
+development container; follow its routing and execution-mode rules there.
 
 ## Table of Contents [ᐞ](#table-of-contents)
 

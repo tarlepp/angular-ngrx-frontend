@@ -10,6 +10,7 @@ This directory contains different scripts that are used during development.
   * [Table of Contents](#table-of-contents)
   * [Resources](#resources)
     * [Local pre-PR checks](#local-pre-pr-checks)
+    * [Regression test entrypoints](#regression-test-entrypoints)
     * [Yarn management scripts](#yarn-management-scripts)
     * [Multi-platform Docker image helper](#multi-platform-docker-image-helper)
     * [Project stats script](#project-stats-script)
@@ -17,6 +18,7 @@ This directory contains different scripts that are used during development.
     * [GitHub Actions workflow validation](#github-actions-workflow-validation)
     * [CI run summary](#ci-run-summary)
     * [CI change classification](#ci-change-classification)
+    * [CVE evidence helpers](#cve-evidence-helpers)
     * [AI skill validation](#ai-skill-validation)
     * [Skill PR conflict automation](#skill-pr-conflict-automation)
     * [Standalone shell lint](#standalone-shell-lint)
@@ -25,8 +27,19 @@ This directory contains different scripts that are used during development.
 
 <a id="resources"></a>
 
+Make is the public project-command interface. Local targets route through the
+running Node development container; if it is stopped, start it with
+`make start`, never use native-host tooling as a fallback. CI invokes Make with
+`EXECUTION_ENV=ci`; image builds use `APP_IMAGE_BUILD=1 make EXECUTION_ENV=image`.
+These guarded modes preserve native environments and are internal callers, not
+local routing overrides. Script files, interpreters, package-manager calls, lifecycle
+hooks, and bootstrap shims described below are implementation details unless
+the target is explicitly documented as a host-only Docker helper.
+
 * [Local pre-PR checks](#local-pre-pr-checks)
   * Run a bounded set of existing checks before opening a pull request
+* [Regression test entrypoints](#regression-test-entrypoints)
+  * Run focused script regressions through Make
 * [Yarn management scripts](#yarn-management-scripts)
   * Manage the pinned Yarn version across the project
 * [Multi-platform Docker image helper](#multi-platform-docker-image-helper)
@@ -41,6 +54,8 @@ This directory contains different scripts that are used during development.
   * Report actual main-workflow job results without replacing required checks
 * [CI change classification](#ci-change-classification)
   * Classify committed PR changes locally without selecting or skipping checks
+* [CVE evidence helpers](#cve-evidence-helpers)
+  * Validate source metadata and collect bounded Yarn audit evidence
 * [AI skill validation](#ai-skill-validation)
   * Check skill metadata, index entries, and local links
 * [Skill PR conflict automation](#skill-pr-conflict-automation)
@@ -52,26 +67,20 @@ This directory contains different scripts that are used during development.
 
 <a id="local-pre-pr-checks"></a>
 
-Run `make pre-pr-checks` from the host with the Node development container
-running, or `bash scripts/pre-pr-checks.sh` inside the container. It runs these
-existing commands in order and stops at the first failure:
-
-```bash
-yarn lint:ts
-yarn lint:scss
-yarn lint:md
-yarn lint:skills
-yarn test:skills
-bash scripts/lint-workflows.sh
-yarn test --watch=false --browsers=ChromeHeadless
-```
+Run `make pre-pr-checks`. Local Make routes it to the running Node development
+container; if that container is stopped, start it with `make start`. The target
+runs TypeScript, SCSS, Markdown, and skill linting, skill regression tests,
+workflow validation, and headless unit tests in order, stopping at the first
+failure. The package-manager and script calls in its recipe are private
+implementation details, not alternate public commands.
 
 Dependencies must already be installed, and Chrome/Chromium must be available
 for Karma (`CHROME_BIN` can select its executable). Workflow validation downloads
 its pinned tooling and requires network access. The helper does not install
 dependencies, auto-fix files, update branches, commit, or publish anything.
-Checks operate on the current working tree, not a commit range; Markdown lint
-includes tracked files only, so lint any new untracked Markdown explicitly.
+Checks operate on the current working tree, not a commit range. Markdown lint
+includes tracked files only; the public target does not accept a file path for
+untracked files.
 Normal caches, test output, and reports may be written by the underlying tools.
 
 This is not a complete CI reproduction. Translation extraction and checking
@@ -80,11 +89,40 @@ Standalone shell lint, Docker image update checks, image build/scanning,
 hosted checks, and other maintenance-script tests also remain separate. No
 change-based selection or `--all` mode is provided in this first increment.
 
-Run the isolated orchestration regression tests inside the container:
+Run the isolated orchestration regression tests with:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/pre-pr-checks.py
+make test-pre-pr-checks
 ```
+
+### Regression test entrypoints [ᐞ](#table-of-contents)
+
+<a id="regression-test-entrypoints"></a>
+
+Run script regression tests through their Make targets, not by invoking
+interpreter files directly. The aggregate development-container suite is
+`make test-scripts`; its focused targets are:
+
+```bash
+make test-pre-pr-checks
+make test-yarn-upgrade
+make test-project-stats
+make test-action-updates
+make test-workflows
+make test-shell
+make test-workflow-audit
+make test-ci-summary
+make test-ci-classification
+make test-cve-source
+make test-skill-prs
+make test-make-entrypoints
+```
+
+The Docker image helper tests are deliberately separate and run only on the
+Docker host with `make test-docker-images`. They are not part of
+`make test-scripts`. CI and image-build callers use guarded Make execution
+modes to preserve their native environments; those modes are internal and must
+not be used to bypass local host-to-container routing.
 
 ### Yarn management scripts [ᐞ](#table-of-contents)
 
@@ -161,9 +199,9 @@ a reminder and `git add` command for the new `.yarn/releases/yarn-<version>.cjs`
 binary and both version pins. You must review and commit these files together;
 the scripts never stage or commit automatically.
 
-Run the Yarn upgrade regression tests inside the development container with
-`python3 scripts/tests/yarn-upgrade.py`. They use temporary project files and
-stubbed commands rather than modifying project pins or contacting the network.
+Run the Yarn upgrade regression tests with `make test-yarn-upgrade`. They use
+temporary project files and stubbed commands rather than modifying project
+pins or contacting the network.
 
 ### Multi-platform Docker image helper [ᐞ](#table-of-contents)
 
@@ -190,7 +228,7 @@ See `doc/DOCKER_MULTI_PLATFORM.md` for command parameters, registry publishing,
 and base-image pinning guidance.
 
 Run the output regression checks on the Docker host with
-`bash scripts/tests/docker-images.sh`. They require `jq` and use isolated
+`make test-docker-images`. They require `jq` and use isolated
 Docker/registry stubs without network requests or a running Docker daemon.
 The same helper can apply same-major image updates and digest refreshes with
 `make docker-image-update-pins`; see the Docker guide for automated PR setup.
@@ -207,9 +245,6 @@ Generate simple project statistics:
 make project-stats
 ```
 
-If you are already inside the container, you can still run
-`bash scripts/project-stats.sh` directly.
-
 The shell entrypoint delegates to `scripts/project-stats.py` using Python 3's
 standard library. It reads this checkout's `src/` directory regardless of the
 current working directory and prints the existing extension/file/line table.
@@ -224,10 +259,10 @@ heuristic, not file-format detection. Missing directories or scan/read errors
 produce a diagnostic on stderr and a nonzero exit without a partial table.
 The report does not modify files or contact external services.
 
-Run its isolated regression tests inside the Node development container:
+Run its isolated regression tests with:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/project-stats.py
+make test-project-stats
 ```
 
 ### GitHub Actions update checker [ᐞ](#table-of-contents)
@@ -240,22 +275,18 @@ File: `scripts/check-action-updates.sh`
 make check-action-updates
 ```
 
-If you are already inside the container, you can still run
-`bash scripts/check-action-updates.sh` directly.
-
 Print current pins as markdown:
 
 ```bash
-bash scripts/check-action-updates.sh --current-pins-md
+make action-pins
 ```
 
 Workspace-relative (`./...`) and self-repository (`$/...`) references are
 excluded from external action inventories and release lookups in both modes.
 They do not require a version comment; external action pin checks are unchanged.
 
-Run its offline regression tests inside the development container with
-`python3 scripts/tests/check-action-updates.py`. The tests use isolated
-fixtures and a Git stub instead of querying GitHub.
+Run its offline regression tests with `make test-action-updates`. The tests
+use isolated fixtures and a Git stub instead of querying GitHub.
 
 Exit codes:
 
@@ -272,18 +303,16 @@ on lookup errors.
 
 <a id="github-actions-workflow-validation"></a>
 
-Run `make lint-workflows` from the host with the development container running,
-or `bash scripts/lint-workflows.sh` inside the container. The script downloads
-and verifies pinned Linux actionlint and ShellCheck releases before checking
-all workflows and their embedded shell. It requires network access and
-supports Linux amd64 and arm64.
+Run `make lint-workflows`. Local Make routes it to the development container;
+the target downloads and verifies pinned Linux actionlint and ShellCheck
+releases before checking all workflows and their embedded shell. It requires
+network access and supports Linux amd64 and arm64.
 
-For a separate security audit, run `make audit-workflows` from the host with
-the Node development container running, or `bash scripts/audit-workflows.sh`
-inside the container. This downloads and checksum-verifies zizmor v1.33.1 for
-Linux amd64/arm64, then audits `.github/workflows` and `.github/actions` with
-`--offline --min-severity low`. Only tool download requires network access;
-the audit does not require a GitHub token or execute workflow code.
+For a separate security audit, run `make audit-workflows`. This downloads and
+checksum-verifies zizmor v1.33.1 for Linux amd64/arm64, then audits
+`.github/workflows` and `.github/actions` with `--offline --min-severity low`.
+Only tool download requires network access; the audit does not require a
+GitHub token or execute workflow code.
 
 The audit remains separate from `make lint` and `make lint-workflows`.
 It preserves zizmor's nonzero finding/error statuses; Make also fails rather
@@ -297,10 +326,10 @@ Main CI runs the audit and its regression tests in the existing
 job and block the dependent image build. Job names, events, permissions, and
 dependencies are unchanged. The local pre-PR helper does not run this audit.
 
-Inside the development container, a different threshold can be selected with:
+The optional severity threshold can be selected with:
 
 ```bash
-ZIZMOR_MIN_SEVERITY=medium bash scripts/audit-workflows.sh
+make audit-workflows ZIZMOR_MIN_SEVERITY=medium
 ```
 
 `ZIZMOR_MIN_SEVERITY` accepts exactly `low`, `medium`, or `high`. An unset value
@@ -316,21 +345,19 @@ The main CI workflow's shared checkout and separate summary checkout use
 operations after checkout. Token permissions, events, and required check names
 are unchanged.
 
-Optional paths are resolved from the checkout root and passed literally rather
-than interpreted as additional audit options:
+The public Make targets audit or validate their configured whole-repository
+scopes and do not forward positional path arguments. The underlying scripts
+have private path-selection interfaces; use the public targets instead.
 
 ```bash
-bash scripts/audit-workflows.sh .github/workflows/main.yml .github/actions
-python3 scripts/tests/audit-workflows.py
+make test-workflow-audit
+make test-workflows
 ```
 
-The regression tests use isolated download, checksum, extraction, audit, and
-Docker stubs without contacting the network or changing repository files.
-
-Optional workflow paths may also be passed to `scripts/lint-workflows.sh`.
-Its Pyflakes integration remains disabled. It does not validate shell in local
-composite actions or standalone scripts. Run its offline regression tests
-inside the development container with `python3 scripts/tests/lint-workflows.py`.
+The validator's Pyflakes integration remains disabled. It does not validate
+shell in local composite actions or standalone scripts. The regression tests
+use isolated download, checksum, extraction, audit, and Docker stubs without
+contacting the network or changing repository files.
 
 ### CI run summary [ᐞ](#table-of-contents)
 
@@ -346,6 +373,9 @@ Reporting a failed job does not itself fail the summary job or hide that job's
 failure. Invalid or missing input exits with code `2`, writes a diagnostic to
 stderr, and produces no partial report. Python 3's standard library is sufficient;
 the reporter makes no network requests and does not print dependency outputs.
+That status describes the private reporting implementation; the public
+`make ci-summary` target surfaces its failure using Make's standard failure
+status.
 
 After this unchanged actual-results step, a separate step appends a shadow
 change-classification section. Only the summary job's checkout fetches full
@@ -354,15 +384,20 @@ the event's immutable PR base/head SHAs through environment variables, so
 non-default targets and fork heads are not replaced with `master` or the
 synthetic merge commit. Master pushes always recommend `full`.
 
-The optional `python3 scripts/ci-summary.py --classification FILE` mode reads
-existing classifier JSON and renders only this separate section; it does not
-read `CI_NEEDS_JSON`. It validates the report-only schema and candidate
-provenance, displaying the reason and commit metadata as indented JSON so
-filenames cannot inject Markdown. It reports the number of paths in the input,
-not an exhaustive path list; a zero count with an inspection-failure reason
-does not establish that no files changed. Unreadable or invalid reports exit
-`2` with a diagnostic and no partial section. Because CI writes actual job
-results first, a later classification failure cannot erase those results.
+The public `make ci-summary CI_NEEDS_JSON="$CI_NEEDS_JSON"` target accepts the
+actual job results through that environment input and writes Markdown to stdout.
+The separate `make ci-classification-summary CLASSIFICATION_FILE=...` target reads
+an existing classifier report and renders only the classification section; it
+does not read `CI_NEEDS_JSON`. Its input file must exist inside the development
+container; source-repository paths relative to `/app` are preferred. It
+validates report schema and candidate provenance, displaying the reason and
+commit metadata as indented JSON so filenames cannot inject Markdown. It
+reports the number of paths in the input, not an exhaustive path list; a zero
+count with an inspection-failure reason does not establish that no files
+changed. Invalid input produces a diagnostic without a partial section.
+Because CI writes actual job results first, a later classification failure
+cannot erase those results. Direct interpreter/option invocations are private
+implementation details.
 
 This is reporting only: existing event coverage, required check identities,
 validation and build gates, permissions, and concurrency remain unchanged.
@@ -370,10 +405,10 @@ External checks such as Snyk are not included, and the summary is not a new
 required check. Workflow cancellation, runner failure, or checkout/fetch failure
 can prevent publication; a missing summary is not evidence that checks passed.
 
-Run the offline regression tests inside the Node development container:
+Run the offline regression tests with:
 
 ```bash
-python3 scripts/tests/ci-summary.py
+make test-ci-summary
 ```
 
 ### CI change classification [ᐞ](#table-of-contents)
@@ -385,13 +420,12 @@ appends its recommendation after the actual job-results summary, without
 selecting or skipping checks. Required checks, triggers, and build dependencies
 are unchanged. The pre-PR helper does not call it.
 
-Run it from the repository root inside the Node development container with
-Python 3 and Git available:
+Run it with Make and pass the event and immutable SHAs as named variables:
 
 ```bash
-python3 scripts/classify-ci-changes.py --event pull_request \
-    --base "$PR_BASE_SHA" --head "$PR_HEAD_SHA"
-python3 scripts/tests/classify-ci-changes.py
+make classify-ci-changes CI_EVENT_NAME=pull_request \
+    CI_BASE_SHA="$PR_BASE_SHA" CI_HEAD_SHA="$PR_HEAD_SHA"
+make test-ci-classification
 ```
 
 The caller supplies full immutable target-base and PR-head commit SHAs from the
@@ -418,29 +452,43 @@ empty or malformed diffs, missing/noncommit SHAs, incomplete history, ambiguous
 merge bases, and Git inspection failures produce `full` with an explicit reason.
 Pushes and all other non-PR events always produce `full`.
 
-Exit `0` means a report was produced, including conservative `full` reports for
-inspection failures; it does not mean checks passed or authorize skipping them.
-Invalid CLI usage exits `2` with a diagnostic and no partial JSON. The regression
-tests use isolated local Git repositories and do not contact GitHub or registries.
+The Make target emits one JSON object on stdout. A generated report, including
+a conservative `full` report for inspection failures, does not mean checks
+passed or authorize skipping them. The regression tests use isolated local Git
+repositories and do not contact GitHub or registries.
 Main CI runs these tests in the existing workflow-validation job. Shadow
 reporting does not change execution policy; actual skipping requires explicit
 approval.
+
+### CVE evidence helpers [ᐞ](#table-of-contents)
+
+<a id="cve-evidence-helpers"></a>
+
+The workflow exposes source validation through `make validate-cve-source`.
+Its isolated offline regressions run with `make test-cve-source`. These targets
+do not apply remediation or replace approval and review of scanner evidence.
+
+The `make cve-yarn-context` and `make cve-yarn-audit` targets are internal
+workflow evidence producers, not general local audit entrypoints. The audit
+captures its original Yarn status in the workflow artifact before reporting a
+failed result through Make; consumers must evaluate the artifact's original
+status and completeness rather than treating artifact upload or Make output as
+a clean audit.
 
 ### AI skill validation [ᐞ](#table-of-contents)
 
 <a id="ai-skill-validation"></a>
 
-Run `make check-skills` and `make test-skills` from the host with the Node
-development container running, or run `yarn lint:skills` and `yarn test:skills`
-inside the container. `scripts/check-skills.cjs` checks YAML front matter,
+Run `make check-skills` and `make test-skills`. `scripts/check-skills.cjs`
+checks YAML front matter,
 skill names and descriptions, index coverage, and local inline links and
 Markdown anchors in `.github/skills/`. It ignores external links and code
 examples; it does not verify client discovery or delegation. The regression
 tests use temporary fixtures and do not contact external services.
 
-The checker defaults to the repository root and accepts `--root DIRECTORY` for
-an alternate checkout or fixture. It exits with `0` on success, `1` for
-validation failures, and `2` for invalid command-line arguments.
+The Make targets use the current repository as their scope. The checker
+implementation's alternate-root option is private and is used by isolated
+regression fixtures.
 
 ### Skill PR conflict automation [ᐞ](#table-of-contents)
 
@@ -473,24 +521,27 @@ Adding this workflow itself changes the base's workflow files: existing skill
 PRs behind that change will be skipped until they are updated manually. Later
 workflow changes can cause the same limitation.
 
-Run the isolated tests inside the Node development container:
+Run the isolated tests with:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/update-skill-prs.py
+make test-skill-prs
 ```
 
 These tests use temporary Git repositories and do not verify the installed
 GitHub App or hosted workflow. Confirm app authentication, PR checks, and
 skipped cases in an authorized live run before relying on automation.
 
+The public `make update-skill-prs` action still requires authorization: it
+uses the configured GitHub App workflow credentials and can update eligible
+PR branches. Do not invoke it without an explicitly approved live run.
+
 ### Standalone shell lint [ᐞ](#table-of-contents)
 
 <a id="standalone-shell-lint"></a>
 
-Run `make lint-shell` from the host with the Node development container running,
-or run `bash scripts/lint-shell.sh` inside the container. This command remains
-separate from `make lint` and inline workflow validation. Existing findings
-remain visible; no fixes or suppressions are applied.
+Run `make lint-shell`. This command remains separate from `make lint` and inline
+workflow validation. Existing findings remain visible; no fixes or
+suppressions are applied.
 
 Main CI runs this command and its regression tests in the existing
 `Validate GitHub Actions workflows` job on master pushes and pull requests to
@@ -516,12 +567,11 @@ that pin requires reviewing both callers. Downloads require network access;
 linting itself is local and preserves ShellCheck's failure status. Make also
 fails rather than treating findings as informational.
 
-Run the isolated shell-lint and shared-downloader regressions inside the
-development container:
+Run the isolated shell-lint and shared-downloader regressions with:
 
 ```bash
-python3 scripts/tests/lint-shell.py
-python3 scripts/tests/lint-workflows.py
+make test-shell
+make test-workflows
 ```
 
 They use temporary Git repositories and tool/Docker stubs without contacting

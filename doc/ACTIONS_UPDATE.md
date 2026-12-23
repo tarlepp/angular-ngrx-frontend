@@ -66,7 +66,7 @@ The [local checker](../scripts/check-action-updates.sh) is read-only. It helps
 inventory references, find candidates, and identify discovery or lookup
 problems; it does not apply updates or create PRs. Neither a Dependabot
 proposal nor a checker finding proves compatibility or authorizes a merge.
-Review upstream releases, verify the release tag's commit, and inspect relevant
+review upstream releases, verify the release tag's commit, and inspect relevant
 CI and post-merge workflow behavior before considering an update verified.
 
 Downloaded workflow tools are a separate maintenance scope. Actionlint and
@@ -75,11 +75,11 @@ ShellCheck versions and archive checksums live in
 They are not covered by the Action checker or this Dependabot ecosystem.
 Update them manually in a focused change, verify archive checksums for every
 supported architecture, and run workflow validation and its offline regression
-tests inside the Node development container:
+tests through Make:
 
 ```bash
-bash scripts/lint-workflows.sh
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/lint-workflows.py
+make lint-workflows
+make test-workflows
 ```
 
 Treat a moved-tag finding (the same version resolving to a different SHA) as
@@ -96,14 +96,15 @@ This policy adds no workflow, schedule, token permission, or automatic merge.
 The current pin list is generated from top-level `.yml`/`.yaml` workflows and
 one-level local composite action metadata so it does not become stale.
 
-Run this command to print current pins as markdown:
+Run the public Make target to print current pins as Markdown:
 
 ```bash
-bash scripts/check-action-updates.sh --current-pins-md
+make action-pins
 ```
 
-If you are on the host machine, run it in the dev container (`make bash`) or in
-your Dev Container terminal.
+From the host, Make routes local work through the running Node development
+container. If it is stopped, start it with `make start`; do not run the script
+directly on the host.
 
 ---
 
@@ -252,12 +253,6 @@ Run it with:
 make check-action-updates
 ```
 
-If you are already inside the dev container:
-
-```bash
-bash scripts/check-action-updates.sh
-```
-
 What it does:
 
 * Discovers action references in top-level `.yml`/`.yaml` workflow files and
@@ -302,8 +297,12 @@ Exit codes:
 * `3`: a release tag or commit SHA lookup failed or returned no usable result.
   This takes precedence over updates and discovery warnings.
 
-The `make check-action-updates` wrapper displays codes `1` and `2` as
-informational findings, but fails when a lookup returns code `3`.
+The public `make check-action-updates` target displays checker codes `1` and
+`2` as informational findings, but fails when a lookup returns code `3`.
+CI calls the same Make target in its guarded `EXECUTION_ENV=ci` mode while
+retaining the hosted runner; this internal mode is not a local routing
+override. The checker's private script exit codes and CI job result remain
+distinct from the public Make target's informational mapping.
 
 Illustrative read-only CI use (not an installed workflow or part of the current
 update policy):
@@ -321,7 +320,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - run: bash scripts/check-action-updates.sh
+      - run: make EXECUTION_ENV=ci check-action-updates
 ```
 
 Requirements:

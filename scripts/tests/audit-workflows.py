@@ -84,10 +84,11 @@ import os
 import sys
 with open(os.environ["TEST_LOG"], "a") as log:
     log.write(json.dumps(["docker", *sys.argv[1:]]) + "\\n")
-if sys.argv[1:] == ["ps", "-f", "name=angular-ngrx-frontend"]:
-    print("angular-ngrx-frontend")
+if sys.argv[1:] == ["compose", "ps", "--status", "running", "--services"]:
+    if os.environ.get("TEST_RUNNING"):
+        print("node")
     sys.exit(0)
-if sys.argv[1:] != ["compose", "exec", "node", "make", "audit-workflows"]:
+if sys.argv[1:3] != ["compose", "exec"] or sys.argv[-4:] != ["node", "make", "--no-print-directory", "audit-workflows"]:
     sys.exit(99)
 sys.exit(int(os.environ.get("DOCKER_EXIT", "0")))
 """)
@@ -194,24 +195,25 @@ sys.exit(int(os.environ.get("DOCKER_EXIT", "0")))
     def run_make(self, inside, running="fixture", **env):
         return subprocess.run(
             ["make", "--no-print-directory", "audit-workflows",
-             f"INSIDE_DOCKER={inside}", f"IS_RUNNING={running}", "DOCKER=fixture"],
-            cwd=self.root, env={**self.env, **env},
+             f"INSIDE_DOCKER={inside}", "EXECUTION_ENV=development"],
+            cwd=self.root, env={**self.env, "TEST_RUNNING": running, **env},
             text=True, capture_output=True, check=False,
         )
 
     def test_make_delegates_to_running_container(self):
         result = self.run_make(0)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.calls(), [
-            ["docker", "ps", "-f", "name=angular-ngrx-frontend"],
-            ["docker", "compose", "exec", "node", "make", "audit-workflows"],
-        ])
+        self.assertEqual(len(self.calls()), 2)
+        self.assertEqual(self.calls()[0],
+                         ["docker", "compose", "ps", "--status", "running", "--services"])
+        self.assertEqual(self.calls()[1][-4:],
+                         ["node", "make", "--no-print-directory", "audit-workflows"])
 
     def test_make_stops_without_a_running_container_and_propagates_failures(self):
         result = self.run_make(0, running="")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.calls(), [
-            ["docker", "ps", "-f", "name=angular-ngrx-frontend"],
+            ["docker", "compose", "ps", "--status", "running", "--services"],
         ])
         result = self.run_make(0, DOCKER_EXIT="13")
         self.assertNotEqual(result.returncode, 0)

@@ -69,12 +69,12 @@ Inspect the affected variants and their consumers:
    override, before changing a service, environment value, mount, or port.
    Avoid root, broad permissions, privileged mode, or Docker socket access as
    shortcuts for permission problems.
-5. Account for startup side effects. The development entrypoint runs
-   `yarn install`, or `yarn install --immutable` when
-   `APP_YARN_IMMUTABLE=1`, before executing the service command. It also runs
-   before the Dev Container override's idle command. Installation and package
-   lifecycle scripts may modify the mounted checkout; inspect them before
-   starting containers or changing the entrypoint.
+5. Account for startup side effects. The development entrypoint uses Make's
+   install target, or its immutable variant when `APP_YARN_IMMUTABLE=1`,
+   before executing the service command. It also runs before the Dev Container
+   override's idle command. Installation and package lifecycle scripts may
+   modify the mounted checkout; inspect them before starting containers or
+   changing the entrypoint.
 6. Keep local production distinct from the deployed image:
    `make start-production` runs the local-production Angular server in the
    development service, whereas the production image uses Nginx. Verify
@@ -111,9 +111,8 @@ Inspect the affected variants and their consumers:
   in an isolated environment. A build alone does not verify runtime or IDE
   behavior. Check entrypoint syntax and focused behavior without running
   mutating startup against a shared checkout.
-* For this skill's Markdown, run `yarn lint:md` and explicitly lint this new
-  file with `npx markdownlint-cli2 .github/skills/update-docker-environment/SKILL.md`;
-  the repository lint command only includes tracked Markdown files.
+* For this skill's Markdown, use `make lint-md`. Its repository scope may not
+  include new untracked files; do not bypass Make with a direct linter command.
 * Report static checks, builds, runtime checks, and IDE verification
   separately, including any required operator rebuild or unavailable check.
   Documentation checks do not prove client skill discovery.

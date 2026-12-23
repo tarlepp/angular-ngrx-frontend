@@ -104,9 +104,8 @@ Trace settings from their source through loading to their consumers:
   fallback, served asset, or consumer behavior. For Compose changes, validate
   affected files with `docker compose config --quiet` on the host without
   recreating services or printing resolved secrets.
-* For this skill's Markdown, run `yarn lint:md` and explicitly lint this new
-  file with `npx markdownlint-cli2 .github/skills/update-application-configuration/SKILL.md`;
-  the repository lint command only includes tracked Markdown files.
+* For this skill's Markdown, use `make lint-md`. Its repository scope may not
+  include new untracked files; do not bypass Make with a direct linter command.
 * Report checks, deployment actions, and unverified behavior separately.
   Static documentation checks do not prove client skill discovery.
 

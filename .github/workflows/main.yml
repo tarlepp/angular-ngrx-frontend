@@ -33,8 +33,8 @@ jobs:
       - name: Setup Node + Corepack + Yarn deps
         uses: ./.github/actions/setup-yarn
 
-      - name: Run `yarn lint:ts`
-        run: yarn lint:ts
+      - name: Run `make lint-ts`
+        run: make EXECUTION_ENV=ci lint-ts
 
   lint-scss:
     name: Lint application SCSS files
@@ -47,8 +47,8 @@ jobs:
       - name: Setup Node + Corepack + Yarn deps
         uses: ./.github/actions/setup-yarn
 
-      - name: Run `yarn lint:scss`
-        run: yarn lint:scss
+      - name: Run `make lint-scss`
+        run: make EXECUTION_ENV=ci lint-scss
 
   lint-documentation:
     name: Lint documentation files
@@ -61,14 +61,14 @@ jobs:
       - name: Setup Node + Corepack + Yarn deps
         uses: ./.github/actions/setup-yarn
 
-      - name: Run `yarn lint:md`
-        run: yarn lint:md
+      - name: Run `make lint-md`
+        run: make EXECUTION_ENV=ci lint-md
 
       - name: Validate skill metadata and links
-        run: yarn lint:skills
+        run: make EXECUTION_ENV=ci check-skills
 
       - name: Test skill validation
-        run: yarn test:skills
+        run: make EXECUTION_ENV=ci test-skills
 
   lint-workflows:
     name: Validate GitHub Actions workflows
@@ -79,36 +79,39 @@ jobs:
       - *checkout_step
 
       - name: Run workflow validation
-        run: bash scripts/lint-workflows.sh
+        run: make EXECUTION_ENV=ci lint-workflows
 
       - name: Test workflow validation
-        run: python3 scripts/tests/lint-workflows.py
+        run: make EXECUTION_ENV=ci test-workflows
 
       - name: Run standalone shell lint
-        run: bash scripts/lint-shell.sh
+        run: make EXECUTION_ENV=ci lint-shell
 
       - name: Test standalone shell lint
-        run: python3 scripts/tests/lint-shell.py
+        run: make EXECUTION_ENV=ci test-shell
 
       - name: Test GitHub Actions update checker
-        run: python3 scripts/tests/check-action-updates.py
+        run: make EXECUTION_ENV=ci test-action-updates
 
       - name: Test Yarn upgrade scripts
-        run: python3 scripts/tests/yarn-upgrade.py
+        run: make EXECUTION_ENV=ci test-yarn-upgrade
 
       - name: Test CI summary reporting
-        run: python3 scripts/tests/ci-summary.py
+        run: make EXECUTION_ENV=ci test-ci-summary
 
       - name: Test CI change classification
-        run: python3 scripts/tests/classify-ci-changes.py
+        run: make EXECUTION_ENV=ci test-ci-classification
+
+      - name: Test Make entrypoint routing
+        run: make EXECUTION_ENV=ci test-make-entrypoints
 
       - name: Audit workflow security
         env:
           ZIZMOR_MIN_SEVERITY: medium
-        run: bash scripts/audit-workflows.sh
+        run: make EXECUTION_ENV=ci audit-workflows
 
       - name: Test workflow auditing
-        run: python3 scripts/tests/audit-workflows.py
+        run: make EXECUTION_ENV=ci test-workflow-audit
 
   test-unit:
     name: Run unit tests
@@ -122,7 +125,7 @@ jobs:
         uses: ./.github/actions/setup-yarn
 
       - name: Run headless unit tests
-        run: yarn test --watch=false --browsers=ChromeHeadless
+        run: make EXECUTION_ENV=ci test-headless
 
   check-translations:
     name: Check that translations are up-to-date
@@ -135,8 +138,8 @@ jobs:
       - name: Setup Node + Corepack + Yarn deps
         uses: ./.github/actions/setup-yarn
 
-      - name: Run `yarn run extract-translations && git diff --exit-code`
-        run: yarn run extract-translations && git diff --exit-code
+      - name: Run translation extraction drift check
+        run: make EXECUTION_ENV=ci check-translation-drift
 
   check-untranslated-text-tags:
     name: Check that there are no untranslated text tags
@@ -149,8 +152,8 @@ jobs:
       - name: Setup Node + Corepack + Yarn deps
         uses: ./.github/actions/setup-yarn
 
-      - name: Run `yarn run check-translations`
-        run: yarn run check-translations
+      - name: Run `make check-translations`
+        run: make EXECUTION_ENV=ci check-translations
 
   check-docker-base-image-updates:
     name: Check that Docker base images are up-to-date
@@ -160,8 +163,8 @@ jobs:
     steps:
       - *checkout_step
 
-      - name: Run `./scripts/docker-images.sh updates`
-        run: ./scripts/docker-images.sh updates
+      - name: Run `make docker-image-updates`
+        run: make EXECUTION_ENV=ci docker-image-updates
 
   build:
     name: Build application Docker image
@@ -223,7 +226,7 @@ jobs:
       - name: Write CI job summary
         env:
           CI_NEEDS_JSON: ${{ toJSON(needs) }}
-        run: python3 scripts/ci-summary.py >> "$GITHUB_STEP_SUMMARY"
+        run: make EXECUTION_ENV=ci ci-summary >> "$GITHUB_STEP_SUMMARY"
 
       - name: Report CI change classification (shadow only)
         env:
@@ -231,8 +234,5 @@ jobs:
           CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           CI_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          python3 scripts/classify-ci-changes.py \
-            --event "$CI_EVENT_NAME" \
-            --base "$CI_BASE_SHA" \
-            --head "$CI_HEAD_SHA" > "$RUNNER_TEMP/ci-change-classification.json"
-          python3 scripts/ci-summary.py --classification "$RUNNER_TEMP/ci-change-classification.json" >> "$GITHUB_STEP_SUMMARY"
+          make EXECUTION_ENV=ci classify-ci-changes > "$RUNNER_TEMP/ci-change-classification.json"
+          make EXECUTION_ENV=ci ci-classification-summary CLASSIFICATION_FILE="$RUNNER_TEMP/ci-change-classification.json" >> "$GITHUB_STEP_SUMMARY"

@@ -102,9 +102,8 @@ Inspect the affected endpoint and its actual frontend consumers:
   development container. Use an authorized test backend for integration
   verification when needed, and report unavailable backend or browser checks.
   Do not treat frontend unit tests as proof of the server contract.
-* For this skill's Markdown, run `yarn lint:md` and explicitly lint the new
-  file with `npx markdownlint-cli2 .github/skills/integrate-frontend-api/SKILL.md`;
-  the repository lint command only includes tracked Markdown files.
+* For this skill's Markdown, use `make lint-md`. Its repository scope may not
+  include new untracked files; do not bypass Make with a direct linter command.
 * Report checks and unverified behavior separately. Static documentation
   checks do not prove client skill discovery or runtime API compatibility.
 

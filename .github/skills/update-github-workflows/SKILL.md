@@ -74,12 +74,11 @@ orientation, not a substitute for their actual triggers and conditions:
 
 <a id="validation"></a>
 
-Run `bash scripts/lint-workflows.sh` in the Node development container for
-workflow syntax changes. It downloads and verifies the pinned actionlint
-release and requires network access. Run focused script regression tests when
-their behavior changes, and select relevant application checks for modified CI
-commands. Guidance-only Markdown changes require Markdown validation rather
-than execution of every workflow described.
+Run `make lint-workflows` for workflow syntax changes. It downloads and
+verifies pinned tooling and requires network access. Run focused Make script
+regression targets when their behavior changes, and select relevant application
+checks for modified CI commands. Guidance-only Markdown changes require
+Markdown validation rather than execution of every workflow described.
 
 After an authorized push or PR, inspect the relevant GitHub Actions jobs and
 event conditions. Static validation and a green unrelated job do not establish

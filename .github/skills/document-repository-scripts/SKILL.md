@@ -93,8 +93,8 @@ unintended executable or literal-data changes. Compare documentation against
 the implementation and affected callers; a static check does not prove runtime
 claims. Do not execute a script merely to validate comments or a header.
 
-Run `yarn lint:md` inside the Node development container for Markdown changes;
-explicitly lint new untracked Markdown because that command uses `git ls-files`.
+Run `make lint-md` for Markdown changes. Its repository scope may not include
+new untracked files; do not bypass Make with a direct linter command.
 For executable changes, use safe, relevant syntax checks and focused tests in
 the documented environment after inspecting their side effects. Report
 unverified behavior and unavailable checks.

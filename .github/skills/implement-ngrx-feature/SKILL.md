@@ -93,12 +93,11 @@ Inspect the feature, callers, and tests before choosing a change:
   transitions and immutability, selector outputs, effect success and failure,
   and relevant repeated-action or rehydration behavior. Use real cooperating
   application code at the appropriate boundary and isolate unrelated I/O.
-* Run the smallest relevant Karma tests and `yarn lint:ts` inside the Node
-  development container. Check the actual test runner and browser prerequisites;
+* Run the smallest relevant tests with `make test` or `make test-headless`,
+  then `make lint-ts`. Check the actual test runner and browser prerequisites;
   report missing prerequisites rather than claiming checks passed.
-* For this skill's Markdown, run `yarn lint:md` and explicitly lint this new
-  file with `npx markdownlint-cli2 .github/skills/implement-ngrx-feature/SKILL.md`;
-  the repository lint command only includes tracked Markdown files.
+* For this skill's Markdown, use `make lint-md`. Its repository scope may not
+  include new untracked files; do not bypass Make with a direct linter command.
 * Report validation and unverified behavior. Static documentation checks do
   not prove client skill discovery or runtime store behavior.
 

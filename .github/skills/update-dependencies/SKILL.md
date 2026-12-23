@@ -31,7 +31,8 @@ requested packages, current constraints, lockfile resolutions, and the
 acceptable version range. Review existing Dependabot PRs before duplicating
 their scope. Ask before a broad upgrade or an unspecified major version.
 
-Use the project's pinned Yarn in the Node development container. The Yarn
+Use the Make dependency targets, which run the project's pinned Yarn in the
+Node development container. The package manager
 configuration enables lifecycle scripts, and `package.json` defines
 `postinstall` and `prepare` hooks. Inspect their effects and review the
 resulting changes; do not assume a targeted package command only touches one
@@ -46,13 +47,15 @@ file or silently disable scripts or security checks.
    packages. Coordinate related framework packages when required; do not
    widen unrelated constraints or change the runtime baseline without
    approval.
-2. For Angular updates, inspect `ng update` recommendations and applicable
-   migrations before applying changes. For a scoped package update, use the
-   repository's Yarn workflow, such as `yarn up <package>@<version>`, inside
-   the container. Avoid broad interactive or bulk upgrades unless requested.
-3. Generate `yarn.lock` with Yarn rather than editing it by hand. Inspect
-   manifest, lockfile, migration, and hook changes together; preserve existing
-   work and return unexpected scope changes for a decision.
+2. For Angular updates, review applicable migration guidance before applying
+   changes. `make ng` displays supported CLI help but does not forward generic
+   arguments, including `ng update`. Use the repository's `make update`
+   workflow for dependency changes; avoid broad interactive updates unless
+   requested.
+3. Generate `yarn.lock` through the Make dependency targets rather than
+   editing it by hand. Inspect manifest, lockfile, migration, and hook changes
+   together; preserve existing work and return unexpected scope changes for a
+   decision.
 4. For a reported vulnerability, retain the affected artifact, dependency
    path, advisory or scanner evidence, and approved remediation scope. Do not
    suppress findings or perform unrelated upgrades merely to obtain a pass.
@@ -63,10 +66,10 @@ file or silently disable scripts or security checks.
 
 <a id="validation"></a>
 
-Run relevant commands in the Node development container, starting with
-`yarn install --immutable` to check manifest and lockfile consistency. It
-still runs configured lifecycle scripts; review their effects. Select focused
-tests, linting, and builds according to the packages and code affected.
+Run relevant Make targets, starting with `make install-immutable` to check
+manifest and lockfile consistency. It still runs configured lifecycle
+scripts; review their effects. Select focused tests, linting, and builds
+according to the packages and code affected.
 
 Inspect the repository's current CI and dependency review results after an
 authorized push or PR. For vulnerability fixes, rerun the relevant original

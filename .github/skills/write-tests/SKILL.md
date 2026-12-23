@@ -58,15 +58,16 @@ is a maintained test suite or add dependencies without justification.
 
 <a id="validation"></a>
 
-Run relevant project commands in the Node development container. The CI unit
-test command is:
+Run relevant tests with the Make targets. CI runs its headless unit-test
+target in the guarded native-runner mode:
 
 ```bash
-yarn test --watch=false --browsers=ChromeHeadless
+make test-headless
 ```
 
 Use the smallest relevant test selection supported by the installed Angular
-runner, then broaden checks when affected behavior warrants it. The normal
+runner's Make interface, then broaden checks when affected behavior warrants
+it. The normal
 Karma configuration watches and uses Chrome; headless execution requires an
 available compatible browser. If a browser or other prerequisite is missing,
 report the check as blocked rather than claiming success.

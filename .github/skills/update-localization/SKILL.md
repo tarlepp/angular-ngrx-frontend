@@ -99,16 +99,15 @@ Inspect the affected implementation and consumers:
   request headers, persistence, and formatting at the appropriate boundary.
   Include invalid inputs, fallback, reload, and authentication paths when
   changed. Keep time-sensitive examples deterministic.
-* Run project commands inside the Node development container. Inspect
+* Use the Make targets for project commands. Inspect
   [`package.json`](../../../package.json) and
-  [CI](../../workflows/main.yml) first: `yarn extract-translations` can add
-  and remove catalog keys, and `yarn check-translations` modifies catalog
-  files and compares them with Git. Preserve existing edits, review the
-  resulting diff, and do not treat an expected uncommitted catalog diff as
-  proof of missing translations. Use an isolated checkout when needed.
-* For this skill's Markdown, run `yarn lint:md` and explicitly lint this new
-  file with `npx markdownlint-cli2 .github/skills/update-localization/SKILL.md`;
-  the repository lint command only includes tracked Markdown files.
+  [CI](../../workflows/main.yml) first: `make extract-translations` can add or
+  remove catalog keys, and `make check-translations` can modify catalogs.
+  `make check-translation-drift` extracts and checks the Git diff for CI
+  validation. Preserve existing edits, review resulting diffs, and use an
+  isolated checkout when needed.
+* For this skill's Markdown, use `make lint-md`. Its repository scope may not
+  include new untracked files; do not bypass Make with a direct linter command.
 * Report checks and any unverified runtime behavior. Static documentation
   checks do not prove that a client discovers or loads the skill.
 

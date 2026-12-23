@@ -25,4 +25,6 @@ yarn_heading 'Project Yarn pin (.yarnrc.yml)'
 grep "yarnPath:" .yarnrc.yml || echo "Not set"
 
 yarn_heading 'Local Yarn releases (.yarn/releases/)'
+# This sorted listing is for display, not for processing file paths.
+# shellcheck disable=SC2012
 ls -1 .yarn/releases/ 2>/dev/null | sort || echo "No releases found"

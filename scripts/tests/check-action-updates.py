@@ -116,6 +116,35 @@ else:
         self.assertNotIn("./local/action", result.stdout)
         self.assertFalse(self.log.exists(), "Inventory mode must not query Git")
 
+    def test_self_repository_references_are_not_external_actions(self):
+        self.workflow.write_text(
+            f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n"
+            "  - uses: $/.github/actions/local\n"
+            "  - uses: $/another-action # v1.2.3\n",
+            encoding="utf-8",
+        )
+        self.action.write_text(
+            "runs:\n  steps:\n"
+            "    - uses: $/.github/actions/nested\n"
+            "    - uses: $/another-nested-action # v1.2.3\n",
+            encoding="utf-8",
+        )
+
+        for args in (("--current-pins-md",), ()):
+            with self.subTest(args=args):
+                result = self.run_checker(*args)
+
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stderr, "")
+                self.assertIn("actions/checkout", result.stdout)
+                self.assertNotIn("$/", result.stdout)
+                if args:
+                    self.assertFalse(self.log.exists(), "Inventory mode must not query Git")
+                else:
+                    calls = self.log.read_text(encoding="utf-8")
+                    self.assertIn("https://github.com/actions/checkout.git", calls)
+                    self.assertNotIn("https://github.com/$/", calls)
+
     def test_unpinned_and_conflicting_references_fail_discovery(self):
         self.workflow.write_text(
             f"steps:\n  - uses: actions/checkout@{OLD_SHA} # v1.2.3\n"

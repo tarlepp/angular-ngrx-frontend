@@ -100,6 +100,7 @@ make lint-ts            # Run Angular/TypeScript linting
 make lint-scss          # Run SCSS linting with stylelint
 make lint-md            # Run markdownlint for all tracked Markdown files
 make lint-workflows     # Validate workflows with actionlint and ShellCheck
+make audit-workflows    # Audit workflows and local actions with zizmor
 make fix                # Run TypeScript, SCSS, and Markdown auto-fixes
 make fix-ts             # Run Angular/TypeScript lint fixes
 make fix-scss           # Run SCSS auto-fixes with stylelint
@@ -109,6 +110,14 @@ make fix-md             # Run markdownlint auto fixes for tracked Markdown files
 Workflow validation downloads checksum-pinned Linux actionlint and ShellCheck
 releases and requires network access. Run it inside the development container;
 from the host, `make lint-workflows` delegates to the running `node` container.
+
+`make audit-workflows` uses the same container routing but remains separate from
+linting and CI. It downloads checksum-pinned zizmor for Linux amd64/arm64, then
+audits workflows and local actions offline, without a GitHub token. The download
+still requires network access. Existing findings cause a nonzero exit; the
+command adds no suppressions, applies no fixes, and changes no workflow gates.
+See the [script guide](../scripts/README.md#github-actions-workflow-validation)
+for selected-path usage and coverage limits.
 
 ### Translations [ᐞ](#table-of-contents)
 

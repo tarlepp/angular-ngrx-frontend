@@ -1,7 +1,8 @@
 # What is this?
 
 This guide describes how to inspect Docker base images and build this
-application's image for one or more platforms.
+application's image for one or more platforms, and how scheduled image scans
+are reported.
 
 ## Table of Contents [ᐞ](#table-of-contents)
 
@@ -12,6 +13,7 @@ application's image for one or more platforms.
   * [Requirements](#requirements)
   * [Inspecting base images](#inspecting-base-images)
   * [Automated image updates](#automated-image-updates)
+  * [Scheduled image scans](#scheduled-image-scans)
   * [Building for one platform](#building-for-one-platform)
   * [Building and pushing multiple platforms](#building-and-pushing-multiple-platforms)
   * [Maintaining multi-platform base images](#maintaining-multi-platform-base-images)
@@ -124,6 +126,36 @@ The automation reserves branch `automation/docker-image-updates`. When there
 are no changes, it does not create or update a pull request. The existing CI
 update check also reports major versions, so a newer major can still require
 manual action even after the automated update.
+
+## Scheduled image scans [ᐞ](#table-of-contents)
+
+<a id="scheduled-image-scans"></a>
+
+The [Vulnerability Scan workflow](../.github/workflows/vulnerability-scan.yml)
+runs daily at 12:00 UTC and supports manual dispatch. Independent matrix jobs
+build the Dockerfile's `development` and `production` stages with explicit
+`--target` values; failure in one does not cancel the other. Images stay local
+to the runner and are not published. This workflow does not change PR CI or its
+required checks.
+
+Each job first generates a SARIF report for fixable HIGH/CRITICAL OS and library
+vulnerabilities, then uploads it to GitHub code scanning under a stage-specific
+`trivy-development` or `trivy-production` category. The scan job has
+`security-events: write` for this upload and read-only repository contents
+access; checkout credentials are not persisted.
+
+A separate table-format scan retains the existing failure policy: fixable
+HIGH/CRITICAL findings fail the job. Findings do not fail SARIF generation, so
+they can be uploaded before that gate runs. The gate is still attempted after
+report-generation or upload failure if the image built and the job was not
+cancelled; those failures also remain visible as failures.
+
+The development scan covers the built stage's installed OS packages and tools.
+It does not start the container or run its entrypoint. In particular,
+`node_modules` is excluded from the build context and Yarn dependencies are
+installed at development-container startup, so those later installations are
+not covered by this image scan. The scheduled scan is runner-platform only,
+not a multi-platform vulnerability assessment, and performs no remediation.
 
 ## Building for one platform [ᐞ](#table-of-contents)
 

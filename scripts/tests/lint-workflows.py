@@ -20,6 +20,7 @@ class WorkflowLintTests(unittest.TestCase):
         scripts = root / "scripts"
         scripts.mkdir()
         shutil.copy(SCRIPT, scripts / SCRIPT.name)
+        shutil.copy(SCRIPT.with_name("shellcheck-lib.sh"), scripts / "shellcheck-lib.sh")
         self.bin = root / "bin"
         self.bin.mkdir()
         self.log = root / "calls.jsonl"

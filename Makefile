@@ -105,6 +105,18 @@ else
 	$(WARNING_DOCKER)
 endif
 
+.PHONY: pre-pr-checks
+pre-pr-checks: ## Run bounded local lint, skill, workflow, and headless unit checks
+ifeq ($(INSIDE_DOCKER), 1)
+	@bash scripts/pre-pr-checks.sh
+else ifeq ($(strip $(IS_RUNNING)),)
+	$(WARNING_DOCKER)
+	@exit 1
+else
+	$(NOTICE_HOST)
+	@HOST_UID=$(HOST_UID) HOST_GID=$(HOST_GID) docker compose exec node make pre-pr-checks
+endif
+
 lint: ## Lint TypeScript, SCSS, Markdown, and skill documentation
 ifeq ($(INSIDE_DOCKER), 1)
 	@make lint-ts
@@ -182,6 +194,28 @@ else ifeq ($(strip $(IS_RUNNING)),)
 else
 	$(NOTICE_HOST)
 	@HOST_UID=$(HOST_UID) HOST_GID=$(HOST_GID) docker compose exec node make lint-workflows
+endif
+
+lint-shell: ## Lint standalone shell scripts with ShellCheck
+ifeq ($(INSIDE_DOCKER), 1)
+	@bash scripts/lint-shell.sh
+else ifeq ($(strip $(IS_RUNNING)),)
+	$(WARNING_DOCKER)
+	@exit 1
+else
+	$(NOTICE_HOST)
+	@HOST_UID=$(HOST_UID) HOST_GID=$(HOST_GID) docker compose exec node make lint-shell
+endif
+
+audit-workflows: ## Audit workflows and local actions with zizmor
+ifeq ($(INSIDE_DOCKER), 1)
+	@bash scripts/audit-workflows.sh
+else ifeq ($(strip $(IS_RUNNING)),)
+	$(WARNING_DOCKER)
+	@exit 1
+else
+	$(NOTICE_HOST)
+	@HOST_UID=$(HOST_UID) HOST_GID=$(HOST_GID) docker compose exec node make audit-workflows
 endif
 
 fix: ## Fix TypeScript, SCSS, and Markdown files

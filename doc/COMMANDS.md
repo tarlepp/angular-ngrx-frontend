@@ -16,6 +16,7 @@ commands directly from the IDE terminal.
   * [Make commands](#make-commands)
     * [Container lifecycle](#container-lifecycle)
     * [Shell access](#shell-access)
+    * [Local pre-PR checks](#local-pre-pr-checks)
     * [Linting and fixing](#linting-and-fixing)
     * [Translations](#translations)
     * [Maintenance utilities](#maintenance-utilities)
@@ -70,6 +71,25 @@ make bash               # Open a bash shell inside the node container
 make fish               # Open a fish shell inside the node container
 ```
 
+### Local pre-PR checks [ᐞ](#table-of-contents)
+
+<a id="local-pre-pr-checks"></a>
+
+Run `make pre-pr-checks` from the host with the `node` container running, or
+`bash scripts/pre-pr-checks.sh` inside it. This runs TypeScript, SCSS, Markdown,
+and skill linting, skill regression tests, workflow validation, and headless
+unit tests, stopping on the first failure.
+
+It requires installed dependencies, Chrome/Chromium (set `CHROME_BIN` if needed),
+and network access for workflow tooling. It does not auto-fix files or publish
+anything, but underlying tools can write caches and reports. Markdown lint
+checks tracked files only.
+
+Translation checks, Docker update/build/scanning checks, hosted checks, and
+other script regression tests remain separate; this command is not a guarantee
+that CI will pass. See the [script guide](../scripts/README.md#local-pre-pr-checks)
+for exact commands, side effects, and regression tests.
+
 ### Linting and fixing [ᐞ](#table-of-contents)
 
 <a id="linting-and-fixing"></a>
@@ -78,17 +98,35 @@ make fish               # Open a fish shell inside the node container
 make lint               # Run TypeScript, SCSS, and Markdown linting
 make lint-ts            # Run Angular/TypeScript linting
 make lint-scss          # Run SCSS linting with stylelint
+make lint-shell         # Lint standalone shell scripts with ShellCheck
 make lint-md            # Run markdownlint for all tracked Markdown files
 make lint-workflows     # Validate workflows with actionlint and ShellCheck
+make audit-workflows    # Audit workflows and local actions with zizmor
 make fix                # Run TypeScript, SCSS, and Markdown auto-fixes
 make fix-ts             # Run Angular/TypeScript lint fixes
 make fix-scss           # Run SCSS auto-fixes with stylelint
 make fix-md             # Run markdownlint auto fixes for tracked Markdown files
 ```
 
+`make lint-shell` separately checks tracked and non-ignored untracked `.sh`
+files, following sourced libraries without executing scripts. It shares the
+workflow validator's ShellCheck version and verified download through
+`scripts/shellcheck-lib.sh`. Run it inside the development container or let
+Make delegate there from the host. Existing findings cause failure; this
+command adds no suppressions and is not included in `make lint` or CI.
+See the [script guide](../scripts/README.md#standalone-shell-lint) for details.
+
 Workflow validation downloads checksum-pinned Linux actionlint and ShellCheck
 releases and requires network access. Run it inside the development container;
 from the host, `make lint-workflows` delegates to the running `node` container.
+
+`make audit-workflows` uses the same container routing but remains separate from
+linting and CI. It downloads checksum-pinned zizmor for Linux amd64/arm64, then
+audits workflows and local actions offline, without a GitHub token. The download
+still requires network access. Existing findings cause a nonzero exit; the
+command adds no suppressions, applies no fixes, and changes no workflow gates.
+See the [script guide](../scripts/README.md#github-actions-workflow-validation)
+for selected-path usage and coverage limits.
 
 ### Translations [ᐞ](#table-of-contents)
 

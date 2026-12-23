@@ -9,18 +9,23 @@ This directory contains different scripts that are used during development.
 * [What is this?](#what-is-this)
   * [Table of Contents](#table-of-contents)
   * [Resources](#resources)
+    * [Local pre-PR checks](#local-pre-pr-checks)
     * [Yarn management scripts](#yarn-management-scripts)
     * [Multi-platform Docker image helper](#multi-platform-docker-image-helper)
     * [Project stats script](#project-stats-script)
     * [GitHub Actions update checker](#github-actions-update-checker)
     * [GitHub Actions workflow validation](#github-actions-workflow-validation)
+    * [CI run summary](#ci-run-summary)
     * [AI skill validation](#ai-skill-validation)
     * [Skill PR conflict automation](#skill-pr-conflict-automation)
+    * [Standalone shell lint](#standalone-shell-lint)
 
 ## Resources [ᐞ](#table-of-contents)
 
 <a id="resources"></a>
 
+* [Local pre-PR checks](#local-pre-pr-checks)
+  * Run a bounded set of existing checks before opening a pull request
 * [Yarn management scripts](#yarn-management-scripts)
   * Manage the pinned Yarn version across the project
 * [Multi-platform Docker image helper](#multi-platform-docker-image-helper)
@@ -31,10 +36,52 @@ This directory contains different scripts that are used during development.
   * Check for updates to pinned GitHub Actions
 * [GitHub Actions workflow validation](#github-actions-workflow-validation)
   * Validate workflows and embedded shell using checksum-pinned tools
+* [CI run summary](#ci-run-summary)
+  * Report actual main-workflow job results without replacing required checks
 * [AI skill validation](#ai-skill-validation)
   * Check skill metadata, index entries, and local links
 * [Skill PR conflict automation](#skill-pr-conflict-automation)
   * Resolve narrowly scoped skill-index conflicts in eligible pull requests
+* [Standalone shell lint](#standalone-shell-lint)
+  * Check standalone shell scripts with the shared, pinned ShellCheck release
+
+### Local pre-PR checks [ᐞ](#table-of-contents)
+
+<a id="local-pre-pr-checks"></a>
+
+Run `make pre-pr-checks` from the host with the Node development container
+running, or `bash scripts/pre-pr-checks.sh` inside the container. It runs these
+existing commands in order and stops at the first failure:
+
+```bash
+yarn lint:ts
+yarn lint:scss
+yarn lint:md
+yarn lint:skills
+yarn test:skills
+bash scripts/lint-workflows.sh
+yarn test --watch=false --browsers=ChromeHeadless
+```
+
+Dependencies must already be installed, and Chrome/Chromium must be available
+for Karma (`CHROME_BIN` can select its executable). Workflow validation downloads
+its pinned tooling and requires network access. The helper does not install
+dependencies, auto-fix files, update branches, commit, or publish anything.
+Checks operate on the current working tree, not a commit range; Markdown lint
+includes tracked files only, so lint any new untracked Markdown explicitly.
+Normal caches, test output, and reports may be written by the underlying tools.
+
+This is not a complete CI reproduction. Translation extraction and checking
+can modify catalogs and must be run separately with those changes reviewed.
+Docker image update checks, image build/scanning, hosted checks, and other
+maintenance-script tests also remain separate. No change-based selection or
+`--all` mode is provided in this first increment.
+
+Run the isolated orchestration regression tests inside the container:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/pre-pr-checks.py
+```
 
 ### Yarn management scripts [ᐞ](#table-of-contents)
 
@@ -160,6 +207,26 @@ make project-stats
 If you are already inside the container, you can still run
 `bash scripts/project-stats.sh` directly.
 
+The shell entrypoint delegates to `scripts/project-stats.py` using Python 3's
+standard library. It reads this checkout's `src/` directory regardless of the
+current working directory and prints the existing extension/file/line table.
+Extensions are grouped case-insensitively. Symlink files and directories and
+other non-regular files are ignored. Extensionless files contribute to the
+total row only.
+
+All regular files, including binary files, count toward file totals. Line
+counts are newline characters (`wc -l` semantics), not logical lines; files
+containing any NUL byte contribute zero lines. This is a binary-detection
+heuristic, not file-format detection. Missing directories or scan/read errors
+produce a diagnostic on stderr and a nonzero exit without a partial table.
+The report does not modify files or contact external services.
+
+Run its isolated regression tests inside the Node development container:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/project-stats.py
+```
+
 ### GitHub Actions update checker [ᐞ](#table-of-contents)
 
 <a id="github-actions-update-checker"></a>
@@ -204,10 +271,64 @@ and verifies pinned Linux actionlint and ShellCheck releases before checking
 all workflows and their embedded shell. It requires network access and
 supports Linux amd64 and arm64.
 
-Optional workflow paths may be passed to the script to check specific files.
-Pyflakes integration remains disabled. This check does not validate shell in
-local composite actions or standalone scripts. Run its offline regression
-tests inside the development container with `python3 scripts/tests/lint-workflows.py`.
+For a separate security audit, run `make audit-workflows` from the host with
+the Node development container running, or `bash scripts/audit-workflows.sh`
+inside the container. This downloads and checksum-verifies zizmor v1.33.1 for
+Linux amd64/arm64, then audits `.github/workflows` and `.github/actions` with
+`--offline --min-severity low`. Only tool download requires network access;
+the audit does not require a GitHub token or execute workflow code.
+
+The audit remains independent of `make lint`, `make lint-workflows`, and CI.
+It preserves zizmor's nonzero finding/error statuses; Make also fails rather
+than treating them as informational. Current credential-persistence, permissions,
+and local-action syntax findings remain visible for separate review. This
+increment adds no suppressions or fixes and does not change existing workflows.
+Offline mode omits API-dependent checks, and zizmor warns that YAML anchors
+can limit source locations and fixes. A clean offline audit is not proof that
+a workflow is secure.
+
+Optional paths are resolved from the checkout root and passed literally rather
+than interpreted as additional audit options:
+
+```bash
+bash scripts/audit-workflows.sh .github/workflows/main.yml .github/actions
+python3 scripts/tests/audit-workflows.py
+```
+
+The regression tests use isolated download, checksum, extraction, audit, and
+Docker stubs without contacting the network or changing repository files.
+
+Optional workflow paths may also be passed to `scripts/lint-workflows.sh`.
+Its Pyflakes integration remains disabled. It does not validate shell in local
+composite actions or standalone scripts. Run its offline regression tests
+inside the development container with `python3 scripts/tests/lint-workflows.py`.
+
+### CI run summary [ᐞ](#table-of-contents)
+
+<a id="ci-run-summary"></a>
+
+The main workflow's `Report CI job results` job runs after all nine validation
+and build jobs, including when a dependency fails or is skipped. It passes
+GitHub's `needs` context to `scripts/ci-summary.py` through `CI_NEEDS_JSON` and
+appends the generated Markdown to the GitHub Actions step summary.
+
+The report distinguishes `success`, `failure`, `cancelled`, and `skipped`.
+Reporting a failed job does not itself fail the summary job or hide that job's
+failure. Invalid or missing input exits with code `2`, writes a diagnostic to
+stderr, and produces no partial report. Python 3's standard library is sufficient;
+the reporter makes no network requests and does not print dependency outputs.
+
+This is reporting only: existing event coverage, required check identities,
+validation and build gates, permissions, and concurrency remain unchanged.
+External checks such as Snyk are not included, and the summary is not a new
+required check. Workflow cancellation, runner failure, or checkout failure can
+prevent publication; a missing summary is not evidence that checks passed.
+
+Run the offline regression tests inside the Node development container:
+
+```bash
+python3 scripts/tests/ci-summary.py
+```
 
 ### AI skill validation [ᐞ](#table-of-contents)
 
@@ -265,6 +386,44 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/update-skill-prs.py
 These tests use temporary Git repositories and do not verify the installed
 GitHub App or hosted workflow. Confirm app authentication, PR checks, and
 skipped cases in an authorized live run before relying on automation.
+
+### Standalone shell lint [ᐞ](#table-of-contents)
+
+<a id="standalone-shell-lint"></a>
+
+Run `make lint-shell` from the host with the Node development container running,
+or run `bash scripts/lint-shell.sh` inside the container. This separate command
+does not change `make lint`, workflow validation coverage, or CI gates. Existing
+findings remain visible; no fixes or suppressions are applied.
+
+Git discovers tracked and non-ignored untracked `.sh` files from the checkout
+root. Deleted files, symlinks, and nonregular files are skipped. NUL-delimited
+paths preserve spaces and newlines. The command accepts no arguments and fails
+explicitly if Git discovery fails or no scripts are found.
+
+ShellCheck follows local sourced libraries using `--external-sources` and
+`--source-path=SCRIPTDIR`; it does not execute them. The initial file inventory
+does not include ignored/untracked dependency trees, inline workflow shell,
+composite action shell, extensionless scripts, or other extensions. Referenced
+source files can still be inspected when following a library.
+
+Both `scripts/lint-shell.sh` and `scripts/lint-workflows.sh` use
+`scripts/shellcheck-lib.sh` as the single owner of the existing ShellCheck
+version, Linux amd64/arm64 checksums, and verified download/extraction. Updating
+that pin requires reviewing both callers. Downloads require network access;
+linting itself is local and preserves ShellCheck's failure status. Make also
+fails rather than treating findings as informational.
+
+Run the isolated shell-lint and shared-downloader regressions inside the
+development container:
+
+```bash
+python3 scripts/tests/lint-shell.py
+python3 scripts/tests/lint-workflows.py
+```
+
+They use temporary Git repositories and tool/Docker stubs without contacting
+the network or modifying repository scripts.
 
 ---
 

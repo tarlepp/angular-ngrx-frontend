@@ -196,6 +196,17 @@ else
 	@HOST_UID=$(HOST_UID) HOST_GID=$(HOST_GID) docker compose exec node make lint-workflows
 endif
 
+lint-shell: ## Lint standalone shell scripts with ShellCheck
+ifeq ($(INSIDE_DOCKER), 1)
+	@bash scripts/lint-shell.sh
+else ifeq ($(strip $(IS_RUNNING)),)
+	$(WARNING_DOCKER)
+	@exit 1
+else
+	$(NOTICE_HOST)
+	@HOST_UID=$(HOST_UID) HOST_GID=$(HOST_GID) docker compose exec node make lint-shell
+endif
+
 audit-workflows: ## Audit workflows and local actions with zizmor
 ifeq ($(INSIDE_DOCKER), 1)
 	@bash scripts/audit-workflows.sh

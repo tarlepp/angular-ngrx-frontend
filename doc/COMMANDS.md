@@ -98,6 +98,7 @@ for exact commands, side effects, and regression tests.
 make lint               # Run TypeScript, SCSS, and Markdown linting
 make lint-ts            # Run Angular/TypeScript linting
 make lint-scss          # Run SCSS linting with stylelint
+make lint-shell         # Lint standalone shell scripts with ShellCheck
 make lint-md            # Run markdownlint for all tracked Markdown files
 make lint-workflows     # Validate workflows with actionlint and ShellCheck
 make audit-workflows    # Audit workflows and local actions with zizmor
@@ -106,6 +107,14 @@ make fix-ts             # Run Angular/TypeScript lint fixes
 make fix-scss           # Run SCSS auto-fixes with stylelint
 make fix-md             # Run markdownlint auto fixes for tracked Markdown files
 ```
+
+`make lint-shell` separately checks tracked and non-ignored untracked `.sh`
+files, following sourced libraries without executing scripts. It shares the
+workflow validator's ShellCheck version and verified download through
+`scripts/shellcheck-lib.sh`. Run it inside the development container or let
+Make delegate there from the host. Existing findings cause failure; this
+command adds no suppressions and is not included in `make lint` or CI.
+See the [script guide](../scripts/README.md#standalone-shell-lint) for details.
 
 Workflow validation downloads checksum-pinned Linux actionlint and ShellCheck
 releases and requires network access. Run it inside the development container;

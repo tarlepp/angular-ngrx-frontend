@@ -18,6 +18,7 @@ This directory contains different scripts that are used during development.
     * [CI run summary](#ci-run-summary)
     * [AI skill validation](#ai-skill-validation)
     * [Skill PR conflict automation](#skill-pr-conflict-automation)
+    * [Standalone shell lint](#standalone-shell-lint)
 
 ## Resources [ᐞ](#table-of-contents)
 
@@ -41,6 +42,8 @@ This directory contains different scripts that are used during development.
   * Check skill metadata, index entries, and local links
 * [Skill PR conflict automation](#skill-pr-conflict-automation)
   * Resolve narrowly scoped skill-index conflicts in eligible pull requests
+* [Standalone shell lint](#standalone-shell-lint)
+  * Check standalone shell scripts with the shared, pinned ShellCheck release
 
 ### Local pre-PR checks [ᐞ](#table-of-contents)
 
@@ -383,6 +386,44 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/update-skill-prs.py
 These tests use temporary Git repositories and do not verify the installed
 GitHub App or hosted workflow. Confirm app authentication, PR checks, and
 skipped cases in an authorized live run before relying on automation.
+
+### Standalone shell lint [ᐞ](#table-of-contents)
+
+<a id="standalone-shell-lint"></a>
+
+Run `make lint-shell` from the host with the Node development container running,
+or run `bash scripts/lint-shell.sh` inside the container. This separate command
+does not change `make lint`, workflow validation coverage, or CI gates. Existing
+findings remain visible; no fixes or suppressions are applied.
+
+Git discovers tracked and non-ignored untracked `.sh` files from the checkout
+root. Deleted files, symlinks, and nonregular files are skipped. NUL-delimited
+paths preserve spaces and newlines. The command accepts no arguments and fails
+explicitly if Git discovery fails or no scripts are found.
+
+ShellCheck follows local sourced libraries using `--external-sources` and
+`--source-path=SCRIPTDIR`; it does not execute them. The initial file inventory
+does not include ignored/untracked dependency trees, inline workflow shell,
+composite action shell, extensionless scripts, or other extensions. Referenced
+source files can still be inspected when following a library.
+
+Both `scripts/lint-shell.sh` and `scripts/lint-workflows.sh` use
+`scripts/shellcheck-lib.sh` as the single owner of the existing ShellCheck
+version, Linux amd64/arm64 checksums, and verified download/extraction. Updating
+that pin requires reviewing both callers. Downloads require network access;
+linting itself is local and preserves ShellCheck's failure status. Make also
+fails rather than treating findings as informational.
+
+Run the isolated shell-lint and shared-downloader regressions inside the
+development container:
+
+```bash
+python3 scripts/tests/lint-shell.py
+python3 scripts/tests/lint-workflows.py
+```
+
+They use temporary Git repositories and tool/Docker stubs without contacting
+the network or modifying repository scripts.
 
 ---
 

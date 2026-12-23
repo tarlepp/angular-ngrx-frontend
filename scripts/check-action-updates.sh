@@ -85,7 +85,7 @@ print_centered_banner() {
 }
 
 discover_actions() {
-    local workflow line uses_ref version repo existing_version ref comment_version existing_ref
+    local workflow line uses_ref version repo ref comment_version existing_ref
     local line_number discovered_version
 
     if [ ! -d "$WORKFLOW_DIR" ]; then

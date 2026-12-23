@@ -201,6 +201,26 @@ make project-stats
 If you are already inside the container, you can still run
 `bash scripts/project-stats.sh` directly.
 
+The shell entrypoint delegates to `scripts/project-stats.py` using Python 3's
+standard library. It reads this checkout's `src/` directory regardless of the
+current working directory and prints the existing extension/file/line table.
+Extensions are grouped case-insensitively. Symlink files and directories and
+other non-regular files are ignored. Extensionless files contribute to the
+total row only.
+
+All regular files, including binary files, count toward file totals. Line
+counts are newline characters (`wc -l` semantics), not logical lines; files
+containing any NUL byte contribute zero lines. This is a binary-detection
+heuristic, not file-format detection. Missing directories or scan/read errors
+produce a diagnostic on stderr and a nonzero exit without a partial table.
+The report does not modify files or contact external services.
+
+Run its isolated regression tests inside the Node development container:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/project-stats.py
+```
+
 ### GitHub Actions update checker [ᐞ](#table-of-contents)
 
 <a id="github-actions-update-checker"></a>

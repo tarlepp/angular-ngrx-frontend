@@ -1361,6 +1361,8 @@ command_platforms() {
 command_setup_qemu() {
     ask PLATFORMS "Emulators to install (comma separated, e.g. arm64,amd64 or all)" "arm64,amd64"
 
+    # ask assigns PLATFORMS dynamically through printf -v.
+    # shellcheck disable=SC2153
     if ! [[ "$PLATFORMS" =~ ^[a-z0-9,]+$ ]]; then
         error "Invalid emulator list '${PLATFORMS}'"
         exit 64

@@ -262,7 +262,7 @@ print_current_pins_markdown() {
             ref_display="\`$ref\`"
         fi
 
-        printf '| %s | %s | %s | `%s` |\n' "$action" "$version" "$ref_display" "$source"
+        printf '| %s | %s | %s | %s |\n' "$action" "$version" "$ref_display" "\`$source\`"
     done < <(printf '%s\n' "${!ACTIONS[@]}" | sort)
 }
 

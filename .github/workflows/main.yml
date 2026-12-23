@@ -99,6 +99,14 @@ jobs:
       - name: Test CI summary reporting
         run: python3 scripts/tests/ci-summary.py
 
+      - name: Audit workflow security
+        env:
+          ZIZMOR_MIN_SEVERITY: medium
+        run: bash scripts/audit-workflows.sh
+
+      - name: Test workflow auditing
+        run: python3 scripts/tests/audit-workflows.py
+
   test-unit:
     name: Run unit tests
     runs-on: ubuntu-24.04

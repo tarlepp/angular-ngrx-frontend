@@ -31,6 +31,7 @@ class WorkflowAuditTests(unittest.TestCase):
             "TEST_BIN": str(self.bin),
             "TEST_LOG": str(self.log),
         }
+        self.env.pop("ZIZMOR_MIN_SEVERITY", None)
         self.stub("uname", """
 import os
 import sys
@@ -140,6 +141,29 @@ sys.exit(int(os.environ.get("DOCKER_EXIT", "0")))
             "--", ".github/workflows/a workflow.yml", "--no-exit-codes",
         ])
 
+    def test_configures_minimum_severity_without_changing_paths(self):
+        for severity in ("low", "medium", "high"):
+            with self.subTest(severity=severity):
+                result = self.run_audit(
+                    ".github/workflows/a workflow.yml", "--no-exit-codes",
+                    ZIZMOR_MIN_SEVERITY=severity,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self.calls()[-1][1:], [
+                    "--offline", "--no-progress", "--min-severity", severity, "--",
+                    ".github/workflows/a workflow.yml", "--no-exit-codes",
+                ])
+
+    def test_rejects_invalid_severity_before_downloading(self):
+        for severity in ("", "critical", "MEDIUM", "--no-exit-codes"):
+            with self.subTest(severity=severity):
+                if self.log.exists():
+                    self.log.unlink()
+                result = self.run_audit(ZIZMOR_MIN_SEVERITY=severity)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("ZIZMOR_MIN_SEVERITY", result.stderr)
+                self.assertEqual(self.calls(), [])
+
     def test_download_and_checksum_failures_prevent_execution(self):
         for failure, status in (("FAIL_DOWNLOAD", 22), ("FAIL_CHECKSUM", 1)):
             with self.subTest(failure=failure):
@@ -150,11 +174,14 @@ sys.exit(int(os.environ.get("DOCKER_EXIT", "0")))
                 self.assertFalse(any(call[0] in ("tar", "zizmor") for call in self.calls()))
 
     def test_preserves_finding_and_tool_error_exit_codes(self):
-        for status in (13, 14, 2):
-            with self.subTest(status=status):
-                result = self.run_audit(AUDIT_EXIT=str(status))
-                self.assertEqual(result.returncode, status, result.stderr)
-                self.assertIn("audit finding fixture", result.stdout)
+        for severity in ("low", "medium", "high"):
+            for status in (13, 14, 2):
+                with self.subTest(severity=severity, status=status):
+                    result = self.run_audit(
+                        AUDIT_EXIT=str(status), ZIZMOR_MIN_SEVERITY=severity,
+                    )
+                    self.assertEqual(result.returncode, status, result.stderr)
+                    self.assertIn("audit finding fixture", result.stdout)
 
     def test_rejects_unsupported_platforms_before_download(self):
         for env in ({"TEST_OS": "Darwin"}, {"TEST_ARCH": "riscv64"}):

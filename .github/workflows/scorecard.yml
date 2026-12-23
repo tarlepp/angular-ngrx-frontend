@@ -16,8 +16,8 @@ on:
   push:
     branches: [ "master" ]
 
-# Declare default permissions as read only.
-permissions: read-all
+# Deny permissions by default; jobs declare the scopes they need.
+permissions: {}
 
 jobs:
   analysis:

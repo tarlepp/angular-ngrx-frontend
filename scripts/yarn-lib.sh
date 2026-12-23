@@ -10,6 +10,8 @@ YARN_RED=$'\033[1;31m'
 YARN_RESET=$'\033[0m'
 
 if [ -n "${NO_COLOR:-}" ]; then
+  # YARN_GREEN and YARN_RED are used by scripts that source this helper.
+  # shellcheck disable=SC2034
   YARN_BOLD='' YARN_BLUE='' YARN_GREEN='' YARN_YELLOW='' YARN_RED='' YARN_RESET=''
 fi
 

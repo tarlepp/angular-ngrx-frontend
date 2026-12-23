@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+shopt -s extglob
+
 SCRIPT="$(cd "$(dirname "$0")/.." && pwd)/docker-images.sh"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -70,7 +72,7 @@ unset NO_COLOR
 cd "$WORK/project"
 
 assert_contains() {
-    if ! sed $'s/\033\\[[0-9;]*m//g' <<< "$output" | grep -Fq -- "$1"; then
+    if ! grep -Fq -- "$1" <<< "${output//$'\033['*([0-9;])m/}"; then
         printf 'Missing output: %s\n%s\n' "$1" "$output" >&2
         exit 1
     fi

@@ -13,11 +13,15 @@ supply-chain risk.
 * [What is this?](#what-is-this)
   * [Table of Contents](#table-of-contents)
   * [Overview](#overview)
+  * [Update ownership](#update-ownership)
   * [Current Action Pins](#current-action-pins)
   * [How to Update Actions](#how-to-update-actions)
   * [Checking for Updates](#checking-for-updates)
   * [Testing Updates](#testing-updates)
   * [Understanding SHA Pins](#understanding-sha-pins)
+  * [Best Practices](#best-practices)
+  * [Troubleshooting](#troubleshooting)
+  * [Useful Resources](#useful-resources)
 
 ---
 
@@ -31,7 +35,7 @@ That gives:
 * **Security**: Prevents compromised tags from silently changing CI behavior.
 * **Reproducibility**: The same action code runs every time.
 * **Auditability**: It is easy to track exactly which code is running.
-* **Maintenance cost**: Updates are manual and must be verified.
+* **Maintenance cost**: Proposed updates still require verification and review.
 
 ### Workflows with pinned actions [ᐞ](#table-of-contents)
 
@@ -42,6 +46,46 @@ That gives:
 * `.github/workflows/codeql-analysis.yml` for CodeQL scanning.
 * `.github/workflows/scorecard.yml` for supply-chain scoring.
 * `.github/workflows/vulnerability-scan.yml` for vulnerability scanning.
+* `.github/workflows/docker-image-updates.yml` for Docker image maintenance.
+* `.github/workflows/skill-pr-conflicts.yml` for bounded skill-index updates.
+* `.github/actions/setup-yarn/action.yml` for shared dependency setup.
+
+---
+
+## Update ownership [ᐞ](#table-of-contents)
+
+<a id="update-ownership"></a>
+
+The `github-actions` entry in [Dependabot configuration](../.github/dependabot.yml)
+is the sole automated writer of Action-update PRs. It checks daily and groups
+updates into `action-dependencies`. Keep this existing owner rather than adding
+a second scheduled PR writer for the same pins. Maintainers can still make
+reviewed manual updates.
+
+The [local checker](../scripts/check-action-updates.sh) is read-only. It helps
+inventory references, find candidates, and identify discovery or lookup
+problems; it does not apply updates or create PRs. Neither a Dependabot
+proposal nor a checker finding proves compatibility or authorizes a merge.
+Review upstream releases, verify the release tag's commit, and inspect relevant
+CI and post-merge workflow behavior before considering an update verified.
+
+Downloaded workflow tools are a separate maintenance scope. Actionlint and
+ShellCheck versions and archive checksums live in
+[`scripts/lint-workflows.sh`](../scripts/lint-workflows.sh), not `uses:` entries.
+They are not covered by the Action checker or this Dependabot ecosystem.
+Update them manually in a focused change, verify archive checksums for every
+supported architecture, and run workflow validation and its offline regression
+tests inside the Node development container:
+
+```bash
+bash scripts/lint-workflows.sh
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/tests/lint-workflows.py
+```
+
+Treat a moved-tag finding (the same version resolving to a different SHA) as
+a reason to investigate, not an instruction to refresh automatically. Confirm
+upstream provenance and the reason for the move before proposing a pin change.
+This policy adds no workflow, schedule, token permission, or automatic merge.
 
 ---
 
@@ -49,8 +93,8 @@ That gives:
 
 <a id="current-action-pins"></a>
 
-The current pin list is generated from `.github/workflows/*.yml` so it does not
-become stale.
+The current pin list is generated from top-level `.yml`/`.yaml` workflows and
+one-level local composite action metadata so it does not become stale.
 
 Run this command to print current pins as markdown:
 
@@ -182,17 +226,17 @@ grep -r "v6.0.3" .github/workflows/
 
 <a id="method-1-dependabot-notifications"></a>
 
-Dependabot can suggest action updates, but you still need to verify and update
-the SHA manually.
-
-Dependabot updates version tags in references. It does not select and verify the
-new commit SHA for you.
+Dependabot opens grouped Action-update PRs and can update full commit SHA pins
+and their version comments together. This repository's existing Action-update
+PRs demonstrate that behavior; manual SHA replacement is not inherently needed.
+Independently verify proposed pins and review release compatibility.
 
 Typical flow:
 
-1. Review the Dependabot PR suggestion.
-2. Fetch the SHA for that version.
-3. Update the SHA in workflow files.
+1. Review the Dependabot PR and upstream release notes.
+2. Verify each proposed version and SHA against its upstream release tag.
+3. Check all affected workflow and composite-action references, then inspect
+   the applicable validation results before merging.
 
 ### Method 2: Automated check script (recommended) [ᐞ](#table-of-contents)
 
@@ -261,7 +305,8 @@ Exit codes:
 The `make check-action-updates` wrapper displays codes `1` and `2` as
 informational findings, but fails when a lookup returns code `3`.
 
-Use in CI:
+Illustrative read-only CI use (not an installed workflow or part of the current
+update policy):
 
 ```yaml
 # .github/workflows/check-updates.yml

@@ -131,7 +131,7 @@ in `doc/AI_RULES.md`.
 * When a directory contains multiple markdown files, keep sibling documents
   structurally consistent (heading style, TOC depth, section backlinks/anchors,
   list marker style, and footer back-link pattern).
-* Validate documentation formatting with `yarn lint:md`.
+* Validate documentation formatting with `make lint-md`.
 
 ## Git and reporting rules [ᐞ](#table-of-contents)
 
@@ -163,28 +163,45 @@ in `doc/AI_RULES.md`.
 
 <a id="command-execution-rules"></a>
 
-* Treat the running `node` development container as the default environment for
-  development commands.
-* Run `yarn`, `ng`, lint, test, translation, and similar project commands
-  inside the running container, not on the host machine.
-* If starting from the host, prefer the existing `make` targets that delegate
-  into the running container.
-* Only run project commands directly on the host when the task explicitly
-  requires host-level Docker or Git operations.
+* Make is the public entry point for project commands, both from the host and
+  from inside the development container. Use Make targets for application,
+  dependency, script, lint, test, build, and translation work; do not recommend
+  direct `yarn`, `ng`, `npx`, `bash`, `python`, or `node` invocations as
+  alternative project commands.
+* Local Make targets route development work to the `node` development
+  container. If it is stopped, tell the developer to run `make start`; never
+  fall back to native-host project tooling. Being inside a Dev Container or an
+  IDE terminal does not change this entrypoint rule.
+* Scripts, package lifecycle hooks, shims, and third-party setup commands may
+  remain implementation details invoked by Make or by their owning tool.
+  Their presence does not make direct interpreter or package-manager commands
+  public alternatives. Host Git, Docker, and other infrastructure commands
+  remain appropriate where the task requires them.
+* CI may retain its native runner and image-build environments through the
+  explicitly guarded Make modes `EXECUTION_ENV=ci` (with
+  `GITHUB_ACTIONS=true`) and `EXECUTION_ENV=image` (with
+  `APP_IMAGE_BUILD=1`). These are internal workflow/build modes, not local
+  routing overrides or developer commands; do not recommend them to bypass
+  host-to-container routing.
+* Docker-host-only helpers must be invoked through their host-only Make
+  targets, outside the development container.
 
 ## Validation rules [ᐞ](#table-of-contents)
 
 <a id="validation-rules"></a>
 
-After changing code, prefer running the smallest relevant validation set from
-project root inside the running development container:
+After changing code, prefer the smallest relevant Make targets from the
+project root. From the host, Make delegates to the running `node` container;
+from inside that container, use the same targets:
 
-* `yarn lint:ts`
-* `yarn lint:scss`
-* `yarn lint:md`
-* `yarn test`
-* `yarn extract-translations`
-* `yarn check-translations`
+* `make lint-ts`
+* `make lint-scss`
+* `make lint-md`
+* `make test` or `make test-headless`
+* `make extract-translations`
+* `make check-translations`
+* `make test-scripts` for development-container script regressions
+* `make test-docker-images` for the separate Docker-host helper regressions
 
 ## Reference documentation [ᐞ](#table-of-contents)
 

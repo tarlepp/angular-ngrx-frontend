@@ -87,18 +87,16 @@ Inspect the relevant implementation and actual callers:
 
 <a id="validation"></a>
 
-* Run focused script tests in the documented environment. The Actions checker
-  tests run inside the Node development container with
-  `python3 scripts/tests/check-action-updates.py`; the Docker image helper's
-  documented regression command is `bash scripts/tests/docker-images.sh` on
-  the Docker host. Inspect test side effects and prerequisites first.
+* Run focused script tests through Make. The Actions checker tests use
+  `make test-action-updates`; the Docker image helper regression uses
+  `make test-docker-images` on the Docker host. Inspect test side effects and
+  prerequisites first.
 * Apply suitable syntax checks to changed scripts and run affected real
   callers when safe. `scripts/lint-workflows.sh` downloads a pinned actionlint
   release and validates workflow syntax; its ShellCheck and pyflakes
   integrations are disabled. Passing it does not validate all script behavior.
-* For this skill's Markdown, run `yarn lint:md` and explicitly lint this new
-  file with `npx markdownlint-cli2 .github/skills/maintain-repository-scripts/SKILL.md`;
-  the repository lint command only includes tracked Markdown files.
+* For this skill's Markdown, use `make lint-md`. Its repository scope may not
+  include new untracked files; do not bypass Make with a direct linter command.
 * Report command results and any unavailable checks. Offline fixtures and
   documentation checks do not prove live service behavior or client skill
   discovery.

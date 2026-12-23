@@ -45,6 +45,10 @@ exit 0
 """)
         self.write(self.bin / "docker", """#!/usr/bin/env bash
 printf 'docker %s\\n' "$*" >> "$CALL_LOG"
+if [[ "$*" == 'compose ps --status running --services' ]]; then
+    if [[ "${DOCKER_RUNNING:-}" == yes ]]; then printf 'node\\n'; fi
+    exit 0
+fi
 exit "${DOCKER_STATUS:-0}"
 """)
         self.env = {
@@ -74,8 +78,8 @@ exit "${DOCKER_STATUS:-0}"
     def run_make(self, *args, running="yes", docker_status="0"):
         return subprocess.run(
             ["make", "--no-print-directory", "-C", str(self.root),
-             "DOCKER=", f"IS_RUNNING={running}", *args, "pre-pr-checks"],
-            env={**self.env, "DOCKER_STATUS": docker_status},
+             "EXECUTION_ENV=development", *args, "pre-pr-checks"],
+            env={**self.env, "DOCKER_STATUS": docker_status, "DOCKER_RUNNING": running},
             text=True, capture_output=True, check=False,
         )
 
@@ -121,13 +125,15 @@ exit "${DOCKER_STATUS:-0}"
     def test_make_delegates_to_running_container_and_propagates_failure(self):
         result = self.run_make("INSIDE_DOCKER=0", docker_status="9")
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(self.calls(), ["docker compose exec node make pre-pr-checks"])
+        self.assertEqual(len(self.calls()), 2)
+        self.assertEqual(self.calls()[0], "docker compose ps --status running --services")
+        self.assertIn("node make --no-print-directory pre-pr-checks", self.calls()[1])
 
     def test_make_fails_when_container_is_stopped(self):
         result = self.run_make("INSIDE_DOCKER=0", running="")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("make start", result.stdout)
-        self.assertEqual(self.calls(), [])
+        self.assertIn("make start", result.stderr)
+        self.assertEqual(self.calls(), ["docker compose ps --status running --services"])
 
 
 if __name__ == "__main__":

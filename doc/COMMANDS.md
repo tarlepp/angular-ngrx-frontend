@@ -2,9 +2,11 @@
 
 This document describes the most useful development commands for this project.
 
-The primary workflow is Docker-based and exposed through `make` targets.
-If you are working inside a Dev Container, you can run the equivalent `yarn`
-commands directly from the IDE terminal.
+Make is the public entry point for project commands from both the host and the
+development container. From the host, Make routes local work to the running
+`node` container; inside a Dev Container or IDE terminal, use the same targets.
+If the container is stopped, run `make start`; do not fall back to host
+package-manager or interpreter commands.
 
 ## Table of Contents [ᐞ](#table-of-contents)
 
@@ -22,7 +24,7 @@ commands directly from the IDE terminal.
     * [Maintenance utilities](#maintenance-utilities)
       * [Multi-platform Docker images](#multi-platform-docker-images)
       * [Yarn version management](#yarn-version-management)
-  * [Yarn commands](#yarn-commands)
+  * [Project commands](#project-commands)
   * [Examples](#examples)
 
 ## Recommended workflow [ᐞ](#table-of-contents)
@@ -39,8 +41,7 @@ make fix
 make stop
 ```
 
-If you are using a Dev Container, open the project in the container and run the
-same underlying tasks with `yarn` where appropriate.
+If you are using a Dev Container, use the same Make targets there.
 
 ## Make commands [ᐞ](#table-of-contents)
 
@@ -57,8 +58,8 @@ make start               # Start application in development mode
 make start-immutable     # Start development mode with `yarn install --immutable` in container entrypoint
 make start-build         # Start application in development mode and rebuild container
 make start-production    # Start application with the local production Angular configuration
-make start-yarn          # Run `yarn start` inside the running container
-make start-yarn-prod     # Run `yarn start-prod` inside the running container
+make start-yarn          # Internal Make recipe used by the dev lifecycle
+make start-yarn-prod     # Internal Make recipe used by the dev lifecycle
 make stop                # Stop application containers
 ```
 
@@ -75,10 +76,9 @@ make fish               # Open a fish shell inside the node container
 
 <a id="local-pre-pr-checks"></a>
 
-Run `make pre-pr-checks` from the host with the `node` container running, or
-`bash scripts/pre-pr-checks.sh` inside it. This runs TypeScript, SCSS, Markdown,
-and skill linting, skill regression tests, workflow validation, and headless
-unit tests, stopping on the first failure.
+Run `make pre-pr-checks`. This runs TypeScript, SCSS, Markdown, and skill
+linting, skill regression tests, workflow validation, and headless unit tests,
+stopping on the first failure.
 
 It requires installed dependencies, Chrome/Chromium (set `CHROME_BIN` if needed),
 and network access for workflow tooling. It does not auto-fix files or publish
@@ -137,12 +137,11 @@ No new suppressions or fixes are applied.
 Main CI runs the audit and its regressions in the existing workflow-validation
 job, using `ZIZMOR_MIN_SEVERITY=medium` only for the audit step. Medium/high
 findings or tool errors block the dependent image build. For a different local
-threshold, run `ZIZMOR_MIN_SEVERITY=medium bash scripts/audit-workflows.sh` inside
-the development container. Valid values are `low`, `medium`, and `high`;
-empty/invalid values fail before downloads. The local pre-PR helper is unchanged
-and does not run this audit.
+threshold, use `make audit-workflows ZIZMOR_MIN_SEVERITY=medium`. Valid values
+are `low`, `medium`, and `high`; empty/invalid values fail before downloads.
+The local pre-PR helper is unchanged and does not run this audit.
 See the [script guide](../scripts/README.md#github-actions-workflow-validation)
-for selected-path usage and coverage limits.
+for scope and coverage limits.
 
 ### Translations [ᐞ](#table-of-contents)
 
@@ -151,6 +150,9 @@ for selected-path usage and coverage limits.
 ```bash
 make extract-translations   # Extract translation keys from TS and HTML templates
 make check-translations     # Check for missing or out-of-sync translations
+make check-translation-drift # Run extraction and verify no catalog diff
+make i18n-extract           # Extract Transloco keys
+make i18n-find              # Find translation key usage
 ```
 
 ### Maintenance utilities [ᐞ](#table-of-contents)
@@ -161,7 +163,12 @@ make check-translations     # Check for missing or out-of-sync translations
 make update                    # Upgrade dependencies interactively with yarn
 make generate-ssl-cert         # Generate self-signed SSL certificates for local development
 make check-action-updates      # Check pinned GitHub Actions and available updates
+make action-pins               # Print current GitHub Action pins as Markdown
 make project-stats             # Generate simple project statistics
+make update-skill-prs          # Run the authorized skill-PR updater
+make validate-cve-source       # Validate CVE evidence source metadata
+make protect-dependencies      # Run dependency protection checks
+make version
 make docker-kill-containers    # Kill all running Docker containers on the host
 make docker-remove-containers  # Remove all Docker containers on the host
 make docker-remove-images      # Remove all Docker images on the host
@@ -208,53 +215,45 @@ make yarn upgrade VERSION=4.17.0  # Compatible alias for yarn-upgrade
 
 For detailed documentation, see `doc/YARN_UPDATE.md` and `doc/YARN_UPDATE_QUICK_REF.md`.
 
-## Yarn commands [ᐞ](#table-of-contents)
+## Project commands [ᐞ](#table-of-contents)
 
-<a id="yarn-commands"></a>
+<a id="project-commands"></a>
 
-The project defines scripts in [`package.json`](../package.json). These are
-especially useful when you are already inside the container via `make bash`, or
-when working in a Dev Container terminal.
+Use these public targets rather than invoking Yarn, Angular CLI, or scripts
+directly. Make uses the repository-pinned toolchain in the intended
+environment:
 
-This repository is pinned to Yarn 4. The project-managed release file is stored
-under `.yarn/releases/`, so running `yarn` in the project root automatically
-uses the pinned version.
-
-Recommended verification after container startup:
+Commonly used targets:
 
 ```bash
-yarn --version
-yarn install --immutable
+make install            # Install project dependencies
+make install-immutable  # Install exactly as declared in yarn.lock
+make setup-corepack
+make bootstrap-corepack
+make prepare-yarn
+make start              # Start Angular development server
+make start-production   # Start local production configuration
+make build              # Create a development build
+make build-prod         # Create a production build
+make test               # Run unit tests
+make test-headless      # Run unit tests with ChromeHeadless
+make e2e                # Run end-to-end tests
+make lint               # Run the aggregate lint suite
+make fix                # Run supported auto-fixes
+make extract-translations
+make check-translations
+make check-translation-drift
+make i18n-extract
+make i18n-find
+make update             # Interactive dependency update
+make protect-dependencies
+make version
 ```
 
-Commonly used scripts:
-
-```bash
-yarn install --immutable    # Install dependencies exactly as declared in yarn.lock
-yarn start                # Start Angular development server with local SSL certificates
-yarn start-prod           # Start Angular using the local production configuration
-yarn build                # Create a development build
-yarn build-prod           # Create a production build
-yarn test                 # Run unit tests
-yarn lint:ts              # Run Angular/TypeScript linting
-yarn lint:scss            # Run stylelint for SCSS files
-yarn lint:md              # Run markdownlint for all tracked Markdown files
-yarn fix:ts               # Auto-fix Angular/TypeScript lint issues
-yarn fix:scss             # Auto-fix SCSS lint issues
-yarn fix:md               # Auto-fix markdownlint issues in tracked Markdown files
-yarn extract-translations # Extract translation keys
-yarn check-translations   # Validate translation files
-yarn i18n:extract         # Run Transloco key extraction
-yarn i18n:find            # Find translation key usage
-yarn e2e                  # Run end-to-end tests
-yarn up -i                # Interactively update dependency versions (Yarn 4)
-```
-
-For a single headless unit-test run inside the development environment, use
-`yarn test --watch=false --browsers=ChromeHeadless`. Karma needs a Chrome or
-Chromium binary in that environment; the development image does not currently
-install one. Set `CHROME_BIN` when the launcher cannot find the browser.
-CI runs the same command using Chrome on the GitHub-hosted Ubuntu runner.
+`make ng` is a help-only target, not a generic Angular CLI argument-forwarder.
+Karma needs a Chrome or Chromium binary in the selected environment; the
+development image does not currently install one. CI runs through its guarded
+Make mode on the GitHub-hosted runner.
 
 ## Examples [ᐞ](#table-of-contents)
 
@@ -266,11 +265,10 @@ Open a shell in the running container:
 make bash
 ```
 
-Run SCSS linting inside the container:
+Run SCSS linting:
 
 ```bash
-make bash
-yarn lint:scss
+make lint-scss
 ```
 
 Run the full lint suite from the host using the running container:
@@ -288,8 +286,7 @@ make check-action-updates
 Print current GitHub Action pins as markdown:
 
 ```bash
-make bash
-bash scripts/check-action-updates.sh --current-pins-md
+make action-pins
 ```
 
 Rebuild and restart the development container:

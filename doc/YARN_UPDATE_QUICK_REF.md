@@ -60,10 +60,8 @@ make yarn-upgrade-check
 <a id="manual-upgrade-steps"></a>
 
 ```bash
-npm pkg set packageManager="yarn@4.17.0"
-yarn set version "4.17.0"
-corepack prepare "yarn@4.17.0" --activate
-yarn --version
+make yarn-upgrade VERSION=4.17.0
+make yarn-status
 ```
 
 ## After Upgrading [ᐞ](#table-of-contents)
@@ -71,7 +69,7 @@ yarn --version
 <a id="after-upgrading"></a>
 
 ```bash
-yarn install
+make install
 make lint
 ```
 

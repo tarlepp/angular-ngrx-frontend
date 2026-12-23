@@ -54,6 +54,10 @@ Some rules, such as preferring minimal changes or existing patterns, require
 judgment and review. Prefer automated checks for machine-detectable issues:
 TypeScript, SCSS and Markdown linting, translation consistency, tests, and
 builds. See `AGENTS.md` for the preferred validation commands and environment.
+Make is the public entry point for project commands from the host and
+development container. CI and image-build execution modes are guarded internal
+callers used to preserve their native environments, not local routing
+overrides.
 
 The existing CI workflow in `.github/workflows/main.yml` runs linting,
 translation checks, a Docker image build, and a Trivy image scan. Consult the

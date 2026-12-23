@@ -68,20 +68,18 @@ Then open `https://localhost:4200` in your browser. For more details, see
   development environment for Docker and tooling.
 * `Dev Container capable IDE` - recommended for the quickest setup (e.g. VS Code
   or JetBrains IDEs with Dev Container support).
-* `Makefile` support - recommended if you run containers with Make commands;
-  if you do not have `make`, check `Makefile` to see equivalent Docker
-  commands.
+* `make` - required public entry point for project commands and Docker
+  lifecycle helpers.
 
 ### Package manager [ᐞ](#table-of-contents)
 
 <a id="package-manager"></a>
 
 This repository is pinned to Yarn 4 via the `packageManager` field in
-`package.json` and a checked-in release file under `.yarn/releases/`.
-
-When running commands inside the Docker `node` container (or in a Dev Container
-terminal), use `yarn` directly from the project root so the pinned Yarn version
-is used automatically.
+`package.json` and a checked-in release file under `.yarn/releases/`. Use the
+documented Make targets for project commands; Make routes local development
+work through the `node` development container, including from a Dev Container
+terminal.
 
 ## Installation [ᐞ](#table-of-contents)
 
@@ -111,17 +109,16 @@ For Dev Containers, open this repository in your IDE and use its Dev Container
 workflow to reopen/start the project in a container (see
 [Dev Containers](#dev-containers) section for details).
 
-If you want to use Make commands instead, choose one of the following:
+Start the application through the public Make entry point:
 
 ```bash
-make start            # Standard start – runs `yarn install` on each startup
-make start-immutable  # Strict start – runs `yarn install --immutable` on each startup
+make start            # Standard start with dependency installation
+make start-immutable  # Start with immutable dependency installation
 ```
 
 Both commands create one (1) Docker container where your application is running
 on development stage. Use `make start-immutable` when you want to enforce
-lockfile-consistent dependency installation (the container entrypoint runs
-`yarn install --immutable` instead of `yarn install`).
+lockfile-consistent dependency installation.
 
 For next steps (application URL, shell access, rebuilding containers, and a
 quick health check), see [Running the application](#running-the-application).
@@ -130,8 +127,8 @@ quick health check), see [Running the application](#running-the-application).
 
 <a id="running-the-application"></a>
 
-These instructions are shared for both Make-based and Dev Container-based
-workflows.
+These instructions use Make as the project-command entry point for both
+host-based and Dev Container-based workflows.
 
 ### Using application [ᐞ](#table-of-contents)
 
@@ -218,8 +215,8 @@ for IDE workflows.
 * JetBrains IDEs: open the project using Dev Container support if available in
   your IDE version.
 
-When using a Dev Container, start the Angular development server inside the
-container and use the IDE forwarded port for `https://localhost:4200`.
+When using a Dev Container, use Make to start the Angular development server
+and use the IDE forwarded port for `https://localhost:4200`.
 
 Quick start inside the Dev Container:
 
@@ -227,11 +224,10 @@ Quick start inside the Dev Container:
 make start
 ```
 
-To confirm the pinned package manager inside the container:
+To install dependencies with lockfile validation:
 
 ```bash
-yarn --version
-yarn install --immutable
+make install-immutable
 ```
 
 In VS Code, you can run the same command via `Tasks: Run Task` using
@@ -276,21 +272,21 @@ As a simple rule of thumb, update the AI guidance when the same review comment,
 architectural correction, or project convention appears repeatedly and should
 become a repository default.
 
-When possible, validate AI-assisted changes with the smallest relevant command
-set from project root inside the running development container:
+When possible, validate AI-assisted changes with the smallest relevant Make
+targets from the project root:
 
 ```bash
-yarn lint:ts
-yarn lint:scss
-yarn lint:md
-yarn test
-yarn extract-translations
-yarn check-translations
+make lint-ts
+make lint-scss
+make lint-md
+make test
+make extract-translations
+make check-translations
 ```
 
-In the documented local development workflow, run those commands inside the
-running `node` development container or Dev Container where the pinned Yarn
-toolchain is available.
+From the host, Make routes these tasks to the running `node` development
+container; inside a Dev Container, use the same Make targets. If the local
+container is stopped, start it with `make start` rather than using host tools.
 
 The [skill index](.github/skills/README.md) provides task-specific guidance
 that supplements the repository-wide AI instructions.

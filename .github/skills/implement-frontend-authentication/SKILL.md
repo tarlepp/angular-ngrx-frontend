@@ -104,9 +104,8 @@ Inspect the affected implementation and consumers:
   container. When integration with a backend is required, use an authorized
   test environment and report unavailable paths instead of inferring server
   authorization from frontend tests.
-* For this skill's Markdown, run `yarn lint:md` and explicitly lint this new
-  file with `npx markdownlint-cli2 .github/skills/implement-frontend-authentication/SKILL.md`;
-  the repository lint command only includes tracked Markdown files.
+* For this skill's Markdown, use `make lint-md`. Its repository scope may not
+  include new untracked files; do not bypass Make with a direct linter command.
 * Report validation and unverified runtime behavior. Static documentation
   checks do not prove that a client discovers or loads the skill.
 

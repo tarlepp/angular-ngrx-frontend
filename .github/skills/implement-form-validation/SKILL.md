@@ -75,8 +75,8 @@ Inspect the affected form, consumers, and tests:
    explicit failure handling and avoid exposing passwords, tokens, or private
    response data. Coordinate any API error-contract changes with the backend.
 7. Inspect translation command effects before running them:
-   `yarn extract-translations` can add or remove keys, and
-   `yarn check-translations` modifies catalogs and compares them with Git.
+   `make extract-translations` can add or remove keys, and
+   `make check-translations` modifies catalogs and compares them with Git.
    Preserve existing work and review resulting diffs.
 
 ## Validation [ᐞ](#table-of-contents)

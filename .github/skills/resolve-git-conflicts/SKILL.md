@@ -79,12 +79,12 @@ Do not stash, discard, overwrite, or stage unrelated work.
 
 <a id="frontend-specific-conflicts"></a>
 
-* Reconcile `package.json` and `yarn.lock` from intended dependencies using
-  the repository's pinned Yarn in the Node development container. Inspect
-  install and lifecycle side effects first; do not hand-splice lock metadata,
-  run unrestricted upgrades, or overwrite unrelated generated files.
+* Reconcile `package.json` and `yarn.lock` through the repository's Make
+  dependency targets. Inspect install and lifecycle side effects first; do not
+  hand-splice lock metadata, run unrestricted upgrades, or overwrite unrelated
+  generated files.
 * Preserve intended keys and placeholders in both translation catalogs.
-  Extraction and translation checks can modify tracked files; inspect their
+  Make extraction and translation checks can modify tracked files; inspect their
   effects before running them and review the resulting diff.
 * For NgRx changes, review affected actions, reducers, selectors, effects,
   registration, and consumers together. For skill indexes, retain valid
@@ -102,12 +102,11 @@ and Git reports no remaining unmerged entries. Inspect the full diff for lost
 intent, unrelated changes, conflict markers, and whitespace errors.
 `git diff --check` alone does not establish semantic correctness.
 
-Run the smallest checks relevant to the complete resulting change, including
-tests invalidated by the new base or changed dependencies. Use the Node
-development container for project commands and report unavailable checks.
-For this skill's Markdown, run `yarn lint:md` and explicitly lint the new file
-with `npx markdownlint-cli2 .github/skills/resolve-git-conflicts/SKILL.md`;
-the repository lint command only includes tracked Markdown files.
+Run the smallest Make checks relevant to the complete resulting change,
+including tests invalidated by the new base or changed dependencies, and
+report unavailable checks. For this skill's Markdown, use `make lint-md`. Its
+repository scope may not include new untracked files; do not bypass Make with
+a direct linter command.
 
 Report the operation, original and final branch or tips, target, resolved and
 outstanding paths, decisions, checks, and any remaining risk. If blocked,

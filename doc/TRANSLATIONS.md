@@ -129,13 +129,9 @@ files, or some keys turn out to be redundant and forgotten to be deleted.
 `@jsverse/transloco-keys-manager` is set up in the application so, that it
 will collect all used translation keys and add them to our translation files.
 It'll also sort the JSON nicely, cleans up unused tags, and keeps the format
-just like we wanted. All that just in one command:
+just like we wanted. Use the public Make target:
 
 ```bash
-yarn run extract-translations
-
-OR
-
 make extract-translations
 ```
 
@@ -143,12 +139,11 @@ Neat right? So recommend workflow with translations is just following:
 
 1. Add your translations to your _templates_ or _code_ using that `marker`
    function.
-1. Run `yarn run extract-translations` OR `make extract-translations`
-   command.
+1. Run `make extract-translations`.
 1. Open your translation files under `translations` and fill out those
    empty spots.
-1. After that you need to run `yarn run sync-translations` OR
-   `make sync-translations` command
+1. Run `make check-translations` and `make check-translation-drift` to validate
+   the catalogs and the extraction result.
 
 With that workflow your translation files will always be synced between
 different languages and there isn't any redundant translations tags.

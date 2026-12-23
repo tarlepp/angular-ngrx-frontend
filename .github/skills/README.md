@@ -61,14 +61,13 @@ matching skill does not waive repository rules or required validation.
   [shared guidance](shared-guidance.md); keep task-specific workflows and
   validation in the skill.
 * Use repository Markdown conventions and update this index when a skill is
-  added, renamed, or removed. Run `make check-skills` and `make test-skills`
-  with the Node development container running, or `yarn lint:skills` and
-  `yarn test:skills` inside it. The checker validates skill YAML metadata,
+  added, renamed, or removed. Run `make check-skills` and `make test-skills`.
+  The checker validates skill YAML metadata,
   index entries, and local inline links and Markdown anchors in this directory.
   It does not validate live client discovery or delegation.
 * Verify referenced commands and paths against the implementation and CI.
-  Run `yarn lint:md` in the Node development container. Since it uses
-  `git ls-files`, explicitly lint new untracked Markdown files too.
+  Run `make lint-md`. Its repository scope may not include new untracked files;
+  do not bypass Make with a direct linter command.
 
 ---
 

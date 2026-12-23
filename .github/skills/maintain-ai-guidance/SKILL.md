@@ -77,9 +77,10 @@ agent was loaded.
 
 Inspect the complete affected diff, including untracked files, for conflicting
 instructions, stale paths, and agreement between producers and consumers.
-Check skill metadata, index entries, local links, and anchors. Run
-`yarn lint:md` inside the Node development container; explicitly lint new
-untracked Markdown because that command uses `git ls-files`.
+Check skill metadata, index entries, local links, and anchors with
+`make check-skills` and `make test-skills`. Run `make lint-md` for Markdown.
+Its repository scope may not include new untracked files; do not bypass Make
+with a direct linter command.
 
 If agent discovery, permissions, handoffs, or repair routing change, validate
 the affected behavior in the intended client using an authorized, bounded

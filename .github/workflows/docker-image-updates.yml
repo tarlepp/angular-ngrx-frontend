@@ -35,13 +35,13 @@ jobs:
           persist-credentials: false
 
       - name: Test Docker image automation
-        run: bash scripts/tests/docker-images.sh
+        run: make EXECUTION_ENV=ci test-docker-images
 
       - name: Apply image updates
-        run: ./scripts/docker-images.sh update-pins
+        run: make EXECUTION_ENV=ci docker-image-update-pins
 
       - name: Verify image pins
-        run: ./scripts/docker-images.sh verify
+        run: make EXECUTION_ENV=ci docker-image-verify-pins
 
       - name: Detect changes
         id: changes
@@ -87,9 +87,9 @@ jobs:
             ## Validation
 
             * [x] Ran the smallest relevant checks for this change
-              * `bash scripts/tests/docker-images.sh` - passed
-              * `./scripts/docker-images.sh update-pins` - passed
-              * `./scripts/docker-images.sh verify` - passed
+              * `make EXECUTION_ENV=ci test-docker-images` - passed
+              * `make EXECUTION_ENV=ci docker-image-update-pins` - passed
+              * `make EXECUTION_ENV=ci docker-image-verify-pins` - passed
             * [ ] Ran markdown lint when documentation files changed (not applicable)
             * [ ] Updated tests when behavior changed (not applicable)
             * [ ] Updated translations when user-facing text changed (not applicable)

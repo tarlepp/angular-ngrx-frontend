@@ -10,8 +10,8 @@ runs:
 
     - name: Enable Corepack
       shell: bash
-      run: corepack enable
+      run: make EXECUTION_ENV=ci setup-corepack
 
     - name: Install dependencies
       shell: bash
-      run: yarn install --immutable
+      run: make EXECUTION_ENV=ci install-immutable

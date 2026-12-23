@@ -22,8 +22,7 @@ topic.
 
 * [AI-assisted change policy](AI_RULES.md) - guidance ownership and how AI
   rules align with CI, contributor workflow, and project conventions.
-* [Custom commands](COMMANDS.md) - common `make` and `yarn` commands used in
-  development.
+* [Custom commands](COMMANDS.md) - public Make entrypoints used in development.
 * [GitHub Actions update guide](ACTIONS_UPDATE.md) - maintenance workflow for
   SHA-pinned GitHub Actions and update checks.
 * [Concepts and features](CONCEPTS_AND_FEATURES.md) - overview of the

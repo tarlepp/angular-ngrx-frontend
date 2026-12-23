@@ -279,8 +279,9 @@ The layout store tracks UI-related state such as:
 
 <a id="docker-first-workflow"></a>
 
-The primary local development workflow uses Docker Compose.
-Common commands from project root:
+The primary local development workflow uses Docker Compose. Make is the
+mandatory public entry point for project commands from either the host or the
+development container:
 
 ```bash
 make start
@@ -294,14 +295,19 @@ make stop
 Notes:
 
 * `make start` starts the development container and Angular dev server
-* `make start-immutable` enforces `yarn install --immutable` on startup
+* `make start-immutable` enforces immutable dependency installation on startup
 * `make start-production` uses the local production Angular configuration
 * `make bash` opens a shell inside the `node` container
-* once development is running, treat that `node` container as the default place
-  to run project commands such as `yarn`, `ng`, linting, tests, and translation
-  checks
-* from the host shell, prefer the existing `make` targets that execute inside
-  the running container instead of invoking project tooling directly on the host
+* local Make targets route project work through the running `node` container
+* if it is stopped, run `make start`; never fall back to host-installed Yarn,
+  Angular CLI, or other project tooling
+* use the same Make targets from a Dev Container or IDE terminal
+* direct script and package-manager invocations remain private implementation
+  details used by Make, lifecycle hooks, shims, or third-party setup
+* CI may use the guarded `EXECUTION_ENV=ci` mode with `GITHUB_ACTIONS=true`,
+  while image build targets may use `EXECUTION_ENV=image` with
+  `APP_IMAGE_BUILD=1`; these internal modes must not be used to bypass local
+  routing
 
 ### Multi-platform Docker image workflow [ᐞ](#table-of-contents)
 
@@ -338,19 +344,18 @@ Current configuration includes:
 * the `node` service as the workspace container
 * mounted host SSH and Git config for developer workflows
 
-### Running without Docker [ᐞ](#table-of-contents)
+### Local project command routing [ᐞ](#table-of-contents)
 
-<a id="running-without-docker"></a>
+<a id="local-project-command-routing"></a>
 
-The repository includes direct Yarn scripts, but the documented workflow is
-still Docker-first or Dev Container-first. If you run locally without Docker,
-use the project root with Corepack-enabled Yarn:
+Project commands still go through Make even when using a Dev Container. If the
+development container is stopped, start it with `make start`; do not run
+project tooling directly on the host as a fallback.
 
 ```bash
-yarn install
-
-yarn start
-yarn start-prod
+make install
+make start
+make start-production
 ```
 
 ### AI change reporting and commit policy [ᐞ](#table-of-contents)
@@ -380,31 +385,33 @@ when changes affect documented behavior or repository AI policies.
 
 ```bash
 # Linting
-yarn lint:ts
-yarn lint:scss
-yarn lint:md
-make lint # Runs lint:ts, lint:scss, and lint:md
-make lint-workflows # Validates GitHub Actions workflows
+make lint-ts
+make lint-scss
+make lint-md
+make lint
+make lint-workflows
 
 # Auto-fixing
-yarn fix:ts
-yarn fix:scss
-yarn fix:md
-make fix # Runs fix:ts, fix:scss, and fix:md
+make fix-ts
+make fix-scss
+make fix-md
+make fix
 
 # Testing
-yarn test
-yarn e2e
+make test
+make test-headless
+make e2e
 
 # Building
-yarn build
-yarn build-prod
+make build
+make build-prod
 
 # Translations
-yarn extract-translations
-yarn check-translations
-yarn i18n:extract
-yarn i18n:find
+make extract-translations
+make check-translations
+make check-translation-drift
+make i18n-extract
+make i18n-find
 ```
 
 ## CI and validation [ᐞ](#table-of-contents)
@@ -429,7 +436,7 @@ The main GitHub Actions workflow in `.github/workflows/main.yml` currently runs:
 * zizmor workflow auditing at medium/high severity and audit regression tests
 * translation extraction drift checks
 * untranslated text tag checks
-* Docker base image update checks (`./scripts/docker-images.sh updates`)
+* Docker base image update checks
 * Docker image build
 * Trivy vulnerability scanning on the built image
 
@@ -439,8 +446,9 @@ It fails the check at low severity or higher. GitHub may classify some
 development dependencies as runtime; review its reported scope and findings.
 Making the check mandatory for merging requires branch protection configuration.
 
-The reusable Yarn setup action pins a Node.js version and uses
-`yarn install --immutable`.
+The reusable Yarn setup action pins a Node.js version. CI uses the guarded
+`EXECUTION_ENV=ci` Make mode to preserve the GitHub-hosted runner environment;
+the image build has its own guarded `EXECUTION_ENV=image` mode.
 The workflow runs on pushes to `master` and pull requests to any branch,
 including stacked pull requests. Its unit-test job uses Chrome on the
 GitHub-hosted Ubuntu runner and gates the Docker image build.
@@ -454,20 +462,21 @@ or skipped by this recommendation, and all existing build gates remain intact.
 
 <a id="preferred-validation-commands-for-ai-assisted-changes"></a>
 
-After changing code, prefer the smallest relevant validation set:
+After changing code, prefer the smallest relevant Make targets:
 
 ```bash
-yarn lint:ts
-yarn lint:scss
-yarn lint:md
-yarn test
-yarn extract-translations
-yarn check-translations
+make lint-ts
+make lint-scss
+make lint-md
+make test
+make extract-translations
+make check-translations
 ```
 
-If you are using Docker or a Dev Container, run those commands inside the
-containerized environment where the pinned Yarn setup is available. In the
-documented local development workflow, that means the running `node` container.
+From the host, Make routes local work to the running `node` container; inside
+the container or a Dev Container, use the same targets. Do not substitute
+native-host package-manager or interpreter commands when the container is
+unavailable.
 
 ## Configuration [ᐞ](#table-of-contents)
 
@@ -570,7 +579,7 @@ project so navigation and maintenance stay consistent.
 * keep markdown files within the same directory aligned to one shared structure
   (heading style, TOC depth, backlink/anchor usage, list markers, and footer
   link pattern)
-* run `yarn lint:md` after documentation edits
+* run `make lint-md` after documentation edits
 
 ## Backend integration [ᐞ](#table-of-contents)
 
@@ -596,9 +605,9 @@ authentication, and version-related behavior.
 * framework: Jasmine
 * test files: `*.spec.ts`
 
-For a single headless run, use `yarn test --watch=false --browsers=ChromeHeadless`
-inside the development environment. A Chrome or Chromium binary must be
-available there; set `CHROME_BIN` if it is not on the launcher search path.
+For a single headless run, use `make test-headless` inside the development
+environment. A Chrome or Chromium binary must be available there; set
+`CHROME_BIN` if it is not on the launcher search path.
 The development image does not currently install a browser.
 
 ### E2E tests [ᐞ](#table-of-contents)
@@ -626,8 +635,8 @@ First-time setup may require trusting the local certificate chain.
 <a id="package-manager-expectations"></a>
 
 The repository pins its package manager via the `packageManager` field in
-`package.json`. Use Corepack-enabled Yarn rather than a globally mismatched
-package manager version.
+`package.json`. Use Make targets for package-manager operations so the pinned
+toolchain runs in its intended environment.
 
 ### Documentation drift [ᐞ](#table-of-contents)
 

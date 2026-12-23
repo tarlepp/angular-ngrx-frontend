@@ -5,15 +5,12 @@ FROM node:26.15.1-trixie@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b7
 
 WORKDIR /app
 
-COPY package.json yarn.lock .yarnrc.yml version.js ./
+COPY Makefile package.json yarn.lock .yarnrc.yml version.js ./
 COPY .yarn ./.yarn
 
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
-RUN npm install -g corepack \
-    && corepack enable \
-    && corepack prepare "$(node -p "require('./package.json').packageManager")" --activate \
-    && yarn install --immutable
+RUN APP_IMAGE_BUILD=1 make EXECUTION_ENV=image bootstrap-corepack prepare-yarn install-immutable
 
 # Stage 2: Development
 FROM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS development
@@ -49,15 +46,16 @@ ENV LANGUAGE=en_US:en
 ENV LC_ALL=en_US.UTF-8
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
-RUN npm install -g corepack \
-    && corepack enable
-
 WORKDIR /app
+
+COPY Makefile package.json ./
+
+RUN APP_IMAGE_BUILD=1 make EXECUTION_ENV=image bootstrap-corepack
 
 # Copy source code to container
 COPY . .
 
-RUN corepack prepare "$(node -p "require('./package.json').packageManager")" --activate
+RUN APP_IMAGE_BUILD=1 make EXECUTION_ENV=image prepare-yarn
 
 # Add necessary stuff to bash autocomplete
 RUN echo 'source /usr/share/bash-completion/bash_completion' >> /etc/bash.bashrc \
@@ -146,7 +144,7 @@ WORKDIR /app
 COPY . .
 
 # Build the application
-RUN yarn build-prod
+RUN APP_IMAGE_BUILD=1 make EXECUTION_ENV=image build-prod
 
 # Stage 4: Production
 FROM nginx:1.31.11-alpine-slim@sha256:16e1ee2677b0d3bd86f318c5d92e53e77fd84ee60a51313f712b805367059865 AS production

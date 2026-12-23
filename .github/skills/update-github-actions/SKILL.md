@@ -24,11 +24,11 @@ redesign and unrelated dependency updates are separate changes.
 
 <a id="discovery"></a>
 
-Inside the Node development container, use the existing checker:
+Use the Make targets for the current pin report and update check:
 
 ```bash
-bash scripts/check-action-updates.sh --current-pins-md
-bash scripts/check-action-updates.sh
+make action-pins
+make check-action-updates
 ```
 
 Inventory mode does not query upstream. Check mode needs network access and
@@ -69,15 +69,14 @@ diagnostics rather than treating its success as a clean check.
 <a id="validation"></a>
 
 Rerun the checker and inspect warnings and in-scope references; unrelated or
-unapproved candidates can remain. Run `bash scripts/lint-workflows.sh` inside
-the Node container for workflow validation. It validates workflow syntax, not
+unapproved candidates can remain. Run `make lint-workflows` for workflow
+validation. It validates workflow syntax, not
 the runtime behavior of an action or every local composite action.
 
 Review the relevant CI results after an authorized push or PR. State which
 workflows were not exercised and whether upstream lookups were incomplete;
 do not equate static checks with successful runtime execution. For changes to
-the checker itself, also run `python3 scripts/tests/check-action-updates.py`
-inside the container.
+the checker itself, also run `make test-action-updates`.
 
 ---
 

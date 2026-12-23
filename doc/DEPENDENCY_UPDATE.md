@@ -25,29 +25,20 @@ application.
 There are a few quick steps below on what you need to do to update the
 application package dependencies.
 
-1. Get `bash` to the container with `make bash` command
-2. Use `ng update` to check Angular core package updates **and follow
-   the instructions of this tool to update these packages**
-3. Update rest of the packages, with one of the following commands:
-   1. Use `make update` command to use interactive Yarn 4 update command to
-      update all the packages.
-   2. Use `ncu` to list remaining packages that can be updated. Then you can
-      * Change the versions to `package.json` file and restart the application
-        container - this will trigger `yarn` to install new versions of those
-        packages and also updates `yarn.lock` file properly.
-      * Or just use `ncu -u` to automatically update all of those packages and
-        restart the application container.
-   3. Run command `yarn up <package>@<version>` which will update both
-      `package.json` and `yarn.lock`. After doing this for all needed
-      packages, restart the application container.
-4. Re-run install with lockfile validation:
+1. Use the supported Make dependency workflow to review and update packages.
+   `make update` opens the interactive update flow; do not invoke Yarn, Angular
+   CLI, or update utilities directly. The `make ng` target only displays
+   supported Angular CLI help and does not forward generic arguments such as
+   `ng update`.
+2. Review and update dependency manifests within the approved scope.
+3. Re-run installation with lockfile validation:
 
    ```bash
-   yarn install --immutable
+   make install-immutable
    ```
 
-5. Test that the application works.
-6. Profit ¯\\\_(ツ)_/¯
+4. Test that the application works with the relevant Make targets.
+5. Profit ¯\\\_(ツ)_/¯
 
 ### Yarn 4 notes [ᐞ](#table-of-contents)
 
@@ -56,8 +47,8 @@ application package dependencies.
 This repository is pinned to Yarn 4 via `packageManager` in `package.json`
 and the project-managed release under `.yarn/releases/`.
 
-When working in Docker (`make bash`) or Dev Containers, run `yarn` commands
-from the project root so the pinned Yarn version is used.
+Use Make targets for package-manager operations from either the host or a Dev
+Container. Local Make targets route to the running development container.
 
 ## Update Yarn itself [ᐞ](#table-of-contents)
 
@@ -66,26 +57,19 @@ from the project root so the pinned Yarn version is used.
 Use these steps when you want to update Yarn to the latest stable version for
 this repository.
 
-1. Open shell inside the running container:
+1. Update Yarn release used by this project:
 
    ```bash
-   make bash
+   make yarn-upgrade
    ```
 
-2. Update Yarn release used by this project:
+2. Refresh lockfile/install metadata and validate:
 
    ```bash
-   yarn set version stable
-   yarn --version
+   make install-immutable
    ```
 
-3. Refresh lockfile/install metadata and validate:
-
-   ```bash
-   yarn install --immutable
-   ```
-
-4. Commit changed Yarn files (typically `package.json`, `.yarnrc.yml`,
+3. Review the changed Yarn files (typically `package.json`, `.yarnrc.yml`,
    `.yarn/releases/*`, and sometimes `yarn.lock`).
 
 ## Major version update [ᐞ](#table-of-contents)
@@ -104,10 +88,8 @@ From time to time it's a good idea to update library dependencies as well.
 Use one of the following commands depending on your goal:
 
 ```bash
-yarn up -i            # interactive updates
-yarn up <package>     # update one package
-yarn up               # update according to semver ranges
-yarn install --immutable
+make update             # Interactive dependency updates
+make install-immutable  # Validate the resulting lockfile
 ```
 
 ## CVE remediation evidence [ᐞ](#table-of-contents)
@@ -151,6 +133,11 @@ Yarn setup can execute that trusted commit's dependency lifecycle scripts.
 
 Yarn evidence includes Node/Yarn versions, the source SHA, raw NDJSON from
 `yarn npm audit --all --recursive --json --no-deprecations`, and its exit code.
+This is the private audit command used by the workflow's
+`make cve-yarn-context` and `make cve-yarn-audit` evidence targets, not a local
+project-command entrypoint. Those Make targets preserve the native workflow
+environment; the audit records the original Yarn status in the artifact before
+Make returns the failure result.
 This covers direct and transitive application and development npm dependencies
 using the configured advisory registry. Deprecation-only warnings are excluded.
 The audit's original exit code is preserved: advisories or audit errors fail
@@ -174,11 +161,12 @@ image scans. No findings does not prove that the application is vulnerability-fr
 or that a proposed fix works. Rescan the final affected artifacts after an
 approved remediation.
 
-The source validator uses Python 3 and GitHub CLI. Run its isolated, offline
-regressions inside the Node development container:
+The source validator uses GitHub CLI. Validate metadata and run isolated
+offline regressions through Make:
 
 ```bash
-python3 scripts/tests/validate-cve-source.py
+make validate-cve-source
+make test-cve-source
 ```
 
 ## External links and resources [ᐞ](#table-of-contents)

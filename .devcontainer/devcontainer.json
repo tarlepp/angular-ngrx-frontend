@@ -50,7 +50,7 @@
             "type": "shell",
             "command": "make",
             "args": [
-              "start-production"
+              "start-yarn-prod"
             ],
             "options": {
               "cwd": "${workspaceFolder}"

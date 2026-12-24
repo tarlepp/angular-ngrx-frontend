@@ -39,8 +39,12 @@ make start
 Optional local production mode inside the Dev Container:
 
 ```bash
-make start-production
+make start-yarn-prod
 ```
+
+This runs the local-production Angular server in the existing container at
+`http://localhost:4200`. The host command `make start-production` starts Docker
+Compose and must not be used inside the Dev Container.
 
 You can also run the same commands from `Tasks: Run Task`:
 
@@ -95,7 +99,7 @@ current Docker Compose workflow (`make start`, `make bash`) as the fallback.
 
 Note that `customizations.vscode.tasks` in `.devcontainer/devcontainer.json`
 is VS Code-specific. JetBrains IDEs do not use those task definitions, so run
-`make start` / `make start-production` directly from the integrated terminal
+`make start` / `make start-yarn-prod` directly from the container terminal
 (or create IDE run configurations).
 
 ## What this setup does [ᐞ](#table-of-contents)

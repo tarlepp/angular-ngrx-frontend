@@ -1,5 +1,43 @@
 #!/usr/bin/env bash
 
+################################################################################
+# GitHub Actions Workflow Validation
+#
+# Usage:
+#   make lint-workflows
+#
+# Inputs:
+#   No arguments are currently passed by the Make target. Any direct arguments
+#   are forwarded to actionlint.
+#
+# Environment:
+#   No script-specific environment variables.
+#
+# Details:
+#   Downloads pinned actionlint and ShellCheck releases, verifies their
+#   checksums, then validates the repository's workflows and embedded shell.
+#   Requires Linux amd64 or arm64.
+#
+# Requirements:
+#   Bash, Linux, curl, sha256sum, tar, and scripts/shellcheck-lib.sh. The Make
+#   target routes local execution to the development container.
+#
+# Effects:
+#   Makes network requests for validator archives and creates a temporary
+#   directory for verified tools. The directory is removed on exit. Reads
+#   workflow and shell files; does not modify repository files.
+#
+# Exit Status:
+#   0  Workflow and embedded-shell validation passed.
+#   1  Unsupported operating system or architecture.
+#   Other download, checksum, extraction, or validator failures are propagated.
+#
+# Callers:
+#   Makefile target lint-workflows and the CI workflow.
+#   Regression coverage: make test-workflows and make test-scripts.
+#
+################################################################################
+
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."

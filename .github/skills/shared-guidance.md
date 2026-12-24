@@ -22,6 +22,13 @@ Inspect the affected implementation, callers, tests, and current configuration
 before choosing a change. Clarify missing behavior or decisions with the
 developer. Preserve existing work and do not treat a skill as authorization
 to stage, commit, publish, or rewrite Git history.
+Follow the [Git and reporting rules](../../AGENTS.md#git-and-reporting-rules)
+for existing-checkout and branch preparation. Ask for a separate confirmation
+before each state-changing Git or GitHub operation, including fetching refs;
+neither a combined request nor earlier approval authorizes the next operation.
+Agents that cannot ask directly return the pending operation through their
+caller. Do not create a worktree or clone as a workaround for existing work.
+
 Use Make as the public entry point for project commands from either the host or
 development container. Do not recommend direct package-manager or interpreter
 invocations as alternatives; follow `AGENTS.md` for local routing and guarded

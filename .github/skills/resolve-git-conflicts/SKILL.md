@@ -60,10 +60,13 @@ Do not stash, discard, overwrite, or stage unrelated work.
    Never remove markers or choose one side wholesale without understanding
    what it discards. Ask for a decision when intent is ambiguous, including
    modify/delete, rename, binary, or missing-history conflicts.
-3. Review each resolution and stage only the intended paths when authorized.
-   Continue only the approved operation; recheck after each continuation
-   because another commit may conflict. An empty commit, unexpected operation,
-   or changed target needs a decision rather than automatic skipping or abort.
+3. Review each resolution and obtain a fresh confirmation before staging the
+   intended paths. Obtain another confirmation before each continuation, skip,
+   or abort; an earlier approval of the rebase does not authorize these later
+   actions. Agents that cannot ask directly return the pending operation
+   through their caller. Recheck after each continuation because another
+   commit may conflict. An empty commit, unexpected operation, or changed
+   target needs a decision rather than automatic skipping or abort.
 4. For a dependent branch, verify the original child tip, old parent boundary,
    new target, and intended merge order before any history rewrite. A squashed
    or rewritten parent can make old parent commits appear as child changes;

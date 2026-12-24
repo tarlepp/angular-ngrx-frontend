@@ -363,7 +363,10 @@ make start-production
 <a id="ai-change-reporting-and-commit-policy"></a>
 
 See the [Git and reporting rules](AGENTS.md#git-and-reporting-rules) for
-commit approval, change summaries, and title suggestions.
+existing-checkout and branch preparation, separate confirmation before each
+state-changing Git or GitHub operation, change summaries, and title
+suggestions. An implementation request or combined publication request does
+not replace those individual confirmations.
 
 ### AI clarification and assumptions policy [ᐞ](#table-of-contents)
 

@@ -19,6 +19,9 @@ development container; follow its routing and execution-mode rules there.
 <a id="reference-documentation"></a>
 
 * [`AGENTS.md`](../AGENTS.md) contains the repository-wide operating rules.
+  Its [Git rules](../AGENTS.md#git-and-reporting-rules) require separate
+  confirmations for state-changing operations and preserve the existing
+  checkout.
 * [`CLAUDE.md`](../CLAUDE.md) provides project context and workflow details.
 * [`doc/AI_RULES.md`](../doc/AI_RULES.md) explains guidance maintenance and CI.
 

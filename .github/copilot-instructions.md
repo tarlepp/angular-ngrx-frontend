@@ -23,7 +23,8 @@ development container; follow its routing and execution-mode rules there.
   confirmations for state-changing operations and preserve the existing
   checkout.
 * [`CLAUDE.md`](../CLAUDE.md) provides project context and workflow details.
-* [`doc/AI_RULES.md`](../doc/AI_RULES.md) explains guidance maintenance and CI.
+* [`doc/AI_RULES.md`](../doc/AI_RULES.md) explains guidance maintenance, CI,
+  and the distinction between static, manual, and live-client evidence.
 
 ---
 

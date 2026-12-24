@@ -465,7 +465,9 @@ or skipped by this recommendation, and all existing build gates remain intact.
 
 <a id="preferred-validation-commands-for-ai-assisted-changes"></a>
 
-After changing code, prefer the smallest relevant Make targets:
+Use the [validation rules](AGENTS.md#validation-rules) to select checks from
+the complete task diff. This is a menu, not a required sequence; unrelated
+application checks are not needed for documentation-only changes:
 
 ```bash
 make lint-ts
@@ -480,6 +482,10 @@ From the host, Make routes local work to the running `node` container; inside
 the container or a Dev Container, use the same targets. Do not substitute
 native-host package-manager or interpreter commands when the container is
 unavailable.
+
+Report exact commands, observed results, and skipped or blocked checks.
+For AI guidance, distinguish
+[static, manual, and live-client evidence](doc/AI_RULES.md#validation-evidence).
 
 ## Configuration [ᐞ](#table-of-contents)
 

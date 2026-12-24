@@ -92,9 +92,12 @@ Inspect the relevant implementation and actual callers:
   `make test-docker-images` on the Docker host. Inspect test side effects and
   prerequisites first.
 * Apply suitable syntax checks to changed scripts and run affected real
-  callers when safe. `scripts/lint-workflows.sh` downloads a pinned actionlint
-  release and validates workflow syntax; its ShellCheck and pyflakes
-  integrations are disabled. Passing it does not validate all script behavior.
+  callers when safe. Run `make lint-shell` for added or changed Bash/POSIX
+  `.sh` scripts, including root entrypoints, sourced helpers, and tests.
+  Syntax checks and regression tests do not replace ShellCheck.
+* `make lint-workflows` downloads pinned actionlint and ShellCheck releases
+  and checks workflows and embedded shell. Its pyflakes integration is
+  disabled. It does not replace standalone shell lint or behavior tests.
 * For this skill's Markdown, use `make lint-md`. Its repository scope may not
   include new untracked files; do not bypass Make with a direct linter command.
 * Report command results and any unavailable checks. Offline fixtures and

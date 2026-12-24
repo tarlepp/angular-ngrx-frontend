@@ -1,5 +1,45 @@
 #!/usr/bin/env bash
 
+################################################################################
+# GitHub Actions Workflow Security Audit
+#
+# Usage:
+#   make audit-workflows
+#   make audit-workflows ZIZMOR_MIN_SEVERITY=medium
+#
+# Inputs:
+#   Optional audit paths are forwarded to zizmor. With no paths, audits
+#   .github/workflows and .github/actions.
+#
+# Environment:
+#   ZIZMOR_MIN_SEVERITY  low (default), medium, or high.
+#   RUST_LOG             Passed to zizmor; defaults to warn.
+#
+# Details:
+#   Downloads the pinned zizmor release, verifies its checksum, then audits
+#   workflow and local-action files offline. It does not execute workflow code.
+#
+# Requirements:
+#   Bash, Linux amd64 or arm64, curl, sha256sum, tar, and Make for local
+#   container routing.
+#
+# Effects:
+#   The tool download requires network access. The audit runs with zizmor's
+#   --offline option and needs no GitHub token. A temporary tool directory is
+#   removed on exit. Repository files are read but not modified.
+#
+# Exit Status:
+#   0  Audit completed without findings at or above the selected threshold.
+#   1  Unsupported operating system or architecture.
+#   2  ZIZMOR_MIN_SEVERITY is invalid.
+#   Other download, checksum, extraction, or zizmor failures are propagated.
+#
+# Callers:
+#   Makefile target audit-workflows and the CI workflow.
+#   Regression coverage: make test-workflow-audit and make test-scripts.
+#
+################################################################################
+
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."

@@ -1,6 +1,46 @@
 #!/usr/bin/env bash
 
-# Shared helper functions for Yarn version scripts.
+################################################################################
+# Shared Yarn Version Helpers
+#
+# Usage:
+#   Sourced by the Yarn scripts; use their public Make entrypoints:
+#   make yarn-status
+#   make yarn-upgrade-check
+#   make yarn-upgrade
+#   make yarn-upgrade VERSION=X.Y.Z
+#   make yarn-update VERSION=X.Y.Z
+#
+# Inputs:
+#   Function arguments provide labels, messages, versions, and color values.
+#
+# Environment:
+#   NO_COLOR  Any non-empty value clears the YARN_* color variables.
+#
+# Details:
+#   Defines YARN_* color variables and formatting helpers for headings,
+#   messages, version summaries, and VCS reminders. Also provides
+#   get_latest_stable_yarn_version and is_unknown_version.
+#
+# Requirements:
+#   Bash. curl, Python 3, and sed are needed when the latest-version lookup
+#   helper is called.
+#
+# Effects:
+#   Sourcing defines variables and functions in the caller's shell. Formatting
+#   helpers print to stdout; the latest-version helper makes a read-only
+#   request to the Yarn GitHub API. VCS reminders print instructions only.
+#
+# Exit Status:
+#   This is a sourced library, not a standalone command. Function statuses
+#   follow their shell operations; is_unknown_version returns 0 for an empty
+#   or "unknown" version and 1 otherwise. Release lookup prints "unknown" when
+#   it cannot retrieve or parse the latest release.
+#
+# Callers:
+#   yarn-status.sh, yarn-upgrade-check.sh, yarn-upgrade.sh, update-yarn.sh.
+#
+################################################################################
 
 YARN_BOLD=$'\033[1m'
 YARN_BLUE=$'\033[1;34m'

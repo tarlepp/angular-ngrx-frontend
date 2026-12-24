@@ -3,23 +3,54 @@
 ################################################################################
 # GitHub Actions Update Checker
 #
-# This script checks all pinned GitHub Actions in this repository for available
-# updates and displays the new SHA for each outdated action.
-#
-# It discovers actions from:
-#   - .github/workflows/*.yml files
-#   - .github/actions/*/action.yml files
-#
 # Usage:
-#   ./scripts/check-action-updates.sh
-#   ./scripts/check-action-updates.sh --current-pins-md
+#   make check-action-updates
+#   make action-pins
+#
+# Inputs:
+#   Make targets accept no caller-supplied arguments. The action-pins target
+#   selects the script's internal --current-pins-md mode.
+#
+# Environment:
+#   GIT_BIN       Git executable used for remote tag lookups (default: git).
+#   TIMEOUT_BIN   Timeout executable used for remote tag lookups
+#                 (default: timeout).
+#   WORKFLOW_DIR  Workflow directory relative to the current working directory
+#                 (default: .github/workflows).
+#   ACTIONS_DIR   Composite-action directory relative to the current working
+#                 directory (default: .github/actions).
+#   NO_COLOR      Any non-empty value disables ANSI colors.
+#
+# Details:
+#   Discovers external actions in workflow YAML and composite action manifests.
+#   check-action-updates reports available releases and pin SHA changes;
+#   action-pins prints the discovered pins as Markdown without release lookups.
+#   Workspace-relative and self-repository actions are excluded. This checker
+#   reports updates but never applies them.
 #
 # Requirements:
-#   - git (for git ls-remote)
+#   Bash 4+, git, timeout, awk, cut, grep, sed, sort, tail, and tr.
+#   The check-action-updates target requires network access to GitHub. The
+#   action-pins target does not perform remote lookups.
 #
-# Security Note:
-#   This script helps identify updates but does NOT automatically apply them.
-#   Always review changelog and test updates before merging.
+# Effects:
+#   Writes reports to stdout and diagnostics to stderr. Does not modify files.
+#   Release checks contact GitHub using git ls-remote.
+#
+# Exit Status:
+#   0  No updates or discovery issues, including an empty inventory without
+#      discovery warnings.
+#   1  Updates are available.
+#   2  Action discovery or version consistency issues were found.
+#   3  A release tag or commit SHA lookup failed.
+#   64 Invalid script arguments.
+#   The Make check-action-updates wrapper treats 1 and 2 as informational;
+#   it propagates other failures. The action-pins target preserves this
+#   script's exit status.
+#
+# Callers:
+#   Makefile targets check-action-updates and action-pins.
+#   Regression coverage: make test-action-updates and make test-scripts.
 #
 ################################################################################
 

@@ -1,5 +1,45 @@
 #!/usr/bin/env bash
 
+################################################################################
+# Yarn Upgrade
+#
+# Usage:
+#   make yarn-upgrade
+#   make yarn-upgrade VERSION=4.17.0
+#
+# Inputs:
+#   VERSION  Optional Yarn version; if omitted, selects the latest stable.
+#
+# Environment:
+#   NO_COLOR  Any non-empty value disables colors from yarn-lib.sh.
+#
+# Details:
+#   Updates the package.json pin, installs the repository Yarn release, prepares
+#   it with Corepack, and verifies the active version. When VERSION is omitted,
+#   the latest stable release is resolved through the Yarn GitHub API.
+#
+# Requirements:
+#   Bash, Node.js/npm, Yarn, Corepack, curl, Python 3, and sed. Run through Make,
+#   which routes local project commands to the development container.
+#
+# Effects:
+#   When VERSION is omitted, looks up the latest release through the Yarn
+#   GitHub API. Downloads the binary and modifies package.json, .yarnrc.yml,
+#   and .yarn/releases/. A later failure may leave partial changes.
+#   Prints status and VCS guidance; never stages or commits files.
+#
+# Exit Status:
+#   0  Upgrade completed and the active Yarn version matches the target.
+#   1  Latest-version lookup failed when VERSION was omitted, or activation
+#      completed with a version mismatch.
+#   Other command failures exit with the failing command's status.
+#
+# Callers:
+#   Makefile targets yarn-upgrade and yarn-check-and-upgrade.
+#   Regression coverage: make test-yarn-upgrade and make test-scripts.
+#
+################################################################################
+
 set -euo pipefail
 
 source "$(dirname "$0")/yarn-lib.sh"

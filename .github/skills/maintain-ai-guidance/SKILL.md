@@ -77,17 +77,24 @@ agent was loaded.
 
 Inspect the complete affected diff, including untracked files, for conflicting
 instructions, stale paths, and agreement between producers and consumers.
-Check skill metadata, index entries, local links, and anchors with
-`make check-skills` and `make test-skills`. Run `make lint-md` for Markdown.
-Its repository scope may not include new untracked files; do not bypass Make
-with a direct linter command.
+Select checks using the [shared guidance](../shared-guidance.md#validation-and-handoff)
+and report these [evidence types](../../../doc/AI_RULES.md#validation-evidence)
+separately:
 
-If agent discovery, permissions, handoffs, or repair routing change, validate
-the affected behavior in the intended client using an authorized, bounded
-scenario. Report the client, scenario, results, and any unverified paths.
-Static Markdown and metadata checks alone do not prove client discovery,
-permission enforcement, or nested delegation. If a necessary client or
-scenario is unavailable, report the limitation rather than claiming success.
+* **Static checks:** Run `make lint-md` for Markdown and `make check-skills`
+  for skill metadata, index, or local-link impact. Run `make test-skills` when
+  the checker or its tests change, not merely when skill prose changes.
+  Markdown lint may exclude untracked files; do not bypass Make with a direct
+  linter command or describe excluded files as checked.
+* **Manual contract review:** Review affected instructions, profile fields,
+  callers, role boundaries, approvals, and handoffs for consistency. Compare
+  client-specific metadata and tool names with current client documentation.
+  This does not prove that the client enforces the contract.
+* **Live-client verification:** When discovery, permissions, handoffs, or
+  repair routing change, exercise the affected path in the intended client
+  using an authorized, bounded scenario. Report the client and version,
+  scenario, observed results, and unverified paths. If the necessary client
+  or scenario is unavailable, report the behavior as unverified, not passed.
 
 Documentation-only changes do not require application tests solely because
 this skill describes them. Changes to executable checks or CI also require

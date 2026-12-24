@@ -186,8 +186,11 @@ in `doc/AI_RULES.md`.
   operations are approved.
 * After making edits, provide a concise summary of what changed and why,
   including touched file paths.
-* In that summary, propose commit message text for each logical change scope,
-  following repository commit style (for example: `Chore(scope): short summary`).
+* When uncommitted task changes remain, end that summary with proposed commit
+  message text for each logical change scope and its touched paths, following
+  repository style (for example: `Chore(scope): short summary`). Inspect staged,
+  unstaged, and new task files first; exclude unrelated work. Omit proposals
+  when all task changes are committed or the response is read-only.
 * When asked to propose pull request or commit titles, inspect the full branch
   diff against the target base branch and suggest titles that cover the entire
   change set, not just the last file edited.
@@ -236,9 +239,14 @@ in `doc/AI_RULES.md`.
 
 <a id="validation-rules"></a>
 
-After changing code, prefer the smallest relevant Make targets from the
-project root. From the host, Make delegates to the running `node` container;
-from inside that container, use the same targets:
+Select the smallest relevant checks from the complete task diff against its
+original baseline, including staged, unstaged, and new task files. Exclude
+unrelated work and map each check to changed behavior or an affected consumer.
+Skill validation sections and the commands below are conditional menus, not
+mandatory sequences; loading a skill does not require every check it mentions.
+
+Run Make targets from the project root. From the host, Make delegates to the
+running `node` container; from inside that container, use the same targets:
 
 * `make lint-ts`
 * `make lint-scss`
@@ -248,6 +256,34 @@ from inside that container, use the same targets:
 * `make check-translations`
 * `make test-scripts` for development-container script regressions
 * `make test-docker-images` for the separate Docker-host helper regressions
+
+* For documentation-only changes, including AI instructions and skill text,
+  Markdown lint and relevant documentation checks are sufficient. Do not run
+  application tests or builds merely because the documentation mentions them.
+  Run `make check-skills` for skill metadata, index, or local-link impact;
+  run `make test-skills` when the checker or its regression tests change.
+* Run `make lint-shell` for added or changed Bash/POSIX `.sh` scripts,
+  including root entrypoints, sourced helpers, and tests. Syntax checks and
+  regression tests do not replace ShellCheck. Other shell languages require
+  their own suitable validation.
+* Workflow and composite-action changes need relevant workflow validation;
+  use `make lint-workflows` and `make audit-workflows` where their coverage
+  applies. Run focused script regressions for affected helper behavior.
+  Application tests are still required for application behavior, dependency,
+  runtime, or executable application-configuration changes, even when no
+  TypeScript file changes.
+* Verify wiring through the configured caller, not only direct method calls.
+  Local focused checks do not change CI selection, authorize skipping jobs,
+  or prove that hosted checks ran.
+* Check the final affected contents. Reuse successful results on unchanged
+  inputs within the task, but rerun checks invalidated by later edits, rebases,
+  or a new base before handoff. Repository-wide Markdown lint must be rerun
+  when the new checkout changes its inputs, even outside the task diff.
+  Independent verification still runs its own scoped checks.
+* Report exact commands and observed results, skipped or blocked checks, and
+  remaining unverified behavior. For AI guidance, distinguish static checks,
+  manual contract review, and live-client verification as described in
+  [AI rules](doc/AI_RULES.md#validation-evidence).
 
 ## Reference documentation [ᐞ](#table-of-contents)
 

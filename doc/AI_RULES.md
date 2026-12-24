@@ -15,6 +15,7 @@ repository-wide operating rules live in [`AGENTS.md`](../AGENTS.md).
   * [Enforcement model](#enforcement-model)
   * [Recommended maintenance workflow](#recommended-maintenance-workflow)
   * [CI strategy for recurring AI mistakes](#ci-strategy-for-recurring-ai-mistakes)
+  * [Validation evidence](#validation-evidence)
   * [Good rule-writing patterns](#good-rule-writing-patterns)
   * [Related files](#related-files)
 
@@ -97,6 +98,37 @@ Before adding CI enforcement, ensure it addresses a recurring problem, has
 understandable failure output, fits the architecture, and avoids noisy false
 positives. Prefer extending existing jobs in `.github/workflows/main.yml` unless
 a new check has a distinct lifecycle or runtime requirement.
+
+## Validation evidence [ᐞ](#table-of-contents)
+
+<a id="validation-evidence"></a>
+
+Select the smallest relevant checks using the
+[validation rules](../AGENTS.md#validation-rules). Skill validation sections
+are conditional menus. Documentation-only guidance edits do not require the
+application checks described in that guidance.
+
+For AI-assisted guidance changes, report three kinds of evidence separately:
+
+* **Static checks:** `make lint-md` checks tracked Markdown style.
+  `make check-skills` checks skill metadata, index coverage, and local links
+  and anchors within its current scope. It does not validate agent front
+  matter, check all repository documentation, or fetch external links.
+  Run `make test-skills` when checker behavior or its regression tests change.
+* **Manual contract review:** Inspect the complete diff, affected profiles,
+  instructions, and callers for consistent role boundaries, approvals, and
+  handoffs. Review client-specific fields and tools against current client
+  documentation. Manual review does not prove client enforcement.
+* **Live-client verification:** When discovery, permissions, or routing
+  changes, exercise the affected path in the intended client using an
+  authorized, bounded scenario. Record the client and version, scenario,
+  observed result, and remaining gaps. See the
+  [feature-agent guide](FEATURE_AGENTS.md#compatibility-and-limitations).
+
+State exact commands and results, including skipped or blocked checks. If a
+necessary client or authorized scenario is unavailable, label the affected
+behavior unverified. A static pass does not prove discovery, approval
+enforcement, delegation, or execution of the workflow being documented.
 
 ## Good rule-writing patterns [ᐞ](#table-of-contents)
 

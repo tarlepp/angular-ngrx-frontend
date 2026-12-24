@@ -104,6 +104,12 @@ actionable defects remain. `BLOCKED` means required evidence, approval,
 tooling, or decisions are unavailable; retain any known defects in the report.
 Project checks run in the Node development container. Some translation commands
 modify tracked catalogs, so inspect their effects before choosing validation.
+Select checks from the complete task diff using the
+[repository validation rules](../AGENTS.md#validation-rules). Skill command
+lists are conditional, not a requirement to run unrelated application checks.
+For guidance changes, report
+[static checks, manual review, and live-client evidence](AI_RULES.md#validation-evidence)
+separately. A documented handoff does not establish that the client executed it.
 
 ## Compatibility and limitations [ᐞ](#table-of-contents)
 

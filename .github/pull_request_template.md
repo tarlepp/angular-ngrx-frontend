@@ -11,6 +11,10 @@
 * [ ] Updated translations when user-facing text changed
 * [ ] Updated relevant documentation when behavior, architecture, workflow, or
       contributor-facing commands changed
+* [ ] For AI-assisted work, included changed paths, exact validation results,
+      and skipped, blocked, or unverified checks in the handoff
+* [ ] For AI-guidance changes, distinguished static checks, manual contract
+      review, and live-client verification, or stated why a category did not apply
 
 ## Repository architecture checklist
 

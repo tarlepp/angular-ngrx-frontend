@@ -56,15 +56,35 @@ require application tests solely for this workflow.
 
 <a id="validation-and-handoff"></a>
 
-Choose the smallest relevant checks using repository tooling and CI. Run
-project commands in the Node development container as described in
-[`AGENTS.md`](../../AGENTS.md). Inspect command side effects first: translation
-extraction and checking can modify tracked catalogs.
+Choose checks from the complete task diff, including staged, unstaged, and new
+task files, while excluding unrelated work. Follow the
+[validation rules](../../AGENTS.md#validation-rules): skill validation sections
+are conditional menus, not mandatory command lists. Documentation-only edits
+need documentation checks, not the application checks described in that text.
+
+Run project commands through Make in the Node development container. Inspect
+command side effects first: translation extraction and checking can modify
+tracked catalogs. Run ShellCheck through `make lint-shell` for changed Bash or
+POSIX `.sh` scripts; syntax checks and regression tests are not substitutes.
+Verify wiring through its actual configured caller where appropriate.
+
+Run checks on final affected contents. Reuse successful results only while
+their inputs remain unchanged; later edits or a new base can invalidate them.
+Independent verification still performs its own scoped checks. Local focused
+checks do not select or skip CI jobs.
 
 Report changed paths, exact commands and observed results, relevant red and
-green evidence, and any unverified behavior or blocked checks. Do not treat
-unavailable checks as passing or claim that static skill checks prove live
-client discovery.
+green evidence, and any skipped or blocked checks and unverified behavior.
+Distinguish [static, manual, and live-client evidence](../../doc/AI_RULES.md#validation-evidence)
+for AI guidance. Do not treat an unavailable check as passing or claim that
+documenting a workflow proves its runtime behavior.
+
+Before a completed-step or final handoff, inspect Git state and the complete
+task changes. Follow the
+[commit-proposal rule](../../AGENTS.md#git-and-reporting-rules) only when
+uncommitted task changes remain; omit proposals when all task work is committed.
+Keep the handoff scoped to the change rather than imposing a fixed report
+template on every skill.
 
 ---
 

@@ -1,5 +1,40 @@
 #!/usr/bin/env bash
 
+################################################################################
+# Shared ShellCheck Downloader
+#
+# Usage:
+#   Sourced by scripts/lint-shell.sh and scripts/lint-workflows.sh.
+#   Use the public Make entrypoints: make lint-shell or make lint-workflows.
+#
+# Inputs:
+#   download_shellcheck DIRECTORY  Required temporary directory for the
+#                                 verified archive and extracted binary.
+#
+# Environment:
+#   No script-specific environment variables.
+#
+# Details:
+#   Selects the pinned ShellCheck archive and checksum for Linux x86_64 or
+#   aarch64/arm64, downloads it, verifies it, and extracts the binary.
+#
+# Requirements:
+#   Bash, Linux, uname, curl, sha256sum, and tar. Callers provide DIRECTORY.
+#
+# Effects:
+#   Writes shellcheck.tar.gz and shellcheck into DIRECTORY. It does not create
+#   or remove that directory; callers own its lifecycle.
+#
+# Exit Status:
+#   0  The verified ShellCheck binary was extracted successfully.
+#   1  The operating system or architecture is unsupported.
+#   Other download, checksum, or extraction failures are returned to the caller.
+#
+# Callers:
+#   scripts/lint-shell.sh and scripts/lint-workflows.sh.
+#
+################################################################################
+
 download_shellcheck() {
     local directory=$1 arch checksum
     local version=v0.11.0

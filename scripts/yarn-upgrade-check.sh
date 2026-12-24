@@ -1,5 +1,40 @@
 #!/usr/bin/env bash
 
+################################################################################
+# Yarn Upgrade Check
+#
+# Usage:
+#   make yarn-upgrade-check
+#
+# Inputs:
+#   No arguments. Reads the configured Yarn version from package.json.
+#
+# Environment:
+#   NO_COLOR  Any non-empty value disables colors from yarn-lib.sh.
+#
+# Details:
+#   Compares the configured and active Yarn versions with the latest stable
+#   release, then reports whether an upgrade would be needed. It is a dry run;
+#   follow the printed Make instructions to perform an upgrade separately.
+#
+# Requirements:
+#   Bash, Node.js, Yarn, curl, Python 3, and sed. Run through Make, which routes
+#   local project commands to the development container.
+#
+# Effects:
+#   Reads package.json, makes a read-only request to the Yarn GitHub API, and
+#   prints the check and optional upgrade guidance to stdout. Does not modify
+#   files or execute the displayed VCS instructions.
+#
+# Exit Status:
+#   0  Check completed, including when latest-release lookup is unknown.
+#   Nonzero if reading the configured or active Yarn version fails.
+#
+# Callers:
+#   Makefile targets yarn-upgrade-check and yarn-check-and-upgrade.
+#
+################################################################################
+
 set -euo pipefail
 
 source "$(dirname "$0")/yarn-lib.sh"

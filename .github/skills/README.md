@@ -62,9 +62,12 @@ matching skill does not waive repository rules or required validation.
   validation in the skill.
 * Use repository Markdown conventions and update this index when a skill is
   added, renamed, or removed. Run `make check-skills` and `make test-skills`.
-  The checker validates skill YAML metadata,
-  index entries, and local inline links and Markdown anchors in this directory.
-  It does not validate live client discovery or delegation.
+  The checker validates skill YAML metadata, index entries, canonical AI
+  document existence, and local inline Markdown links and anchors throughout
+  the repository, excluding generated directories and symlink traversal.
+  It does not validate agent front matter, external URLs, live client
+  discovery, or delegation. See the [script guide](../../scripts/README.md#ai-skill-validation)
+  for its exact scope.
 * Verify referenced commands and paths against the implementation and CI.
   Run `make lint-md`. Its repository scope may not include new untracked files;
   do not bypass Make with a direct linter command.

@@ -111,9 +111,11 @@ application checks described in that guidance.
 For AI-assisted guidance changes, report three kinds of evidence separately:
 
 * **Static checks:** `make lint-md` checks tracked Markdown style.
-  `make check-skills` checks skill metadata, index coverage, and local links
-  and anchors within its current scope. It does not validate agent front
-  matter, check all repository documentation, or fetch external links.
+  `make check-skills` checks skill metadata, index coverage, canonical AI
+  document existence, and local inline Markdown links and anchors across the
+  repository, including untracked files. Generated directories and symlink
+  traversal are excluded; see the [script guide](../scripts/README.md#ai-skill-validation).
+  It does not validate agent front matter or fetch external links.
   Run `make test-skills` when checker behavior or its regression tests change.
 * **Manual contract review:** Inspect the complete diff, affected profiles,
   instructions, and callers for consistent role boundaries, approvals, and

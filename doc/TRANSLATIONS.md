@@ -8,11 +8,11 @@ This document contains information on how to use translations in the application
 
 * [What is this?](#what-is-this)
   * [Table of Contents](#table-of-contents)
-  * [Basic usage](#basic-usage-table-of-contents)
-    * [In template files](#in-template-files-table-of-contents)
-    * [In TypeScript code](#in-typescript-code-table-of-contents)
-  * [Workflow](#workflow-table-of-contents)
-  * [Resources](#resources-table-of-contents)
+  * [Basic usage](#basic-usage)
+    * [In template files](#in-template-files)
+    * [In TypeScript code](#in-typescript-code)
+  * [Workflow](#workflow)
+  * [Resources](#resources)
 
 ## Basic usage [ᐞ](#table-of-contents)
 
@@ -64,8 +64,6 @@ Another way is to use _structural directive_ like:
 </ng-container>
 ```
 
-```html
-
 Sometimes we need to have params inside the translatable string:
 
 ```json
@@ -94,6 +92,8 @@ Or with _structural directive_ like:
 
 ### In TypeScript code [ᐞ](#table-of-contents)
 
+<a id="in-typescript-code"></a>
+
 Sometimes we have to use translatable strings straight in our code. Luckily,
 there is a way to easily maintain these strings with the
 `@jsverse/transloco-keys-manager/marker` package. What you need to do in the
@@ -120,6 +120,8 @@ component. e.g.
 ```
 
 ## Workflow [ᐞ](#table-of-contents)
+
+<a id="workflow"></a>
 
 Manually tracking all the translatable keys in our templates and code is a pain
 in the $!@. Eventually some keys will be forgotten from some of our translation
@@ -149,6 +151,8 @@ With that workflow your translation files will always be synced between
 different languages and there isn't any redundant translations tags.
 
 ## Resources [ᐞ](#table-of-contents)
+
+<a id="resources"></a>
 
 * [Github](https://github.com/jsverse/transloco/)
 * [Transloco home page](https://jsverse.github.io/transloco/)

@@ -82,7 +82,9 @@ and report these [evidence types](../../../doc/AI_RULES.md#validation-evidence)
 separately:
 
 * **Static checks:** Run `make lint-md` for Markdown and `make check-skills`
-  for skill metadata, index, or local-link impact. Run `make test-skills` when
+  for canonical documents, skill metadata, index, or local-link impact.
+  Its link checks include repository Markdown outside the skills directory;
+  they do not validate agent front matter. Run `make test-skills` when
   the checker or its tests change, not merely when skill prose changes.
   Markdown lint may exclude untracked files; do not bypass Make with a direct
   linter command or describe excluded files as checked.

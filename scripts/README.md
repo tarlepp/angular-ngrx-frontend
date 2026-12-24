@@ -57,7 +57,7 @@ the target is explicitly documented as a host-only Docker helper.
 * [CVE evidence helpers](#cve-evidence-helpers)
   * Validate source metadata and collect bounded Yarn audit evidence
 * [AI skill validation](#ai-skill-validation)
-  * Check skill metadata, index entries, and local links
+  * Check skill metadata, canonical AI documents, and local Markdown links
 * [Skill PR conflict automation](#skill-pr-conflict-automation)
   * Resolve narrowly scoped skill-index conflicts in eligible pull requests
 * [Standalone shell lint](#standalone-shell-lint)
@@ -479,12 +479,29 @@ a clean audit.
 
 <a id="ai-skill-validation"></a>
 
-Run `make check-skills` and `make test-skills`. `scripts/check-skills.cjs`
-checks YAML front matter,
-skill names and descriptions, index coverage, and local inline links and
-Markdown anchors in `.github/skills/`. It ignores external links and code
-examples; it does not verify client discovery or delegation. The regression
-tests use temporary fixtures and do not contact external services.
+Run `make check-skills`. `scripts/check-skills.cjs` checks skill YAML front
+matter, names, descriptions, and index coverage. It also requires these
+canonical documents to be regular files inside the repository:
+
+* `README.md`
+* `AGENTS.md`
+* `CLAUDE.md`
+* `.github/copilot-instructions.md`
+* `doc/AI_RULES.md`
+* `.github/pull_request_template.md`
+
+The checker validates local inline links throughout repository Markdown,
+including untracked files and case-insensitive `.md` extensions. It accepts
+file and directory targets, checks heading and explicit anchors in Markdown
+files, and rejects links escaping the repository, including symlink targets.
+The directory walk does not follow symlink files or directories and excludes
+`.git`, `.idea`, `.yarn`, `.angular`, `.cache`, `node_modules`, `dist`,
+`coverage`, and `build`.
+
+External URLs, reference-style links, and code examples are not checked.
+Agent front matter, live client discovery, permissions, and delegation are
+not validated. Run `make test-skills` when changing the checker or its tests;
+the regression fixtures do not contact external services.
 
 The Make targets use the current repository as their scope. The checker
 implementation's alternate-root option is private and is used by isolated

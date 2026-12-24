@@ -14,6 +14,18 @@ const root = path.resolve(rootArgument[1] || path.join(__dirname, '..'));
 const skillsDirectory = path.join(root, '.github/skills');
 const indexFile = path.join(skillsDirectory, 'README.md');
 const sharedFile = path.join(skillsDirectory, 'shared-guidance.md');
+const canonicalDocs = [
+  'README.md',
+  'AGENTS.md',
+  'CLAUDE.md',
+  '.github/copilot-instructions.md',
+  'doc/AI_RULES.md',
+  '.github/pull_request_template.md',
+];
+const ignoredDirectories = new Set([
+  '.git', '.idea', '.yarn', '.angular', '.cache',
+  'node_modules', 'dist', 'coverage', 'build',
+]);
 const errors = [];
 const anchors = new Map();
 const linkPattern = /!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+["'][^)]*["'])?\s*\)/g;
@@ -24,6 +36,11 @@ function display(file) {
 
 function fail(file, message) {
   errors.push(`${display(file)}: ${message}`);
+}
+
+function isInside(directory, file) {
+  const relative = path.relative(directory, file);
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
 function markdownWithoutExamples(text, stripInlineCode = true) {
@@ -90,23 +107,37 @@ function checkLinks(file) {
     const destination = match[1] || match[2];
     const target = localLink(file, destination);
     if (!target) continue;
-    const relative = path.relative(root, target.file);
-    if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    if (!isInside(root, target.file)) {
       fail(file, `link escapes repository: ${destination}`);
       continue;
     }
-    if (!fs.existsSync(target.file) || !fs.statSync(target.file).isFile()) {
+    if (!fs.existsSync(target.file)) {
       fail(file, `broken local link: ${destination}`);
       continue;
     }
-    const realRelative = path.relative(fs.realpathSync(root), fs.realpathSync(target.file));
-    if (realRelative === '..' || realRelative.startsWith(`..${path.sep}`) || path.isAbsolute(realRelative)) {
+    if (!isInside(fs.realpathSync(root), fs.realpathSync(target.file))) {
       fail(file, `link escapes repository: ${destination}`);
       continue;
     }
-    if (target.fragment && path.extname(target.file).toLowerCase() === '.md' &&
+    const stat = fs.statSync(target.file);
+    if (!stat.isFile() && !stat.isDirectory()) {
+      fail(file, `broken local link: ${destination}`);
+      continue;
+    }
+    if (stat.isFile() && target.fragment && path.extname(target.file).toLowerCase() === '.md' &&
         !markdownAnchors(target.file).has(target.fragment)) {
       fail(file, `missing anchor in link: ${destination}`);
+    }
+  }
+}
+
+function checkMarkdownLinks(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory() && !ignoredDirectories.has(entry.name)) {
+      checkMarkdownLinks(file);
+    } else if (entry.isFile() && path.extname(entry.name).toLowerCase() === '.md') {
+      checkLinks(file);
     }
   }
 }
@@ -184,12 +215,22 @@ if (!fs.existsSync(skillsDirectory) || !fs.statSync(skillsDirectory).isDirectory
   if (!skillFiles.length) fail(skillsDirectory, 'no skills found');
   checkIndex(skillFiles);
   for (const file of [indexFile, sharedFile, ...skillFiles]) {
-    if (fs.existsSync(file) && fs.statSync(file).isFile()) {
-      checkLinks(file);
-    } else {
+    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
       fail(file, 'missing documentation file');
     }
   }
+}
+
+for (const relative of canonicalDocs) {
+  const file = path.join(root, relative);
+  if (!fs.existsSync(file) || !fs.lstatSync(file).isFile()) {
+    fail(file, 'missing canonical AI documentation file');
+  } else if (!isInside(fs.realpathSync(root), fs.realpathSync(file))) {
+    fail(file, 'canonical AI documentation file escapes repository');
+  }
+}
+if (fs.existsSync(root) && fs.statSync(root).isDirectory()) {
+  checkMarkdownLinks(root);
 }
 
 if (errors.length) {

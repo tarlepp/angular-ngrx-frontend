@@ -10,9 +10,9 @@ container.
 
 * [What is this?](#what-is-this)
   * [Table of Contents](#table-of-contents)
-  * [npm-check-updates](#npm-check-updates-table-of-contents)
-  * [mversion](#mversion-table-of-contents)
-  * [thefuck](#thefuck-table-of-contents)
+  * [npm-check-updates](#npm-check-updates)
+  * [mversion](#mversion)
+  * [thefuck](#thefuck)
 
 ## npm-check-updates [ᐞ](#table-of-contents)
 

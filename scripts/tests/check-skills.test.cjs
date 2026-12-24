@@ -6,6 +6,14 @@ const { spawnSync } = require('node:child_process');
 const test = require('node:test');
 
 const checker = path.resolve(__dirname, '../check-skills.cjs');
+const canonicalDocs = [
+  'README.md',
+  'AGENTS.md',
+  'CLAUDE.md',
+  '.github/copilot-instructions.md',
+  'doc/AI_RULES.md',
+  '.github/pull_request_template.md',
+];
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-check-'));
@@ -22,6 +30,11 @@ function fixture(t) {
     '---\nname: example\ndescription: >-\n  Check a focused example.\n---\n\n' +
       '# Example\n\n[Shared](../shared-guidance.md#shared-guidance)\n',
   );
+  for (const relative of canonicalDocs) {
+    const file = path.join(root, relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, '# Canonical documentation\n');
+  }
   return root;
 }
 
@@ -154,6 +167,96 @@ test('rejects links that escape the repository, including symlinks', (t) => {
   assert.equal(result.status, 1, result.stdout);
   assert.match(result.stderr, /link escapes repository: \.\.\/\.\.\/\.\.\/\.\.\/outside\.md/i);
   assert.match(result.stderr, /link escapes repository: \.\.\/external\.txt/i);
+});
+
+test('requires every canonical AI documentation file', (t) => {
+  const root = fixture(t);
+  for (const relative of canonicalDocs) {
+    const file = path.join(root, relative);
+    fs.unlinkSync(file);
+    const result = run(root);
+
+    assert.equal(result.status, 1, `${relative}: ${result.stdout}`);
+    assert.ok(result.stderr.includes(`${relative}: missing canonical AI documentation file`), result.stderr);
+    fs.writeFileSync(file, '# Canonical documentation\n');
+  }
+});
+
+test('checks links and anchors outside skills without requiring Git tracking', (t) => {
+  const root = fixture(t);
+  for (const relative of ['AGENTS.md', 'doc/new.md', '.github/agents/example.agent.md']) {
+    const file = path.join(root, relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(
+      file,
+      '# Documentation\n\n[Missing](/missing.md)\n[Anchor](/README.md#absent)\n' +
+        '\n```\n[Example](missing-example.md)\n```\n',
+    );
+    const result = run(root);
+
+    assert.equal(result.status, 1, `${relative}: ${result.stdout}`);
+    assert.ok(result.stderr.includes(`${relative}: broken local link: /missing.md`), result.stderr);
+    assert.ok(result.stderr.includes(`${relative}: missing anchor in link: /README.md#absent`), result.stderr);
+    assert.doesNotMatch(result.stderr, /missing-example\.md/);
+    fs.writeFileSync(file, '# Documentation\n');
+  }
+});
+
+test('accepts directory links and root-relative links without checking external URLs', (t) => {
+  const root = fixture(t);
+  fs.appendFileSync(
+    path.join(root, '.github/skills/example/SKILL.md'),
+    '\n[Directory](../../../doc/)\n[Root](/README.md#canonical-documentation)\n',
+  );
+  fs.writeFileSync(
+    path.join(root, 'doc/guide.MD'),
+    '# Guide\n\n[Root](/README.md#canonical-documentation)\n' +
+      '[External](https://example.invalid/missing)\n' +
+      '[Protocol relative](//example.invalid/missing)\n',
+  );
+  const result = run(root);
+
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('rejects broken links in uppercase Markdown files', (t) => {
+  const root = fixture(t);
+  fs.writeFileSync(path.join(root, 'GUIDE.MD'), '# Guide\n\n[Missing](missing.md)\n');
+  const result = run(root);
+
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stderr, /GUIDE\.MD: broken local link: missing\.md/);
+});
+
+test('ignores generated directories and does not follow Markdown or directory symlinks', (t) => {
+  const root = fixture(t);
+  for (const directory of ['.git', '.idea', '.yarn', '.angular', '.cache', 'node_modules', 'dist', 'coverage', 'build']) {
+    fs.mkdirSync(path.join(root, directory), { recursive: true });
+    fs.writeFileSync(path.join(root, directory, 'ignored.md'), '[Broken](missing.md)\n');
+  }
+  const outside = fixture(t);
+  fs.writeFileSync(path.join(outside, 'external.md'), '[Broken](missing-external.md)\n');
+  fs.symlinkSync(outside, path.join(root, 'linked-directory'));
+  fs.symlinkSync(path.join(outside, 'external.md'), path.join(root, 'linked.md'));
+  const result = run(root);
+
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('requires canonical documents to be regular files, not directories or symlinks', (t) => {
+  const root = fixture(t);
+  const file = path.join(root, 'AGENTS.md');
+  fs.unlinkSync(file);
+  fs.mkdirSync(file);
+  let result = run(root);
+
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stderr, /AGENTS\.md: missing canonical AI documentation file/);
+  fs.rmdirSync(file);
+  fs.symlinkSync(__filename, file);
+  result = run(root);
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stderr, /AGENTS\.md: missing canonical AI documentation file/);
 });
 
 test('rejects invalid command-line arguments', () => {

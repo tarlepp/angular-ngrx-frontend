@@ -46,7 +46,7 @@ Then open `https://localhost:4200` in your browser. For more details, see
   * [AI-assisted development](#ai-assisted-development)
   * [Backend?](#backend)
 * [Resources](#resources)
-  * [External links / resources](#external-links--resources)
+  * [External links / resources](#external-links-resources)
   * [Authors](#authors)
   * [License](#license)
 

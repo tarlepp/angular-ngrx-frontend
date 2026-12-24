@@ -111,7 +111,7 @@ fix: ## Fix TypeScript, SCSS, and Markdown files
 fix-ts: ## Fix TypeScript files
 fix-scss: ## Fix SCSS files
 fix-md: ## Fix Markdown files
-check-skills: ## Check skill metadata, index entries, and links
+check-skills: ## Check AI documents, skill metadata, and local Markdown links
 test-skills: ## Run skill validation regression tests
 lint-workflows: ## Validate GitHub Actions workflows
 lint-shell: ## Lint standalone shell scripts with ShellCheck

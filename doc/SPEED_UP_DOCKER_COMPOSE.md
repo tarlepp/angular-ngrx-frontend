@@ -9,14 +9,14 @@ usage in development stage.
 
 * [What is this?](#what-is-this)
   * [Table of Contents](#table-of-contents)
-  * [Reasons?](#reasons-table-of-contents)
-  * [Environments with problems](#environments-with-problems-table-of-contents)
-    * [Windows](#windows-table-of-contents)
-    * [Mac](#mac-table-of-contents)
-    * [Linux](#linux-table-of-contents)
-  * [Installation of docker-sync](#installation-of-docker-sync-table-of-contents)
-    * [Configuration](#configuration-table-of-contents)
-    * [Startup](#startup-table-of-contents)
+  * [Reasons?](#reasons)
+  * [Environments with problems](#environments-with-problems)
+    * [Windows](#windows)
+    * [Mac](#mac)
+    * [Linux](#linux)
+  * [Installation of docker-sync](#installation-of-docker-sync)
+    * [Configuration](#configuration)
+    * [Startup](#startup)
 
 ## Reasons? [ᐞ](#table-of-contents)
 

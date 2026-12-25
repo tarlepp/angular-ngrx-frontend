@@ -22,6 +22,8 @@ Choose skills based on the actual task and affected boundaries. Follow the
 [shared guidance](shared-guidance.md) and current repository instructions.
 Client support for skill discovery and loading varies; the absence of a
 matching skill does not waive repository rules or required validation.
+For a contributor overview of how skills relate to the feature-agent workflow,
+see [AI agents and skills](../../doc/AI_AGENTS_AND_SKILLS.md).
 
 ## Available skills [ᐞ](#table-of-contents)
 

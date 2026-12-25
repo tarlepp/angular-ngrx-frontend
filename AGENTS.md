@@ -291,6 +291,7 @@ running `node` container; from inside that container, use the same targets:
 
 * `.github/copilot-instructions.md` is the Copilot entry point for these rules.
 * `CLAUDE.md` provides project context, architecture, and workflow details.
+* `doc/AI_AGENTS_AND_SKILLS.md` introduces the agent and skill workflows.
 * `doc/AI_RULES.md` describes AI guidance maintenance and CI strategy.
 * `.github/pull_request_template.md` is the human review checklist.
 

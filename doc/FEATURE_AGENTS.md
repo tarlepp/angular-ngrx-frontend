@@ -2,7 +2,8 @@
 
 This guide describes the repository's feature-agent roles, handoffs, and
 verification expectations. [`AGENTS.md`](../AGENTS.md) remains the authority
-for repository-wide operating rules.
+for repository-wide operating rules. For a contributor overview of how agents
+relate to task-specific skills, see [AI agents and skills](AI_AGENTS_AND_SKILLS.md).
 
 ## Table of Contents [ᐞ](#table-of-contents)
 

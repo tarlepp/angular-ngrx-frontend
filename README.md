@@ -259,14 +259,17 @@ conventions already documented in this order:
 
 * `AGENTS.md` for authoritative repository-wide AI operating rules,
 * `.github/copilot-instructions.md` as the Copilot entry point,
+* `doc/AI_AGENTS_AND_SKILLS.md` for choosing between agent roles and
+  task-specific skills,
 * `CLAUDE.md` for broader architecture and workflow context,
-* `doc/AI_RULES.md` for how AI guidance is maintained over time, and
+* `doc/AI_RULES.md` for how AI guidance is maintained over time,
+* `.github/skills/README.md` for the available task-specific workflows, and
 * `.github/pull_request_template.md` for the human review checklist used in
   pull requests.
 
-The [feature-agent workflow](doc/FEATURE_AGENTS.md) provides a user-facing
-feature lead and hidden implementation and verification specialists. Client
-discovery and nested delegation remain unverified until tested in that client.
+See [Feature agents](doc/FEATURE_AGENTS.md) for role details and handoffs.
+Client discovery and nested delegation remain unverified until tested in that
+client.
 
 As a simple rule of thumb, update the AI guidance when the same review comment,
 architectural correction, or project convention appears repeatedly and should

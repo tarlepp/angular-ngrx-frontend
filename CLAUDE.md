@@ -429,23 +429,13 @@ make i18n-find
 
 <a id="current-ci-workflow"></a>
 
-The main GitHub Actions workflow in `.github/workflows/main.yml` currently runs:
-
-* TypeScript linting
-* SCSS linting
-* markdown documentation linting
-* GitHub Actions workflow validation
-* standalone ShellCheck linting and regression tests in the workflow-validation
-  job
-* headless Karma unit tests
-* GitHub Actions update-checker regression tests
-* CI-summary and change-classifier regression tests
-* zizmor workflow auditing at medium/high severity and audit regression tests
-* translation extraction drift checks
-* untranslated text tag checks
-* Docker base image update checks
-* Docker image build
-* Trivy vulnerability scanning on the built image
+The main workflow in `.github/workflows/main.yml` runs frontend linting,
+documentation and script checks, workflow and helper validation, headless unit
+tests, translation checks, Docker base-image checks, and a gated image build
+with Trivy scanning. Its final job summarizes actual results and appends the
+report-only change classification. See [GitHub Actions workflows](doc/GITHUB_WORKFLOWS.md)
+for triggers and job dependencies, and [Required checks](doc/REQUIRED_CHECKS.md)
+for the observed `master` branch-protection contexts.
 
 The separate dependency review workflow checks pull requests for newly
 introduced vulnerabilities in dependencies classified as runtime by GitHub.
@@ -462,13 +452,14 @@ The reusable Yarn setup action pins a Node.js version. CI uses the guarded
 `EXECUTION_ENV=ci` Make mode to preserve the GitHub-hosted runner environment;
 the image build has its own guarded `EXECUTION_ENV=image` mode.
 The workflow runs on pushes to `master` and pull requests to any branch,
-including stacked pull requests. Its unit-test job uses Chrome on the
-GitHub-hosted Ubuntu runner and gates the Docker image build.
+including stacked pull requests. The live GitHub branch-protection settings,
+not the workflow summary or classifier, determine which contexts are required
+for merging.
 
-The final reporting job appends a report-only change classification after actual
-job results. Only its checkout fetches full history for the event's immutable
-PR base/head comparison; pushes always recommend full CI. No checks are selected
-or skipped by this recommendation, and all existing build gates remain intact.
+The summary job fetches full history for the pull request's immutable base/head
+comparison; pushes recommend full CI. The classifier does not select or skip
+checks. See the [workflow guide](doc/GITHUB_WORKFLOWS.md#report-only-ci-classification)
+for details.
 
 ### Preferred validation commands for AI-assisted changes [ᐞ](#table-of-contents)
 

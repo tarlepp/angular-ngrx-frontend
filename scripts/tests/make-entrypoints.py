@@ -141,6 +141,51 @@ sys.exit(int(os.environ["TEST_STATUS"]))
             [("pyright", [])],
         )
 
+    def test_script_regression_inventory_covers_helper_tests_not_host_tests(self):
+        result = subprocess.run(
+            [
+                MAKE_COMMAND,
+                "--no-print-directory",
+                "--silent",
+                "-f",
+                str(ROOT / "Makefile"),
+                "INSIDE_DOCKER=1",
+                "--eval",
+                "print-script-test-inventory:;@printf 'suite:%s\\n' "
+                "$(SCRIPT_REGRESSION_TESTS); printf 'tool:%s\\n' "
+                "$(TOOL_TARGETS); printf 'host:%s\\n' $(HOST_TARGETS)",
+                "print-script-test-inventory",
+            ],
+            cwd=ROOT,
+            env=self.env,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        suite = {
+            line.removeprefix("suite:")
+            for line in result.stdout.splitlines()
+            if line.startswith("suite:")
+        }
+        tools = {
+            line.removeprefix("tool:")
+            for line in result.stdout.splitlines()
+            if line.startswith("tool:")
+        }
+        host = {
+            line.removeprefix("host:")
+            for line in result.stdout.splitlines()
+            if line.startswith("host:")
+        }
+        expected = {
+            target for target in tools
+            if target.startswith("test-") and target not in ("test-scripts", "test-headless")
+        }
+        self.assertEqual(suite, expected)
+        self.assertIn("test-docker-images", host)
+        self.assertNotIn("test-docker-images", suite)
+
     def test_json_and_severity_are_forwarded_as_environment_not_shell_source(self):
         payload = '{"build": {"result": "success"}}'
         result = self.run_make(

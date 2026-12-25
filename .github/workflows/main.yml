@@ -67,8 +67,8 @@ jobs:
       - name: Validate skill metadata and links
         run: make EXECUTION_ENV=ci check-skills
 
-      - name: Test skill validation
-        run: make EXECUTION_ENV=ci test-skills
+      - name: Test script helper regressions
+        run: make EXECUTION_ENV=ci test-scripts
 
   lint-workflows:
     name: Validate GitHub Actions workflows
@@ -81,14 +81,8 @@ jobs:
       - name: Run workflow validation
         run: make EXECUTION_ENV=ci lint-workflows
 
-      - name: Test workflow validation
-        run: make EXECUTION_ENV=ci test-workflows
-
       - name: Run standalone shell lint
         run: make EXECUTION_ENV=ci lint-shell
-
-      - name: Test standalone shell lint
-        run: make EXECUTION_ENV=ci test-shell
 
       - name: Set up pinned Python lint tool
         run: |
@@ -110,28 +104,10 @@ jobs:
       - name: Type-check Python helper scripts
         run: make EXECUTION_ENV=ci typecheck-python
 
-      - name: Test GitHub Actions update checker
-        run: make EXECUTION_ENV=ci test-action-updates
-
-      - name: Test Yarn upgrade scripts
-        run: make EXECUTION_ENV=ci test-yarn-upgrade
-
-      - name: Test CI summary reporting
-        run: make EXECUTION_ENV=ci test-ci-summary
-
-      - name: Test CI change classification
-        run: make EXECUTION_ENV=ci test-ci-classification
-
-      - name: Test Make entrypoint routing
-        run: make EXECUTION_ENV=ci test-make-entrypoints
-
       - name: Audit workflow security
         env:
           ZIZMOR_MIN_SEVERITY: medium
         run: make EXECUTION_ENV=ci audit-workflows
-
-      - name: Test workflow auditing
-        run: make EXECUTION_ENV=ci test-workflow-audit
 
   test-unit:
     name: Run unit tests

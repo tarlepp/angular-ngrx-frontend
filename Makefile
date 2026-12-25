@@ -100,6 +100,8 @@ TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	test-workflows test-shell test-workflow-audit test-workflow-validator-pins test-ci-summary test-ci-classification \
 	test-cve-source test-skill-prs test-make-entrypoints
 
+SCRIPT_REGRESSION_TESTS = $(filter-out test-scripts test-headless,$(filter test-%,$(TOOL_TARGETS)))
+
 .PHONY: $(TOOL_TARGETS)
 $(TOOL_TARGETS):
 	$(call RUN_TOOL,$(COMMAND_$@))
@@ -225,7 +227,7 @@ COMMAND_validate-cve-source = python3 scripts/validate-cve-source.py
 COMMAND_update-skill-prs = python3 scripts/update-skill-prs.py
 COMMAND_cve-yarn-context = mkdir -p build/cve-evidence/yarn && git rev-parse HEAD > build/cve-evidence/yarn/source-sha.txt && node --version > build/cve-evidence/yarn/node-version.txt && yarn --version > build/cve-evidence/yarn/yarn-version.txt
 COMMAND_cve-yarn-audit = mkdir -p build/cve-evidence/yarn; status=0; yarn npm audit --all --recursive --json --no-deprecations > build/cve-evidence/yarn/audit.ndjson || status=$$?; printf '%s\n' "$$status" > build/cve-evidence/yarn/exit-code.txt; exit "$$status"
-COMMAND_test-scripts = $(MAKE) test-skills test-pre-pr-checks test-yarn-upgrade test-project-stats test-action-updates test-workflows test-shell test-workflow-audit test-ci-summary test-ci-classification test-cve-source test-skill-prs test-make-entrypoints
+COMMAND_test-scripts = $(MAKE) $(SCRIPT_REGRESSION_TESTS)
 COMMAND_test-pre-pr-checks = python3 scripts/tests/pre-pr-checks.py
 COMMAND_test-yarn-upgrade = python3 scripts/tests/yarn-upgrade.py
 COMMAND_test-project-stats = python3 scripts/tests/project-stats.py

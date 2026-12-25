@@ -148,6 +148,7 @@ be updated rather than asking assistants to "follow best practices".
 * [`AGENTS.md`](../AGENTS.md)
 * [`CLAUDE.md`](../CLAUDE.md)
 * [`.github/copilot-instructions.md`](../.github/copilot-instructions.md)
+* [AI agents and skills](AI_AGENTS_AND_SKILLS.md)
 * [Task-specific skills](../.github/skills/README.md)
 * [`.github/pull_request_template.md`](../.github/pull_request_template.md)
 * [`.github/workflows/main.yml`](../.github/workflows/main.yml)

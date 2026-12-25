@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "validators": {
+    "actionlint": {
+      "version": "1.7.12",
+      "assets": {
+        "amd64": {
+          "archive_member": "actionlint",
+          "url": "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz",
+          "sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+        },
+        "arm64": {
+          "archive_member": "actionlint",
+          "url": "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_arm64.tar.gz",
+          "sha256": "325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6"
+        }
+      }
+    },
+    "shellcheck": {
+      "version": "v0.11.0",
+      "assets": {
+        "amd64": {
+          "archive_member": "shellcheck-v0.11.0/shellcheck",
+          "url": "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.gz",
+          "sha256": "b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6"
+        },
+        "arm64": {
+          "archive_member": "shellcheck-v0.11.0/shellcheck",
+          "url": "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.gz",
+          "sha256": "68a8133197a50beb8803f8d42f9908d1af1c5540d4bb05fdfca8c1fa47decefc"
+        }
+      }
+    },
+    "zizmor": {
+      "version": "v1.33.1",
+      "assets": {
+        "amd64": {
+          "archive_member": "zizmor",
+          "url": "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz",
+          "sha256": "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43"
+        },
+        "arm64": {
+          "archive_member": "zizmor",
+          "url": "https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-aarch64-unknown-linux-gnu.tar.gz",
+          "sha256": "aa487c792a7cbbe86e4f8dccd3b66de33b3b51813c090aaa0842d7ea08a3fc35"
+        }
+      }
+    }
+  }
+}

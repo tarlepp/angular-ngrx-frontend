@@ -88,6 +88,7 @@ help: ## Show public Make commands
 
 TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	check-skills test-skills lint-workflows lint-shell audit-workflows pre-pr-checks \
+	workflow-validator-pins \
 	test test-headless e2e ng i18n-extract i18n-find build build-prod install install-immutable \
 	setup-corepack bootstrap-corepack prepare-yarn version protect-dependencies \
 	start-yarn start-yarn-prod extract-translations check-translations check-translation-drift \
@@ -96,7 +97,7 @@ TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	ci-summary classify-ci-changes ci-classification-summary validate-cve-source update-skill-prs \
 	cve-yarn-context cve-yarn-audit test-scripts \
 	test-pre-pr-checks test-yarn-upgrade test-project-stats test-action-updates \
-	test-workflows test-shell test-workflow-audit test-ci-summary test-ci-classification \
+	test-workflows test-shell test-workflow-audit test-workflow-validator-pins test-ci-summary test-ci-classification \
 	test-cve-source test-skill-prs test-make-entrypoints
 
 .PHONY: $(TOOL_TARGETS)
@@ -116,6 +117,7 @@ test-skills: ## Run skill validation regression tests
 lint-workflows: ## Validate GitHub Actions workflows
 lint-shell: ## Lint standalone shell scripts with ShellCheck
 audit-workflows: ## Audit workflows and local actions with zizmor
+workflow-validator-pins: ## Report pinned workflow validator versions and checksums
 pre-pr-checks: ## Run bounded local lint, skill, workflow, and headless unit checks
 test: ## Run Angular unit tests
 test-headless: ## Run Angular unit tests once with ChromeHeadless
@@ -161,6 +163,7 @@ test-action-updates: ## Test the GitHub Actions updater
 test-workflows: ## Test workflow validation
 test-shell: ## Test standalone shell lint
 test-workflow-audit: ## Test workflow auditing
+test-workflow-validator-pins: ## Test workflow validator pin inventory validation
 test-ci-summary: ## Test actual and shadow CI reporting
 test-ci-classification: ## Test conservative change classification
 test-cve-source: ## Test CVE source validation
@@ -180,6 +183,7 @@ COMMAND_test-skills = node --test scripts/tests/check-skills.test.cjs
 COMMAND_lint-workflows = bash scripts/lint-workflows.sh
 COMMAND_lint-shell = bash scripts/lint-shell.sh
 COMMAND_audit-workflows = bash scripts/audit-workflows.sh
+COMMAND_workflow-validator-pins = python3 scripts/workflow-validator-pins.py --report
 COMMAND_pre-pr-checks = bash scripts/pre-pr-checks.sh
 COMMAND_test = yarn run test
 COMMAND_test-headless = yarn run test --watch=false --browsers=ChromeHeadless
@@ -225,6 +229,7 @@ COMMAND_test-action-updates = python3 scripts/tests/check-action-updates.py
 COMMAND_test-workflows = python3 scripts/tests/lint-workflows.py
 COMMAND_test-shell = python3 scripts/tests/lint-shell.py
 COMMAND_test-workflow-audit = python3 scripts/tests/audit-workflows.py
+COMMAND_test-workflow-validator-pins = python3 scripts/tests/workflow-validator-pins.py
 COMMAND_test-ci-summary = python3 scripts/tests/ci-summary.py
 COMMAND_test-ci-classification = python3 scripts/tests/classify-ci-changes.py
 COMMAND_test-cve-source = python3 scripts/tests/validate-cve-source.py

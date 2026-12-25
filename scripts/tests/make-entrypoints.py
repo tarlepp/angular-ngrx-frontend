@@ -57,7 +57,7 @@ if os.environ.get("EXPECT_JSON") == "1":
     print('{{"report_only": true}}')
 sys.exit(int(os.environ["TEST_STATUS"]))
 """
-        for tool in ("docker", "python3", "yarn", "node", "bash", "make"):
+        for tool in ("docker", "python3", "yarn", "node", "bash", "make", "ruff"):
             path = self.bin / tool
             path.write_text(stub, encoding="utf-8")
             path.chmod(0o755)
@@ -119,6 +119,14 @@ sys.exit(int(os.environ["TEST_STATUS"]))
         result = self.run_make("test-ci-summary", inside=True, env={"TEST_STATUS": "7"})
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(len(self.calls()), 1)
+
+    def test_python_lint_target_runs_ruff_in_the_container(self):
+        result = self.run_make("lint-python", inside=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            [(call["tool"], call["arguments"]) for call in self.calls()],
+            [("ruff", ["check", "scripts"])],
+        )
 
     def test_json_and_severity_are_forwarded_as_environment_not_shell_source(self):
         payload = '{"build": {"result": "success"}}'

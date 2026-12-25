@@ -21,6 +21,7 @@ This directory contains different scripts that are used during development.
     * [CVE evidence helpers](#cve-evidence-helpers)
     * [AI skill validation](#ai-skill-validation)
     * [Skill PR conflict automation](#skill-pr-conflict-automation)
+    * [Python helper lint](#python-helper-lint)
     * [Standalone shell lint](#standalone-shell-lint)
 
 ## Resources [ᐞ](#table-of-contents)
@@ -60,6 +61,8 @@ the target is explicitly documented as a host-only Docker helper.
   * Check skill metadata, canonical AI documents, and local Markdown links
 * [Skill PR conflict automation](#skill-pr-conflict-automation)
   * Resolve narrowly scoped skill-index conflicts in eligible pull requests
+* [Python helper lint](#python-helper-lint)
+  * Check Python helpers with the backend-compatible pinned Ruff release
 * [Standalone shell lint](#standalone-shell-lint)
   * Check standalone shell scripts with the shared, pinned ShellCheck release
 
@@ -562,6 +565,22 @@ skipped cases in an authorized live run before relying on automation.
 The public `make update-skill-prs` action still requires authorization: it
 uses the configured GitHub App workflow credentials and can update eligible
 PR branches. Do not invoke it without an explicitly approved live run.
+
+### Python helper lint [ᐞ](#table-of-contents)
+
+<a id="python-helper-lint"></a>
+
+Run `make lint-python` to lint Python helper files under `scripts/` with Ruff.
+Ruff's exact version is pinned in `requirements-python-lint.txt` to match the
+backend baseline, and `ruff.toml` keeps the same rule selection. The target
+remains separate from `make lint` and
+`make pre-pr-checks`; main CI runs it in the existing workflow-validation job.
+
+The development image installs the pinned requirement. After changing the
+requirement, use `make start-build` to rebuild the image before running this
+target locally; that command also starts the Node service and its normal Yarn
+installation. CI installs the same requirement into a temporary virtual
+environment.
 
 ### Standalone shell lint [ᐞ](#table-of-contents)
 

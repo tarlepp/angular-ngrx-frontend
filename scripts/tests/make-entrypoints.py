@@ -125,6 +125,21 @@ sys.exit(int(os.environ["TEST_STATUS"]))
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(len(self.calls()), 1)
 
+    def test_automatic_rebase_is_blocked_outside_guarded_ci(self):
+        result = self.run_make("auto-rebase", inside=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("CI-only", result.stderr)
+        self.assertEqual(self.calls(), [])
+
+        result = self.run_make(
+            "auto-rebase",
+            "EXECUTION_ENV=ci",
+            inside=True,
+            env={"GITHUB_ACTIONS": "true"},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls()[0]["arguments"], ["scripts/ci/auto-rebase.py"])
+
     def test_python_lint_target_runs_ruff_in_the_container(self):
         result = self.run_make("lint-python", inside=True)
         self.assertEqual(result.returncode, 0, result.stderr)

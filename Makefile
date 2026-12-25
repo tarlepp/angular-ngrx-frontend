@@ -94,10 +94,11 @@ TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	start-yarn start-yarn-prod extract-translations check-translations check-translation-drift \
 	update check-action-updates action-pins project-stats \
 	yarn-status yarn-upgrade-check yarn-upgrade yarn-update yarn-check-and-upgrade \
+	auto-rebase \
 	ci-summary classify-ci-changes ci-classification-summary validate-cve-source update-skill-prs \
 	cve-yarn-context cve-yarn-audit test-scripts \
 	test-pre-pr-checks test-yarn-upgrade test-project-stats test-action-updates \
-	test-workflows test-shell test-workflow-audit test-workflow-validator-pins test-ci-summary test-ci-classification \
+	test-workflows test-shell test-workflow-audit test-workflow-validator-pins test-ci-summary test-ci-classification test-auto-rebase \
 	test-cve-source test-skill-prs test-make-entrypoints test-node-version-drift
 
 SCRIPT_REGRESSION_TESTS = $(filter-out test-scripts test-headless,$(filter test-%,$(TOOL_TARGETS)))
@@ -157,6 +158,7 @@ classify-ci-changes: ## Report committed changes using CI_EVENT_NAME, CI_BASE_SH
 ci-classification-summary: ## Render a shadow section from CLASSIFICATION_FILE
 validate-cve-source: ## Validate a CVE evidence source run
 update-skill-prs: ## Resolve eligible skill PR conflicts (publication authorization required)
+auto-rebase: ## Rebase explicitly opted-in pull requests (CI-only)
 cve-yarn-context: ## Record Yarn audit context for CI evidence
 cve-yarn-audit: ## Collect Yarn advisory evidence and its native exit status
 test-scripts: ## Run development-container script regression suites
@@ -170,6 +172,7 @@ test-workflow-audit: ## Test workflow auditing
 test-workflow-validator-pins: ## Test workflow validator pin inventory validation
 test-ci-summary: ## Test actual and shadow CI reporting
 test-ci-classification: ## Test conservative change classification
+test-auto-rebase: ## Test opt-in pull request rebasing
 test-cve-source: ## Test CVE source validation
 test-skill-prs: ## Test skill conflict automation
 test-make-entrypoints: ## Test Make routing, contexts, and argument forwarding
@@ -226,6 +229,7 @@ COMMAND_classify-ci-changes = python3 scripts/classify-ci-changes.py --event "$$
 COMMAND_ci-classification-summary = python3 scripts/ci-summary.py --classification "$$CLASSIFICATION_FILE"
 COMMAND_validate-cve-source = python3 scripts/validate-cve-source.py
 COMMAND_update-skill-prs = python3 scripts/update-skill-prs.py
+COMMAND_auto-rebase = if [ "$$EXECUTION_ENV" != ci ]; then printf '%s\n' 'Automatic pull request rebasing is CI-only.' >&2; exit 2; fi; python3 scripts/ci/auto-rebase.py
 COMMAND_cve-yarn-context = mkdir -p build/cve-evidence/yarn && git rev-parse HEAD > build/cve-evidence/yarn/source-sha.txt && node --version > build/cve-evidence/yarn/node-version.txt && yarn --version > build/cve-evidence/yarn/yarn-version.txt
 COMMAND_cve-yarn-audit = mkdir -p build/cve-evidence/yarn; status=0; yarn npm audit --all --recursive --json --no-deprecations > build/cve-evidence/yarn/audit.ndjson || status=$$?; printf '%s\n' "$$status" > build/cve-evidence/yarn/exit-code.txt; exit "$$status"
 COMMAND_test-scripts = $(MAKE) $(SCRIPT_REGRESSION_TESTS)
@@ -239,6 +243,7 @@ COMMAND_test-workflow-audit = python3 scripts/tests/audit-workflows.py
 COMMAND_test-workflow-validator-pins = python3 scripts/tests/workflow-validator-pins.py
 COMMAND_test-ci-summary = python3 scripts/tests/ci-summary.py
 COMMAND_test-ci-classification = python3 scripts/tests/classify-ci-changes.py
+COMMAND_test-auto-rebase = python3 scripts/tests/auto-rebase.py
 COMMAND_test-cve-source = python3 scripts/tests/validate-cve-source.py
 COMMAND_test-skill-prs = python3 scripts/tests/update-skill-prs.py
 COMMAND_test-make-entrypoints = python3 scripts/tests/make-entrypoints.py

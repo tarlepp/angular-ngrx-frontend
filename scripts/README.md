@@ -126,9 +126,13 @@ make test-make-entrypoints
 
 The Docker image helper tests are deliberately separate and run only on the
 Docker host with `make test-docker-images`. They are not part of
-`make test-scripts`. CI and image-build callers use guarded Make execution
-modes to preserve their native environments; those modes are internal and must
-not be used to bypass local host-to-container routing.
+`make test-scripts`. Main CI runs `make test-scripts`, which includes every
+helper regression target registered in `TOOL_TARGETS` except the aggregate
+itself and the Angular headless unit-test target. Keeping host-only tests out of
+that registry leaves Docker image regressions in their separate host-side
+workflow. CI and image-build callers use guarded Make execution modes to
+preserve their native environments; those modes are internal and must not be
+used to bypass local host-to-container routing.
 
 ### Yarn management scripts [ᐞ](#table-of-contents)
 

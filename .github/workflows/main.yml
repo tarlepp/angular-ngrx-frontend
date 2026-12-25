@@ -101,6 +101,15 @@ jobs:
       - name: Lint Python helper scripts
         run: make EXECUTION_ENV=ci lint-python
 
+      - name: Install pinned Python type checker
+        run: |
+          "$RUNNER_TEMP/python-lint/bin/python" -m pip install \
+            --disable-pip-version-check \
+            --requirement requirements-python-typecheck.txt
+
+      - name: Type-check Python helper scripts
+        run: make EXECUTION_ENV=ci typecheck-python
+
       - name: Test GitHub Actions update checker
         run: make EXECUTION_ENV=ci test-action-updates
 

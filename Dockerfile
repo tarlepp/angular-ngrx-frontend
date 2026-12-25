@@ -49,6 +49,7 @@ ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /app
 
 COPY requirements-python-lint.txt ./
+COPY requirements-python-typecheck.txt ./
 COPY Makefile package.json ./
 
 RUN APP_IMAGE_BUILD=1 make EXECUTION_ENV=image bootstrap-corepack
@@ -81,7 +82,8 @@ USER node
 
 RUN pip3 install thefuck --user --no-warn-script-location --break-system-packages
 RUN pip3 install --user --no-warn-script-location --break-system-packages \
-    --requirement requirements-python-lint.txt
+    --requirement requirements-python-lint.txt \
+    --requirement requirements-python-typecheck.txt
 
 # thefuck 3.32 still imports deprecated `imp`; patch it for Python 3.13.
 RUN python3 - <<'PY'

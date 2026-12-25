@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from typing import Any
 from urllib.parse import quote
 
 
@@ -170,7 +171,7 @@ def network_env():
     return {"GIT_CONFIG_GLOBAL": os.environ.get("GIT_CONFIG_GLOBAL", str(Path.home() / ".gitconfig"))}
 
 
-def gh_api(path, paginate=False):
+def gh_api(path, paginate=False) -> Any:
     args = ["gh", "api"]
     if paginate:
         args.extend(["--paginate", "--slurp"])
@@ -199,7 +200,7 @@ def eligible_pr(pr, repository, base):
     )
 
 
-def supported_files(files):
+def supported_files(files: list[dict[str, Any]]) -> bool:
     if not any(item.get("filename") == INDEX for item in files):
         return False
     if not any(

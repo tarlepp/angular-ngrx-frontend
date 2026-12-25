@@ -88,7 +88,7 @@ help: ## Show public Make commands
 
 TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	check-skills test-skills lint-workflows lint-shell audit-workflows pre-pr-checks \
-	workflow-validator-pins lint-python \
+	workflow-validator-pins lint-python typecheck-python \
 	test test-headless e2e ng i18n-extract i18n-find build build-prod install install-immutable \
 	setup-corepack bootstrap-corepack prepare-yarn version protect-dependencies \
 	start-yarn start-yarn-prod extract-translations check-translations check-translation-drift \
@@ -116,6 +116,7 @@ check-skills: ## Check AI documents, skill metadata, and local Markdown links
 test-skills: ## Run skill validation regression tests
 lint-workflows: ## Validate GitHub Actions workflows
 lint-python: ## Lint Python helper scripts with Ruff
+typecheck-python: ## Check Python helper types with Pyright
 lint-shell: ## Lint standalone shell scripts with ShellCheck
 audit-workflows: ## Audit workflows and local actions with zizmor
 workflow-validator-pins: ## Report pinned workflow validator versions and checksums
@@ -183,6 +184,7 @@ COMMAND_check-skills = node scripts/check-skills.cjs
 COMMAND_test-skills = node --test scripts/tests/check-skills.test.cjs
 COMMAND_lint-workflows = bash scripts/lint-workflows.sh
 COMMAND_lint-python = ruff check scripts
+COMMAND_typecheck-python = pyright
 COMMAND_lint-shell = bash scripts/lint-shell.sh
 COMMAND_audit-workflows = bash scripts/audit-workflows.sh
 COMMAND_workflow-validator-pins = python3 scripts/workflow-validator-pins.py --report

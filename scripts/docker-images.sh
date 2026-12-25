@@ -3,37 +3,66 @@
 ################################################################################
 # Docker multi-platform image helper
 #
-# Helper commands for maintaining multi-platform Docker base image pins and for
-# building images for other platforms. See doc/DOCKER_MULTI_PLATFORM.md.
-#
 # Usage:
-#   ./scripts/docker-images.sh <command>
+#   Run from the repository root on the Docker host with the Make targets below.
+#   See doc/DOCKER_MULTI_PLATFORM.md for operational guidance.
+#   make docker-image-digest IMAGE=node:26.10.0-trixie
+#   make docker-image-verify-pins
+#   make docker-image-updates
+#   make docker-image-update-pins
+#   make docker-builder-platforms
+#   make docker-setup-qemu PLATFORMS=arm64,amd64
+#   make docker-build-platform PLATFORM=linux/arm64
+#   make docker-build-multi-platform PLATFORMS=linux/amd64,linux/arm64 TAG=registry/image:tag
 #
-# Commands:
-#   digest      Show multi-platform index digest and pin reference for image
-#   verify      Verify that Dockerfile base images are multi-platform
-#   updates     Check newer semver versions of Dockerfile base images
-#   update-pins Apply same-major updates and refresh existing digest pins
-#   platforms   Show platforms that the current buildx builder supports
-#   setup-qemu  Install QEMU emulators for cross-platform builds
-#   build       Build image for a single platform and load it locally
-#   push        Build multi-platform image and push it to a registry
+# Inputs:
+#   IMAGE       Image reference to inspect (docker-image-digest).
+#   PLATFORM    Single target platform (docker-build-platform).
+#   PLATFORMS   Emulators to install or target platforms to push.
+#   DOCKERFILE  Dockerfile path for build/push; defaults to Dockerfile.
+#   TARGET      Named build stage for build/push; defaults to the last stage.
+#   TAG         Output image tag for build/push.
+#   BUILDER     Buildx builder name for multi-platform builds.
+#   Missing values are prompted for in an interactive terminal; non-interactive
+#   calls require values without defaults to be supplied through Make variables.
 #
-# Inputs are read from environment variables. When a value is missing and the
-# script is run in an interactive terminal, the value is asked from the user.
+# Environment:
+#   COLOR       Set to always or never to force or disable terminal colors.
+#   NO_COLOR    Any non-empty value disables colors.
+#   DOCKER_CONFIG / docker login credentials may be used for registry access.
+#   GitHub Actions variables enable annotations and a job summary when available.
 #
-#   IMAGE       Image reference, e.g. `node:26.10.0-trixie` (digest)
-#   PLATFORM    Single target platform, e.g. `linux/arm64` (build)
-#   PLATFORMS   Comma separated architectures for setup-qemu, platforms for push
-#   DOCKERFILE  Dockerfile path, e.g. `Dockerfile` (build, push)
-#   TARGET      Build stage, defaults to the last stage (build, push)
-#   TAG         Image tag to create (build, push)
-#   BUILDER     buildx builder name for multi-platform builds (push)
+# Details:
+#   digest inspects one image; verify checks Dockerfile base-image manifests;
+#   updates reports newer same-major versions. These commands access registries.
+#   update-pins checks all updates before rewriting Dockerfiles; it is mutating.
+#   platforms bootstraps and reports the active Buildx builder.
+#   setup-qemu runs a privileged binfmt container after interactive confirmation.
+#   build loads a single-platform image locally. The multi-platform push command
+#   may create a Buildx builder and pushes the resulting image to its registry.
+#   Temporary helper state is removed on exit.
 #
 # Requirements:
-#   - docker with buildx plugin (host machine)
-#   - jq (digest, verify and updates commands)
-#   - curl (updates command)
+#   - Docker with the Buildx plugin on the Docker host.
+#   - jq for digest, verify, updates, and update-pins.
+#   - curl for updates and update-pins.
+#   - Registry access/authentication for commands that inspect or push images.
+#
+# Effects:
+#   Commands read Dockerfiles and may make registry requests. update-pins
+#   modifies Dockerfiles; setup-qemu changes host emulator registration; build
+#   loads a local image; the multi-platform push command may create a builder
+#   and publishes an image. No command is run by sourcing this script.
+#
+# Exit Status:
+#   Zero indicates success. Non-zero reports failed checks or commands;
+#   invalid/missing input uses 64, unavailable requirements use 69, and a
+#   missing requested Dockerfile uses 66. Registry and Docker failures remain
+#   failures and are not converted to success.
+#
+# Callers:
+#   Makefile Docker-host targets are the supported project entrypoints.
+#   The CI workflow also invokes ./scripts/docker-images.sh updates.
 #
 ################################################################################
 

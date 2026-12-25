@@ -98,7 +98,7 @@ TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	cve-yarn-context cve-yarn-audit test-scripts \
 	test-pre-pr-checks test-yarn-upgrade test-project-stats test-action-updates \
 	test-workflows test-shell test-workflow-audit test-workflow-validator-pins test-ci-summary test-ci-classification \
-	test-cve-source test-skill-prs test-make-entrypoints
+	test-cve-source test-skill-prs test-make-entrypoints test-node-version-drift
 
 SCRIPT_REGRESSION_TESTS = $(filter-out test-scripts test-headless,$(filter test-%,$(TOOL_TARGETS)))
 
@@ -173,6 +173,7 @@ test-ci-classification: ## Test conservative change classification
 test-cve-source: ## Test CVE source validation
 test-skill-prs: ## Test skill conflict automation
 test-make-entrypoints: ## Test Make routing, contexts, and argument forwarding
+test-node-version-drift: ## Test Docker and CI Node version pin alignment
 
 COMMAND_lint = $(MAKE) lint-ts lint-scss lint-md check-skills
 COMMAND_lint-ts = yarn run lint:ts
@@ -241,6 +242,7 @@ COMMAND_test-ci-classification = python3 scripts/tests/classify-ci-changes.py
 COMMAND_test-cve-source = python3 scripts/tests/validate-cve-source.py
 COMMAND_test-skill-prs = python3 scripts/tests/update-skill-prs.py
 COMMAND_test-make-entrypoints = python3 scripts/tests/make-entrypoints.py
+COMMAND_test-node-version-drift = python3 scripts/node-version-drift.py && python3 scripts/tests/node-version-drift.py
 
 HOST_TARGETS = bash fish start-immutable start-production stop start-build \
 	docker-kill-containers docker-remove-containers docker-remove-images generate-ssl-cert \

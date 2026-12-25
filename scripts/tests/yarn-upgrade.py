@@ -60,7 +60,7 @@ class YarnUpgradeTests(unittest.TestCase):
         self.root = Path(self.temporary.name)
         scripts = self.root / "scripts"
         scripts.mkdir()
-        for name in ("yarn-lib.sh", "yarn-upgrade.sh", "update-yarn.sh"):
+        for name in ("output-lib.sh", "yarn-lib.sh", "yarn-upgrade.sh", "update-yarn.sh"):
             shutil.copy2(SCRIPTS / name, scripts / name)
         self.bin = self.root / "bin"
         self.bin.mkdir()

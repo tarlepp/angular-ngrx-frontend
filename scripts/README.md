@@ -185,7 +185,8 @@ make yarn-check-and-upgrade
 
 Scripts referenced:
 
-* `scripts/yarn-lib.sh` - Shared helper functions
+* `scripts/output-lib.sh` - Shared terminal color initialization
+* `scripts/yarn-lib.sh` - Shared Yarn helper functions
 * `scripts/yarn-status.sh` - Display current versions
 * `scripts/yarn-upgrade.sh` - Primary upgrade script
 * `scripts/yarn-upgrade-check.sh` - Dry-run validation
@@ -193,11 +194,14 @@ Scripts referenced:
 
 See `doc/YARN_UPDATE.md` and `doc/YARN_UPDATE_QUICK_REF.md` for detailed documentation.
 
-Yarn scripts use colored headings and labeled results (`NO_COLOR=1` disables
-script colors). When an update is available or an upgrade succeeds, they print
-a reminder and `git add` command for the new `.yarn/releases/yarn-<version>.cjs`
-binary and both version pins. You must review and commit these files together;
-the scripts never stage or commit automatically.
+Yarn, action-update, and Docker-image reports use colors only for supported
+terminals. Colors are disabled when stdout is not a terminal, `TERM=dumb`, or
+`NO_COLOR` is non-empty. The Docker image helper also accepts `COLOR=always` or
+`COLOR=never`; `NO_COLOR` takes precedence. The action-pins Markdown report is
+never colorized. When a Yarn update is available or succeeds, the scripts print
+a reminder and `git add` command for the new
+`.yarn/releases/yarn-<version>.cjs` binary and both version pins. Review and
+commit these files together; the scripts never stage or commit automatically.
 
 Run the Yarn upgrade regression tests with `make test-yarn-upgrade`. They use
 temporary project files and stubbed commands rather than modifying project

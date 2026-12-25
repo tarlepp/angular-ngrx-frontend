@@ -70,9 +70,10 @@ image references by outcome. Current digest pins are omitted from the headings;
 replacement `FROM` references still include the complete digest for copying.
 Available updates finish with `[WARN]`, while lookup or pin-resolution errors
 finish with `[FAIL]`. Unresolved replacement pins are counted separately.
-Colors are enabled automatically for terminal output and disabled when piped
-or redirected. Set `COLOR=always` to force colors or `COLOR=never` to disable
-them; a non-empty `NO_COLOR` always disables colors.
+Colors are enabled automatically for supported terminals and disabled when
+piped, redirected, or `TERM=dumb`. Set `COLOR=always` to force colors or
+`COLOR=never` to disable them; a non-empty `NO_COLOR` always disables colors,
+including when `COLOR=always` is set.
 
 The command exits with status `1` when any update is available or an image
 cannot be checked, and with `0` when all base images are up to date. The CI

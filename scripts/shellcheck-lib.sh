@@ -15,11 +15,13 @@
 #   No script-specific environment variables.
 #
 # Details:
-#   Selects the pinned ShellCheck archive and checksum for Linux x86_64 or
-#   aarch64/arm64, downloads it, verifies it, and extracts the binary.
+#   Selects the ShellCheck archive and checksum from the strictly validated
+#   scripts/workflow-validator-pins.json inventory, downloads it, verifies it,
+#   and extracts the binary.
 #
 # Requirements:
-#   Bash, Linux, uname, curl, sha256sum, and tar. Callers provide DIRECTORY.
+#   Bash, Python 3, Linux, uname, curl, sha256sum, and tar. Callers provide
+#   DIRECTORY.
 #
 # Effects:
 #   Writes shellcheck.tar.gz and shellcheck into DIRECTORY. It does not create
@@ -36,8 +38,7 @@
 ################################################################################
 
 download_shellcheck() {
-    local directory=$1 arch checksum
-    local version=v0.11.0
+    local directory=$1 arch pin_info url checksum archive_member
 
     if [[ "$(uname -s)" != Linux ]]; then
         echo "ShellCheck requires Linux; use the node development container." >&2
@@ -46,12 +47,10 @@ download_shellcheck() {
 
     case "$(uname -m)" in
         x86_64)
-            arch=x86_64
-            checksum=b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6
+            arch=amd64
             ;;
         aarch64|arm64)
-            arch=aarch64
-            checksum=68a8133197a50beb8803f8d42f9908d1af1c5540d4bb05fdfca8c1fa47decefc
+            arch=arm64
             ;;
         *)
             echo "Unsupported architecture for ShellCheck: $(uname -m)" >&2
@@ -59,10 +58,13 @@ download_shellcheck() {
             ;;
     esac
 
+    pin_info="$(python3 scripts/workflow-validator-pins.py --get shellcheck "$arch")"
+    IFS=$'\t' read -r url checksum archive_member <<< "$pin_info"
+
     curl --fail --silent --show-error --location \
         --connect-timeout 10 --max-time 60 --retry 3 --retry-max-time 120 \
-        "https://github.com/koalaman/shellcheck/releases/download/${version}/shellcheck-${version}.linux.${arch}.tar.gz" \
+            "$url" \
         --output "$directory/shellcheck.tar.gz" || return
     printf '%s  %s\n' "$checksum" "$directory/shellcheck.tar.gz" | sha256sum --check || return
-    tar -xzf "$directory/shellcheck.tar.gz" -C "$directory" --strip-components=1 "shellcheck-${version}/shellcheck"
+    tar -xzf "$directory/shellcheck.tar.gz" -C "$directory" --strip-components=1 "$archive_member"
 }

@@ -22,6 +22,9 @@ class ShellLintTests(unittest.TestCase):
             source = ROOT / "scripts" / name
             if source.exists():
                 shutil.copy(source, self.root / "scripts" / name)
+        shutil.copy(ROOT / "scripts/workflow-validator-pins.py", self.root / "scripts")
+        self.inventory = self.root / "scripts/workflow-validator-pins.json"
+        shutil.copy(ROOT / "scripts/workflow-validator-pins.json", self.inventory)
         shutil.copy(ROOT / "Makefile", self.root / "Makefile")
         self.bin = self.root / "bin"
         self.bin.mkdir()
@@ -168,6 +171,14 @@ sys.exit(int(os.environ.get("DOCKER_EXIT", "0")))
                 result = self.run_lint(**{failure: "1"})
                 self.assertEqual(result.returncode, status, result.stderr)
                 self.assertFalse(any(call[0] in ("tar", "shellcheck") for call in self.calls()))
+
+    def test_missing_inventory_stops_before_downloading_shellcheck(self):
+        self.inventory.unlink()
+
+        result = self.run_lint()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.calls(), [])
 
     def test_preserves_shellcheck_findings_and_tool_errors(self):
         for status in (1, 2):

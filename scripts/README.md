@@ -308,15 +308,22 @@ on lookup errors.
 <a id="github-actions-workflow-validation"></a>
 
 Run `make lint-workflows`. Local Make routes it to the development container;
-the target downloads and verifies pinned Linux actionlint and ShellCheck
-releases before checking all workflows and their embedded shell. It requires
+the target validates the checked-in
+[`workflow-validator-pins.json`](workflow-validator-pins.json) inventory, then
+downloads and verifies pinned Linux actionlint and ShellCheck releases before
+checking all workflows and their embedded shell. It requires Python 3 and
 network access and supports Linux amd64 and arm64.
 
+Run `make workflow-validator-pins` to report the versions and architecture
+checksums for actionlint, ShellCheck, and zizmor. This validates the inventory
+without network access. The focused inventory regression is
+`make test-workflow-validator-pins`.
+
 For a separate security audit, run `make audit-workflows`. This downloads and
-checksum-verifies zizmor v1.33.1 for Linux amd64/arm64, then audits
-`.github/workflows` and `.github/actions` with `--offline --min-severity low`.
-Only tool download requires network access; the audit does not require a
-GitHub token or execute workflow code.
+checksum-verifies the inventory-pinned zizmor release for Linux amd64/arm64,
+then audits `.github/workflows` and `.github/actions` with
+`--offline --min-severity low`. Only tool download requires network access; the
+audit does not require a GitHub token or execute workflow code.
 
 The audit remains separate from `make lint` and `make lint-workflows`.
 It preserves zizmor's nonzero finding/error statuses; Make also fails rather

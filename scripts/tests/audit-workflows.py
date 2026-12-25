@@ -21,6 +21,10 @@ class WorkflowAuditTests(unittest.TestCase):
         (self.root / "scripts").mkdir()
         if SCRIPT.exists():
             shutil.copy(SCRIPT, self.root / "scripts" / SCRIPT.name)
+        self.inventory = self.root / "scripts" / "workflow-validator-pins.json"
+        shutil.copy(ROOT / "scripts/workflow-validator-pins.json", self.inventory)
+        pins_helper = ROOT / "scripts/workflow-validator-pins.py"
+        shutil.copy(pins_helper, self.root / "scripts" / pins_helper.name)
         shutil.copy(ROOT / "Makefile", self.root / "Makefile")
         self.bin = self.root / "bin"
         self.bin.mkdir()
@@ -173,6 +177,14 @@ sys.exit(int(os.environ.get("DOCKER_EXIT", "0")))
                 result = self.run_audit(**{failure: "1"})
                 self.assertEqual(result.returncode, status, result.stderr)
                 self.assertFalse(any(call[0] in ("tar", "zizmor") for call in self.calls()))
+
+    def test_missing_inventory_stops_before_download(self):
+        self.inventory.unlink()
+
+        result = self.run_audit()
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.calls(), [])
 
     def test_preserves_finding_and_tool_error_exit_codes(self):
         for severity in ("low", "medium", "high"):

@@ -14,13 +14,14 @@
 #   No script-specific environment variables.
 #
 # Details:
-#   Downloads pinned actionlint and ShellCheck releases, verifies their
-#   checksums, then validates the repository's workflows and embedded shell.
-#   Requires Linux amd64 or arm64.
+#   Reads actionlint and ShellCheck release URLs and checksums from the strictly
+#   validated scripts/workflow-validator-pins.json inventory, verifies the
+#   downloads, then validates workflows and embedded shell. Requires Linux
+#   amd64 or arm64.
 #
 # Requirements:
-#   Bash, Linux, curl, sha256sum, tar, and scripts/shellcheck-lib.sh. The Make
-#   target routes local execution to the development container.
+#   Bash, Python 3, Linux, curl, sha256sum, tar, and scripts/shellcheck-lib.sh.
+#   The Make target routes local execution to the development container.
 #
 # Effects:
 #   Makes network requests for validator archives and creates a temporary
@@ -51,11 +52,9 @@ fi
 case "$(uname -m)" in
     x86_64)
         arch=amd64
-        checksum=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
         ;;
     aarch64|arm64)
         arch=arm64
-        checksum=325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6
         ;;
     *)
         echo "Unsupported architecture for workflow validation: $(uname -m)" >&2
@@ -63,15 +62,18 @@ case "$(uname -m)" in
         ;;
 esac
 
+pin_info="$(python3 scripts/workflow-validator-pins.py --get actionlint "$arch")"
+IFS=$'\t' read -r actionlint_url actionlint_checksum actionlint_member <<< "$pin_info"
+
 tmp=$(mktemp -d)
 trap 'rm -f -- "$tmp/actionlint.tar.gz" "$tmp/actionlint" "$tmp/shellcheck.tar.gz" "$tmp/shellcheck"; rmdir -- "$tmp"' EXIT
 
 curl --fail --silent --show-error --location \
     --connect-timeout 10 --max-time 60 --retry 3 --retry-max-time 120 \
-    "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_${arch}.tar.gz" \
+"$actionlint_url" \
     --output "$tmp/actionlint.tar.gz"
-printf '%s  %s\n' "$checksum" "$tmp/actionlint.tar.gz" | sha256sum --check
-tar -xzf "$tmp/actionlint.tar.gz" -C "$tmp" actionlint
+printf '%s  %s\n' "$actionlint_checksum" "$tmp/actionlint.tar.gz" | sha256sum --check
+tar -xzf "$tmp/actionlint.tar.gz" -C "$tmp" "$actionlint_member"
 
 download_shellcheck "$tmp"
 

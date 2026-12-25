@@ -90,6 +90,17 @@ jobs:
       - name: Test standalone shell lint
         run: make EXECUTION_ENV=ci test-shell
 
+      - name: Set up pinned Python lint tool
+        run: |
+          python3 -m venv "$RUNNER_TEMP/python-lint"
+          "$RUNNER_TEMP/python-lint/bin/python" -m pip install \
+            --disable-pip-version-check --no-deps \
+            --requirement requirements-python-lint.txt
+          echo "$RUNNER_TEMP/python-lint/bin" >> "$GITHUB_PATH"
+
+      - name: Lint Python helper scripts
+        run: make EXECUTION_ENV=ci lint-python
+
       - name: Test GitHub Actions update checker
         run: make EXECUTION_ENV=ci test-action-updates
 

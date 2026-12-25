@@ -22,6 +22,7 @@ This directory contains different scripts that are used during development.
     * [AI skill validation](#ai-skill-validation)
     * [Skill PR conflict automation](#skill-pr-conflict-automation)
     * [Python helper lint](#python-helper-lint)
+    * [Python helper type checking](#python-helper-type-checking)
     * [Standalone shell lint](#standalone-shell-lint)
 
 ## Resources [ᐞ](#table-of-contents)
@@ -63,6 +64,8 @@ the target is explicitly documented as a host-only Docker helper.
   * Resolve narrowly scoped skill-index conflicts in eligible pull requests
 * [Python helper lint](#python-helper-lint)
   * Check Python helpers with the backend-compatible pinned Ruff release
+* [Python helper type checking](#python-helper-type-checking)
+  * Check Python helpers with the backend-compatible pinned Pyright release
 * [Standalone shell lint](#standalone-shell-lint)
   * Check standalone shell scripts with the shared, pinned ShellCheck release
 
@@ -581,6 +584,20 @@ requirement, use `make start-build` to rebuild the image before running this
 target locally; that command also starts the Node service and its normal Yarn
 installation. CI installs the same requirement into a temporary virtual
 environment.
+
+### Python helper type checking [ᐞ](#table-of-contents)
+
+<a id="python-helper-type-checking"></a>
+
+Run `make typecheck-python` to type-check Python files under `scripts/` with
+Pyright. `pyrightconfig.json` matches the backend baseline: Python 3.11 and
+basic checking mode. The exact Pyright release is pinned in
+`requirements-python-typecheck.txt`.
+
+The development image installs the pinned requirement. Rebuild the image with
+`make start-build` after changing it; this also starts the Node service and its
+normal Yarn installation. CI installs Pyright into the temporary Python
+quality environment used by the lint check.
 
 ### Standalone shell lint [ᐞ](#table-of-contents)
 

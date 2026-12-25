@@ -11,6 +11,8 @@ from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "update-skill-prs.py"
 SPEC = importlib.util.spec_from_file_location("update_skill_prs", SCRIPT)
+if SPEC is None or SPEC.loader is None:
+    raise RuntimeError("Could not load the skill PR update helper")
 AUTOMATION = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(AUTOMATION)
 

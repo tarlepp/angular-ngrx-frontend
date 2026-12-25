@@ -12,6 +12,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 MAKE = shutil.which("make")
+if MAKE is None:
+    raise RuntimeError("make is required to run the Make entrypoint tests")
+MAKE_COMMAND = MAKE
 
 
 class MakeEntrypointTests(unittest.TestCase):
@@ -57,7 +60,9 @@ if os.environ.get("EXPECT_JSON") == "1":
     print('{{"report_only": true}}')
 sys.exit(int(os.environ["TEST_STATUS"]))
 """
-        for tool in ("docker", "python3", "yarn", "node", "bash", "make", "ruff"):
+        for tool in (
+            "docker", "python3", "yarn", "node", "bash", "make", "ruff", "pyright",
+        ):
             path = self.bin / tool
             path.write_text(stub, encoding="utf-8")
             path.chmod(0o755)
@@ -67,7 +72,7 @@ sys.exit(int(os.environ["TEST_STATUS"]))
 
     def run_make(self, target, *variables, env=None, inside=False):
         return subprocess.run(
-            [MAKE, "--no-print-directory", f"INSIDE_DOCKER={int(inside)}",
+            [MAKE_COMMAND, "--no-print-directory", f"INSIDE_DOCKER={int(inside)}",
              *variables, target],
             cwd=self.root, env={**self.env, **(env or {})},
             text=True, capture_output=True, check=False,
@@ -128,6 +133,14 @@ sys.exit(int(os.environ["TEST_STATUS"]))
             [("ruff", ["check", "scripts"])],
         )
 
+    def test_python_typecheck_target_runs_pyright_in_the_container(self):
+        result = self.run_make("typecheck-python", inside=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            [(call["tool"], call["arguments"]) for call in self.calls()],
+            [("pyright", [])],
+        )
+
     def test_json_and_severity_are_forwarded_as_environment_not_shell_source(self):
         payload = '{"build": {"result": "success"}}'
         result = self.run_make(
@@ -184,7 +197,7 @@ sys.exit(int(os.environ["TEST_STATUS"]))
                     if task["label"] == "Dev Container: Start Angular (local prod)")
         self.assertEqual(task["command"], "make")
         result = subprocess.run(
-            [MAKE, "--no-print-directory", "INSIDE_DOCKER=1", *task["args"]],
+            [MAKE_COMMAND, "--no-print-directory", "INSIDE_DOCKER=1", *task["args"]],
             cwd=self.root, env=self.env,
             text=True, capture_output=True, check=False,
         )

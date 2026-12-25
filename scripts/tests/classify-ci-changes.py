@@ -12,6 +12,9 @@ import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "classify-ci-changes.py"
 GIT = shutil.which("git")
+if GIT is None:
+    raise RuntimeError("git is required to run the CI classification tests")
+GIT_COMMAND = GIT
 
 
 class CiChangeClassificationTests(unittest.TestCase):
@@ -40,7 +43,7 @@ class CiChangeClassificationTests(unittest.TestCase):
 
     def git(self, *arguments):
         return subprocess.run(
-            [GIT, "-c", "core.hooksPath=/dev/null", "-c",
+            [GIT_COMMAND, "-c", "core.hooksPath=/dev/null", "-c",
              "commit.gpgSign=false", *arguments],
             cwd=self.repo, env=self.env, text=True, capture_output=True,
             check=True,

@@ -33,6 +33,8 @@ topic.
   in Dev Container capable IDEs.
 * [AI agents and skills](AI_AGENTS_AND_SKILLS.md) - choose a starting point
   and understand how agent roles and task-specific skills fit together.
+* [AI agent client setup](AI_AGENT_CLIENT_SETUP.md) - check Copilot client
+  support and troubleshoot agent, skill, and tool discovery.
 * [Feature agents](FEATURE_AGENTS.md) - AI agent roles, approvals, handoffs,
   and client compatibility limits.
 * [Multi-platform Docker images](DOCKER_MULTI_PLATFORM.md) - inspect base-image
@@ -59,6 +61,7 @@ For the most common starting points:
 * New contributor setup: [`../README.md`](../README.md)
 * AI-assisted change policy: [`AI_RULES.md`](AI_RULES.md)
 * AI agents and skills: [`AI_AGENTS_AND_SKILLS.md`](AI_AGENTS_AND_SKILLS.md)
+* Copilot client setup: [`AI_AGENT_CLIENT_SETUP.md`](AI_AGENT_CLIENT_SETUP.md)
 * Day-to-day commands: [`COMMANDS.md`](COMMANDS.md)
 * Multi-platform Docker images:
   [`DOCKER_MULTI_PLATFORM.md`](DOCKER_MULTI_PLATFORM.md)

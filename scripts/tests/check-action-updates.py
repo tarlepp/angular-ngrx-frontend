@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import os
+import pty
 from pathlib import Path
 import subprocess
 import tempfile
@@ -87,14 +88,70 @@ else:
             "SCENARIO": "current",
         }
 
-    def run_checker(self, *args, scenario="current"):
+    def run_checker(self, *args, scenario="current", env=None):
         return subprocess.run(
             ["bash", str(SCRIPT), *args],
-            env={**self.env, "SCENARIO": scenario},
+            env={**self.env, **(env or {}), "SCENARIO": scenario},
             text=True,
             capture_output=True,
             check=False,
         )
+
+    def run_checker_in_terminal(self, *args, term="xterm"):
+        master, slave = pty.openpty()
+        env = {**self.env, "TERM": term}
+        env.pop("NO_COLOR", None)
+        try:
+            result = subprocess.run(
+                ["bash", str(SCRIPT), *args],
+                env=env,
+                stdout=slave,
+                stderr=subprocess.PIPE,
+                check=False,
+                timeout=10,
+            )
+        finally:
+            os.close(slave)
+
+        output = bytearray()
+        try:
+            while True:
+                try:
+                    chunk = os.read(master, 4096)
+                except OSError:
+                    break
+                if not chunk:
+                    break
+                output.extend(chunk)
+        finally:
+            os.close(master)
+
+        return result, output.decode("utf-8")
+
+    def test_colors_require_a_supported_terminal(self):
+        for term, expect_color in (("xterm", True), ("dumb", False)):
+            with self.subTest(term=term):
+                result, output = self.run_checker_in_terminal(term=term)
+                self.assertEqual(result.returncode, 0, result.stderr.decode())
+                self.assertEqual("\x1b[" in output, expect_color)
+                self.assertEqual(result.stderr, b"")
+
+    def test_colors_are_disabled_when_stdout_is_not_a_terminal(self):
+        result = self.run_checker(env={"NO_COLOR": "", "TERM": "xterm"})
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("\x1b[", result.stdout)
+
+    def test_markdown_mode_keeps_diagnostics_off_stdout(self):
+        self.workflow.write_text("steps:\n  - uses: other/action@v2.0.0\n", encoding="utf-8")
+
+        result, output = self.run_checker_in_terminal("--current-pins-md")
+
+        self.assertEqual(result.returncode, 2, result.stderr.decode())
+        self.assertIn("| Action | Version | Ref | Source |", output)
+        self.assertNotIn("\x1b[", output)
+        self.assertIn(b"Unpinned action reference", result.stderr)
+        self.assertNotIn("Unpinned action reference", output)
 
     def test_inventory_discovers_workflows_and_composite_actions_offline(self):
         self.workflow.write_text(

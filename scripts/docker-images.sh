@@ -27,14 +27,18 @@
 #   calls require values without defaults to be supplied through Make variables.
 #
 # Environment:
-#   COLOR       Set to always or never to force or disable terminal colors.
-#   NO_COLOR    Any non-empty value disables colors.
+#   COLOR       Set to always or never to force or disable terminal colors;
+#               auto is the default.
+#   NO_COLOR    Any non-empty value disables colors, including COLOR=always.
+#   TERM        Color is disabled in auto mode when set to dumb.
 #   DOCKER_CONFIG / docker login credentials may be used for registry access.
 #   GitHub Actions variables enable annotations and a job summary when available.
 #
 # Details:
 #   digest inspects one image; verify checks Dockerfile base-image manifests;
-#   updates reports newer same-major versions. These commands access registries.
+#   updates reports newer same-major versions. Colors are automatic for a
+#   supported terminal; NO_COLOR takes precedence over COLOR.
+#   These commands access registries.
 #   update-pins checks all updates before rewriting Dockerfiles; it is mutating.
 #   platforms bootstraps and reports the active Buildx builder.
 #   setup-qemu runs a privileged binfmt container after interactive confirmation.
@@ -68,23 +72,14 @@
 
 set -euo pipefail
 
-if [ -n "${NO_COLOR:-}" ] || [ "${COLOR:-auto}" = never ] || {
-    [ "${COLOR:-auto}" != always ] && { [ ! -t 1 ] || [ "${TERM:-}" = dumb ]; }
-}; then
-    RED=''
-    GREEN=''
-    YELLOW=''
-    BLUE=''
-    BOLD=''
-    NC=''
-else
-    RED=$'\033[0;31m'
-    GREEN=$'\033[0;32m'
-    YELLOW=$'\033[1;33m'
-    BLUE=$'\033[0;34m'
-    BOLD=$'\033[1m'
-    NC=$'\033[0m'
-fi
+source "$(dirname "${BASH_SOURCE[0]}")/output-lib.sh"
+output_init_colors "${COLOR:-auto}"
+RED="$OUTPUT_RED"
+GREEN="$OUTPUT_GREEN"
+YELLOW="$OUTPUT_YELLOW"
+BLUE="$OUTPUT_BLUE"
+BOLD="$OUTPUT_BOLD"
+NC="$OUTPUT_RESET"
 
 shopt -s globstar nullglob
 

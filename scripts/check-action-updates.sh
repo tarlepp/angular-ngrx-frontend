@@ -20,6 +20,9 @@
 #   ACTIONS_DIR   Composite-action directory relative to the current working
 #                 directory (default: .github/actions).
 #   NO_COLOR      Any non-empty value disables ANSI colors.
+#   TERM          Color is disabled when set to dumb. Color is also disabled
+#                 when stdout is not a terminal. Markdown output is never
+#                 colorized.
 #
 # Details:
 #   Discovers external actions in workflow YAML and composite action manifests.
@@ -34,7 +37,8 @@
 #   action-pins target does not perform remote lookups.
 #
 # Effects:
-#   Writes reports to stdout and diagnostics to stderr. Does not modify files.
+#   Writes reports to stdout and diagnostics to stderr. Markdown output has no
+#   ANSI escapes. Does not modify files.
 #   Release checks contact GitHub using git ls-remote.
 #
 # Exit Status:
@@ -73,20 +77,17 @@ case "${1:-}" in
         ;;
 esac
 
-# Colors for output
-if [ -n "${NO_COLOR:-}" ]; then
-    RED=''
-    GREEN=''
-    YELLOW=''
-    BLUE=''
-    NC=''
+source "$(dirname "${BASH_SOURCE[0]}")/output-lib.sh"
+if [ "$MODE" = "current-pins-md" ]; then
+    output_init_colors never
 else
-    RED=$'\033[0;31m'
-    GREEN=$'\033[0;32m'
-    YELLOW=$'\033[1;33m'
-    BLUE=$'\033[0;34m'
-    NC=$'\033[0m' # No Color
+    output_init_colors auto
 fi
+RED="$OUTPUT_RED"
+GREEN="$OUTPUT_GREEN"
+YELLOW="$OUTPUT_YELLOW"
+BLUE="$OUTPUT_BLUE"
+NC="$OUTPUT_RESET"
 
 # Tracked GitHub Actions are discovered dynamically from workflow files.
 declare -A ACTIONS=()

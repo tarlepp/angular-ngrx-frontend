@@ -16,6 +16,7 @@
 #
 # Environment:
 #   NO_COLOR  Any non-empty value clears the YARN_* color variables.
+#   Colors are also disabled for non-terminal stdout and TERM=dumb.
 #
 # Details:
 #   Defines YARN_* color variables and formatting helpers for headings,
@@ -42,18 +43,14 @@
 #
 ################################################################################
 
-YARN_BOLD=$'\033[1m'
-YARN_BLUE=$'\033[1;34m'
-YARN_GREEN=$'\033[1;32m'
-YARN_YELLOW=$'\033[1;33m'
-YARN_RED=$'\033[1;31m'
-YARN_RESET=$'\033[0m'
+source "$(dirname "${BASH_SOURCE[0]}")/output-lib.sh"
+output_init_colors auto
 
-if [ -n "${NO_COLOR:-}" ]; then
-  # YARN_GREEN and YARN_RED are used by scripts that source this helper.
-  # shellcheck disable=SC2034
-  YARN_BOLD='' YARN_BLUE='' YARN_GREEN='' YARN_YELLOW='' YARN_RED='' YARN_RESET=''
-fi
+# These variables are consumed by the scripts sourcing this helper.
+# shellcheck disable=SC2034
+YARN_BOLD="$OUTPUT_BOLD" YARN_BLUE="$OUTPUT_BRIGHT_BLUE" \
+  YARN_GREEN="$OUTPUT_BRIGHT_GREEN" YARN_YELLOW="$OUTPUT_BRIGHT_YELLOW" \
+  YARN_RED="$OUTPUT_BRIGHT_RED" YARN_RESET="$OUTPUT_RESET"
 
 yarn_heading() {
   printf '\n%s=== %s ===%s\n\n' "$YARN_BLUE" "$1" "$YARN_RESET"

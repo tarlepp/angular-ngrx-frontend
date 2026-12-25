@@ -65,6 +65,8 @@ class CiChangeClassificationTests(unittest.TestCase):
             text=True, capture_output=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertNotIn("\x1b[", result.stdout)
         report = json.loads(result.stdout)
         self.assertIs(report["report_only"], True)
         self.assertEqual(report["event"], event)

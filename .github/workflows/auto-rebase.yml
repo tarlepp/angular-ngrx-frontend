@@ -1,0 +1,85 @@
+name: Rebase opted-in pull requests
+
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+  workflow_run: # zizmor: ignore[dangerous-triggers] Only successful default-branch pushes are eligible; triggering artifacts are never consumed.
+    workflows:
+      - CI
+    types:
+      - completed
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: auto-rebase-pull-requests
+  cancel-in-progress: false
+
+jobs:
+  rebase:
+    name: Reconcile opted-in PR branches
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name != 'workflow_run' &&
+       github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the trusted default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Test automatic rebase safeguards
+        run: make EXECUTION_ENV=ci test-auto-rebase
+
+      - name: Require GitHub App credentials
+        env:
+          APP_CLIENT_ID: ${{ vars.DOCKER_IMAGE_UPDATE_APP_CLIENT_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APP_CLIENT_ID" ] || [ -z "$APP_PRIVATE_KEY" ]; then
+            echo "::error::Configure DOCKER_IMAGE_UPDATE_APP_CLIENT_ID and DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY for opt-in PR rebasing."
+            exit 1
+          fi
+
+      - name: Create repository-scoped GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.DOCKER_IMAGE_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: read
+          permission-workflows: write
+
+      - name: Rebase labeled pull requests
+        id: reconcile
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+          OPT_IN_LABEL: auto-rebase
+          REBASE_TOKEN: ${{ steps.app-token.outputs.token }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: make EXECUTION_ENV=ci auto-rebase
+
+      - name: Save verified branch snapshots
+        if: ${{ !cancelled() && steps.reconcile.outcome != 'skipped' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: auto-rebase-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/auto-rebase/state.json
+          retention-days: 90
+          if-no-files-found: warn

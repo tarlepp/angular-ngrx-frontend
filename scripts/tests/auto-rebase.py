@@ -58,26 +58,17 @@ class AutoRebaseSelectionTests(unittest.TestCase):
                 with self.assertRaisesRegex(AUTOMATION.RebaseError, "restricted"):
                     AUTOMATION.require_ci_context()
 
-    def test_only_same_repository_prs_are_tracked_and_label_controls_opt_in(self):
+    def test_only_same_repository_prs_are_tracked_regardless_of_labels(self):
         page = [[
-            pull_request(1, "opted-in", "master", labels=["auto-rebase"]),
-            pull_request(2, "not-opted-in", "master"),
+            pull_request(1, "labeled", "master", labels=["auto-rebase"]),
+            pull_request(2, "unlabeled", "master"),
             pull_request(3, "fork", "master", head_repository="contributor/repo"),
             pull_request(4, "foreign-base", "master", base_repository="other/repo"),
         ]]
 
-        prs = AUTOMATION.normalize_prs("owner/repo", page, "auto-rebase")
+        prs = AUTOMATION.normalize_prs("owner/repo", page)
 
         self.assertEqual([pr["number"] for pr in prs], [1, 2])
-        self.assertTrue(prs[0]["opted_in"])
-        self.assertFalse(prs[1]["opted_in"])
-
-    def test_label_match_is_exact_and_case_sensitive(self):
-        page = [[pull_request(1, "feature", "master", labels=["Auto-Rebase"])]]
-
-        prs = AUTOMATION.normalize_prs("owner/repo", page, "auto-rebase")
-
-        self.assertFalse(prs[0]["opted_in"])
 
     def test_loads_only_a_prior_default_branch_automation_snapshot(self):
         snapshot = {
@@ -208,8 +199,6 @@ class AutoRebaseGitTests(unittest.TestCase):
 
     def reconcile(
         self,
-        *,
-        opted_in: bool,
     ) -> tuple[list[str], bool, dict[str, dict[str, str]]]:
         pr = {
             "number": 1,
@@ -217,7 +206,6 @@ class AutoRebaseGitTests(unittest.TestCase):
             "base_sha": self.new_base,
             "head_ref": "feature",
             "head_sha": self.head,
-            "opted_in": opted_in,
         }
         state = {
             "1": {
@@ -236,7 +224,6 @@ class AutoRebaseGitTests(unittest.TestCase):
                 [pr],
                 state,
                 state_path,
-                "auto-rebase",
             )
         stored = json.loads(state_path.read_text(encoding="utf-8"))["prs"]
         return messages, failed, stored
@@ -303,16 +290,8 @@ class AutoRebaseGitTests(unittest.TestCase):
             self.new_base,
         ))
 
-    def test_unlabeled_pr_is_never_rebased_or_pushed(self):
-        messages, failed, state = self.reconcile(opted_in=False)
-
-        self.assertEqual(messages, [])
-        self.assertFalse(failed)
-        self.assertEqual(AUTOMATION.observed(self.root, "feature"), self.head)
-        self.assertEqual(state["1"]["base_sha"], self.base)
-
-    def test_opted_in_pr_is_rebased_and_pushed_to_its_new_base(self):
-        messages, failed, state = self.reconcile(opted_in=True)
+    def test_unlabeled_pr_is_rebased_and_pushed_to_its_new_base(self):
+        messages, failed, state = self.reconcile()
         new_head = AUTOMATION.observed(self.root, "feature")
 
         self.assertFalse(failed)
@@ -322,39 +301,28 @@ class AutoRebaseGitTests(unittest.TestCase):
         self.assertEqual(self.git("show", f"{new_head}:feature.txt"), "feature")
         self.assertEqual(state["1"]["head_sha"], new_head)
 
-    def test_removed_opt_in_label_prevents_publication(self):
-        with mock.patch.object(AUTOMATION, "protected", return_value=False), \
-             mock.patch.object(
-                 AUTOMATION,
-                 "assert_live_pr",
-                 side_effect=AUTOMATION.RebaseError("opt-in label changed"),
-             ):
-            messages, failed = AUTOMATION.reconcile(
-                self.root,
-                "owner/repo",
-                [{
-                    "number": 1,
-                    "base_ref": "master",
-                    "base_sha": self.new_base,
-                    "head_ref": "feature",
-                    "head_sha": self.head,
-                    "opted_in": True,
-                }],
-                {
-                    "1": {
-                        "base_ref": "master",
-                        "base_sha": self.base,
-                        "head_ref": "feature",
-                        "head_sha": self.head,
-                    },
-                },
-                self.root / "runner-temp/auto-rebase/state.json",
-                "auto-rebase",
-            )
+    def test_live_pr_identity_is_rechecked_without_a_label_requirement(self):
+        pr = {
+            "number": 1,
+            "head_ref": "feature",
+            "base_ref": "master",
+        }
+        live_pr = {
+            "state": "open",
+            "head": {
+                "repo": {"full_name": "owner/repo"},
+                "ref": "feature",
+                "sha": self.head,
+            },
+            "base": {
+                "repo": {"full_name": "owner/repo"},
+                "ref": "master",
+            },
+            "labels": [],
+        }
 
-        self.assertTrue(failed)
-        self.assertIn("opt-in label changed", messages[0])
-        self.assertEqual(AUTOMATION.observed(self.root, "feature"), self.head)
+        with mock.patch.object(AUTOMATION, "api", return_value=live_pr):
+            AUTOMATION.assert_live_pr("owner/repo", pr, self.head)
 
     def test_protected_head_is_never_pushed(self):
         pr = {
@@ -363,7 +331,6 @@ class AutoRebaseGitTests(unittest.TestCase):
             "base_sha": self.new_base,
             "head_ref": "feature",
             "head_sha": self.head,
-            "opted_in": True,
         }
         state = {
             "1": {
@@ -380,7 +347,6 @@ class AutoRebaseGitTests(unittest.TestCase):
                 [pr],
                 state,
                 self.root / "runner-temp/auto-rebase/state.json",
-                "auto-rebase",
             )
 
         self.assertTrue(failed)
@@ -398,7 +364,6 @@ class AutoRebaseGitTests(unittest.TestCase):
             "base_sha": newer_base,
             "head_ref": "feature",
             "head_sha": self.head,
-            "opted_in": True,
         }
         state = {
             "1": {
@@ -416,7 +381,6 @@ class AutoRebaseGitTests(unittest.TestCase):
                 [pr],
                 state,
                 self.root / "runner-temp/auto-rebase/state.json",
-                "auto-rebase",
             )
 
         self.assertTrue(failed)

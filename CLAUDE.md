@@ -443,9 +443,9 @@ It fails the check at low severity or higher. GitHub may classify some
 development dependencies as runtime; review its reported scope and findings.
 Making the check mandatory for merging requires branch protection configuration.
 
-The `auto-rebase.yml` workflow can rebase same-repository pull requests only
-when they carry the `auto-rebase` label. It does not approve or merge PRs; see
-the [script guide](scripts/README.md#opt-in-pull-request-auto-rebase) for its
+The `auto-rebase.yml` workflow automatically attempts to rebase eligible
+same-repository pull requests. It does not approve or merge PRs; see the
+[script guide](scripts/README.md#automatic-pull-request-rebasing) for its
 snapshot, branch-safety, and GitHub App requirements.
 
 The reusable Yarn setup action pins a Node.js version. CI uses the guarded

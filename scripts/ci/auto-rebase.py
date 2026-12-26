@@ -174,9 +174,8 @@ def load_state(repository: str, default_branch: str, run_id: int) -> dict[str, A
 def normalize_prs(
     repository: str,
     pages: list[Any],
-    opt_in_label: str,
 ) -> list[dict[str, Any]]:
-    """Extract open same-repository PRs and mark explicit label opt-ins."""
+    """Extract open pull requests whose branches belong to this repository."""
     prs = []
 
     for page in pages:
@@ -202,7 +201,6 @@ def normalize_prs(
                 "head_sha": head["sha"],
                 "base_ref": base["ref"],
                 "base_sha": base["sha"],
-                "opted_in": any(label["name"] == opt_in_label for label in item["labels"]),
             })
 
     return prs
@@ -359,9 +357,8 @@ def assert_live_pr(
     repository: str,
     pr: dict[str, Any],
     head: str,
-    opt_in_label: str,
 ) -> None:
-    """Recheck PR identity and opt-in immediately before publishing."""
+    """Recheck PR identity immediately before publishing."""
     current = api(f"repos/{repository}/pulls/{pr['number']}")
     head_repo = current["head"]["repo"]
     base_repo = current["base"]["repo"]
@@ -375,9 +372,8 @@ def assert_live_pr(
         or current["head"]["ref"] != pr["head_ref"]
         or current["head"]["sha"] != head
         or current["base"]["ref"] != pr["base_ref"]
-        or not any(label["name"] == opt_in_label for label in current["labels"])
     ):
-        raise RebaseError("pull request, opt-in label, or branch changed during rebase")
+        raise RebaseError("pull request or branch changed during rebase")
 
 
 def observed(repo: Path, branch: str) -> str:
@@ -434,10 +430,9 @@ def reconcile(
     prs: list[dict[str, Any]],
     state: dict[str, Any],
     state_path: Path,
-    opt_in_label: str,
     report: Callable[[str], None] | None = None,
 ) -> tuple[list[str], bool]:
-    """Rebase opted-in branches in stack order and retain verified boundaries."""
+    """Rebase eligible branches in stack order and retain verified boundaries."""
     ordered, blocked = order_prs(prs)
     refs: dict[str, str] = {}
     failures: set[int] = set(blocked)
@@ -482,11 +477,7 @@ def reconcile(
         if is_ancestor(repo, base, head):
             state[str(number)] = snapshot(pr, base, head)
             store_state(state_path, state)
-            if pr["opted_in"]:
-                record(f"PR #{number}: already up to date")
-            continue
-
-        if not pr["opted_in"]:
+            record(f"PR #{number}: already up to date")
             continue
 
         try:
@@ -513,7 +504,7 @@ def reconcile(
                 raise RebaseError("base branch changed during rebase")
             if protected(repository, pr["head_ref"]):
                 raise RebaseError("head branch became protected during rebase")
-            assert_live_pr(repository, pr, head, opt_in_label)
+            assert_live_pr(repository, pr, head)
 
             if observed(repo, pr["base_ref"]) != base:
                 raise RebaseError("base branch changed before publication")
@@ -559,7 +550,6 @@ def main() -> int:
     repository = os.environ["GITHUB_REPOSITORY"]
     token = os.environ["REBASE_TOKEN"]
     default_branch = os.environ["DEFAULT_BRANCH"]
-    opt_in_label = os.environ.get("OPT_IN_LABEL", "auto-rebase")
     state_path = Path(os.environ["RUNNER_TEMP"]) / "auto-rebase/state.json"
     summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
 
@@ -569,7 +559,7 @@ def main() -> int:
     GIT_AUTH = base64.b64encode(f"x-access-token:{token}".encode()).decode()
     state = load_state(repository, default_branch, int(os.environ["GITHUB_RUN_ID"]))
     pages = api(f"repos/{repository}/pulls?state=open&per_page=100", paginate=True)
-    prs = normalize_prs(repository, pages, opt_in_label)
+    prs = normalize_prs(repository, pages)
     skipped = [
         item["number"]
         for page in pages
@@ -579,7 +569,7 @@ def main() -> int:
 
     with summary.open("a", encoding="utf-8") as output:
         output.write("## Automatic PR rebase\n\n")
-        output.write(f"Opt-in label: `{opt_in_label}`\n\n")
+        output.write("Eligible same-repository pull requests are processed automatically.\n\n")
 
     for number in skipped:
         with summary.open("a", encoding="utf-8") as output:
@@ -599,11 +589,11 @@ def main() -> int:
                 output.write(f"* {message}\n")
 
         messages, failed = reconcile(
-            repo, repository, prs, state, state_path, opt_in_label, report,
+            repo, repository, prs, state, state_path, report,
         )
 
     if not messages and not skipped:
-        report("No opted-in pull requests need rebasing.")
+        report("No eligible pull requests need rebasing.")
 
     return 1 if failed else 0
 

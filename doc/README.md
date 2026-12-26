@@ -25,6 +25,10 @@ topic.
 * [Custom commands](COMMANDS.md) - public Make entrypoints used in development.
 * [GitHub Actions update guide](ACTIONS_UPDATE.md) - maintenance workflow for
   SHA-pinned GitHub Actions and update checks.
+* [GitHub Actions workflows](GITHUB_WORKFLOWS.md) - workflow triggers, CI job
+  dependencies, and report-only classification.
+* [Required checks](REQUIRED_CHECKS.md) - observed GitHub merge checks for
+  `master` and how to verify current branch protection.
 * [Concepts and features](CONCEPTS_AND_FEATURES.md) - overview of the
   application architecture and notable features.
 * [Dependency update](DEPENDENCY_UPDATE.md) - dependency upgrade workflow and
@@ -62,6 +66,8 @@ For the most common starting points:
 * AI-assisted change policy: [`AI_RULES.md`](AI_RULES.md)
 * AI agents and skills: [`AI_AGENTS_AND_SKILLS.md`](AI_AGENTS_AND_SKILLS.md)
 * Copilot client setup: [`AI_AGENT_CLIENT_SETUP.md`](AI_AGENT_CLIENT_SETUP.md)
+* GitHub Actions workflows: [`GITHUB_WORKFLOWS.md`](GITHUB_WORKFLOWS.md)
+* Required checks: [`REQUIRED_CHECKS.md`](REQUIRED_CHECKS.md)
 * Day-to-day commands: [`COMMANDS.md`](COMMANDS.md)
 * Multi-platform Docker images:
   [`DOCKER_MULTI_PLATFORM.md`](DOCKER_MULTI_PLATFORM.md)

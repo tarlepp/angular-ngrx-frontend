@@ -80,6 +80,8 @@ for live-client verification expectations.
 * [`CLAUDE.md`](../CLAUDE.md) provides project context and workflow notes.
 * [AI rules](AI_RULES.md) describe guidance ownership, maintenance, and
   validation evidence.
+* [Copilot client setup](AI_AGENT_CLIENT_SETUP.md) covers client support,
+  customization discovery, tool access, and troubleshooting.
 * [Feature agents](FEATURE_AGENTS.md) document agent roles and handoffs.
 * The [skills index](../.github/skills/README.md) and its
   [shared guidance](../.github/skills/shared-guidance.md) document

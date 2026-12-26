@@ -261,6 +261,7 @@ conventions already documented in this order:
 * `.github/copilot-instructions.md` as the Copilot entry point,
 * `doc/AI_AGENTS_AND_SKILLS.md` for choosing between agent roles and
   task-specific skills,
+* `doc/AI_AGENT_CLIENT_SETUP.md` for client support and discovery diagnostics,
 * `CLAUDE.md` for broader architecture and workflow context,
 * `doc/AI_RULES.md` for how AI guidance is maintained over time,
 * `.github/skills/README.md` for the available task-specific workflows, and

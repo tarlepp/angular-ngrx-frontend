@@ -116,6 +116,9 @@ separately. A documented handoff does not establish that the client executed it.
 
 <a id="compatibility-and-limitations"></a>
 
+For client setup and discovery troubleshooting, see
+[AI agent client setup](AI_AGENT_CLIENT_SETUP.md).
+
 Custom agent discovery, available tool names, and nested delegation depend on
 the Copilot client and configuration. The profiles are not security sandboxes:
 tool permissions and user approvals still apply. Static Markdown checks do not

@@ -237,7 +237,9 @@ make build              # Create a development build
 make build-prod         # Create a production build
 make test               # Run unit tests
 make test-headless      # Run unit tests with ChromeHeadless
-make e2e                # Run end-to-end tests
+make e2e-install-deps   # Install Chromium system libraries (requires root)
+make e2e-install        # Download Playwright Chromium
+make e2e                # Run the browser smoke test
 make lint               # Run the aggregate lint suite
 make fix                # Run supported auto-fixes
 make extract-translations
@@ -249,6 +251,12 @@ make update             # Interactive dependency update
 make protect-dependencies
 make version
 ```
+
+The browser test starts a separate server on port `4300` and mocks its backend
+version response. Install the system libraries and browser in the development
+container before running it; system package installation requires elevated
+privileges and may prompt for authentication. Container recreation may require
+installing them again. It does not test a live backend.
 
 `make ng` is a help-only target, not a generic Angular CLI argument-forwarder.
 Karma needs a Chrome or Chromium binary in the selected environment; the

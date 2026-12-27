@@ -89,7 +89,7 @@ help: ## Show public Make commands
 TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	check-skills test-skills lint-workflows lint-shell audit-workflows pre-pr-checks \
 	workflow-validator-pins lint-python typecheck-python \
-	test test-headless e2e ng i18n-extract i18n-find build build-prod install install-immutable \
+	test test-headless e2e e2e-install e2e-install-deps start-e2e ng i18n-extract i18n-find build build-prod install install-immutable \
 	setup-corepack bootstrap-corepack prepare-yarn version protect-dependencies \
 	start-yarn start-yarn-prod extract-translations check-translations check-translation-drift \
 	update check-action-updates action-pins project-stats \
@@ -126,7 +126,10 @@ workflow-validator-pins: ## Report pinned workflow validator versions and checks
 pre-pr-checks: ## Run bounded local lint, skill, workflow, and headless unit checks
 test: ## Run Angular unit tests
 test-headless: ## Run Angular unit tests once with ChromeHeadless
-e2e: ## Run legacy end-to-end tests
+e2e: ## Run Playwright browser tests
+e2e-install: ## Download the Playwright Chromium headless browser
+e2e-install-deps: ## Install Chromium system dependencies (requires root)
+start-e2e: ## Start the isolated browser-test server
 ng: ## Show Angular CLI help
 i18n-extract: ## Run the underlying translation extraction tool
 i18n-find: ## Find translation keys with the underlying tool
@@ -198,6 +201,9 @@ COMMAND_pre-pr-checks = bash scripts/pre-pr-checks.sh
 COMMAND_test = yarn run test
 COMMAND_test-headless = yarn run test --watch=false --browsers=ChromeHeadless
 COMMAND_e2e = yarn run e2e
+COMMAND_e2e-install = yarn playwright install chromium --only-shell
+COMMAND_e2e-install-deps = yarn playwright install-deps chromium
+COMMAND_start-e2e = yarn run start-e2e
 COMMAND_ng = yarn run ng
 COMMAND_i18n-extract = yarn run i18n:extract
 COMMAND_i18n-find = yarn run i18n:find

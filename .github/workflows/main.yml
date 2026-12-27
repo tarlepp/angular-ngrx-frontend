@@ -123,6 +123,15 @@ jobs:
       - name: Run headless unit tests
         run: make EXECUTION_ENV=ci test-headless
 
+      - name: Install Chromium system dependencies
+        run: make EXECUTION_ENV=ci e2e-install-deps
+
+      - name: Download Playwright Chromium
+        run: make EXECUTION_ENV=ci e2e-install
+
+      - name: Run browser smoke test
+        run: make EXECUTION_ENV=ci e2e
+
   check-translations:
     name: Check that translations are up-to-date
     runs-on: ubuntu-24.04

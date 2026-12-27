@@ -5,6 +5,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -19,6 +20,57 @@ if SPEC is None or SPEC.loader is None:
     raise RuntimeError("Could not load the automatic rebase helper")
 AUTOMATION = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(AUTOMATION)
+
+
+class PermissionDiagnosticsWorkflowTests(unittest.TestCase):
+    def setUp(self):
+        workflow = SCRIPT.parents[2] / ".github/workflows/auto-rebase-permission-diagnostics.yml"
+        self.content = workflow.read_text(encoding="utf-8")
+
+    def test_is_manual_default_branch_only_and_uses_no_other_actions(self):
+        triggers = self.content.split("\npermissions:", 1)[0].split("\non:\n", 1)[1]
+        self.assertEqual(triggers.strip(), "workflow_dispatch:")
+        self.assertIn("permissions: {}", self.content)
+        self.assertIn("github.event.repository.default_branch", self.content)
+        self.assertIn('if [ "$SELECTED_REF" != "$DEFAULT_REF" ]; then', self.content)
+        self.assertLess(
+            self.content.index('if [ "$SELECTED_REF" != "$DEFAULT_REF" ]; then'),
+            self.content.index("uses: actions/create-github-app-token@"),
+        )
+        actions = re.findall(r"(?m)^\s+uses:\s+([^\s]+)", self.content)
+        self.assertEqual(len(actions), 3)
+        self.assertTrue(all(action.startswith("actions/create-github-app-token@") for action in actions))
+        self.assertNotRegex(self.content, r"(?m)^\s*(?:git\s+push|.*make .*auto-rebase)\b")
+
+    def test_each_permission_is_probed_separately_and_failures_are_reported(self):
+        steps = re.split(r"(?m)^      - name: ", self.content)
+        probes = [step for step in steps if "uses: actions/create-github-app-token@" in step]
+        self.assertEqual(len(probes), 3)
+        expected = {
+            "contents": ("contents", "write"),
+            "pulls": ("pull-requests", "read"),
+            "workflows": ("workflows", "write"),
+        }
+        for step in probes:
+            step_id = re.search(r"(?m)^        id: ([a-z]+)$", step)
+            self.assertIsNotNone(step_id)
+            assert step_id is not None
+            self.assertIn(step_id.group(1), expected)
+            requested = re.findall(r"(?m)^          permission-([a-z-]+): (read|write)$", step)
+            self.assertEqual(requested, [expected.pop(step_id.group(1))])
+            self.assertIn("continue-on-error: true", step)
+            self.assertIn("vars.DOCKER_IMAGE_UPDATE_APP_CLIENT_ID", step)
+            self.assertIn("secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY", step)
+        self.assertEqual(expected, {})
+        report = steps[-1]
+        for step_id, result_name in (
+            ("contents", "CONTENTS_RESULT"),
+            ("pulls", "PULLS_RESULT"),
+            ("workflows", "WORKFLOWS_RESULT"),
+        ):
+            self.assertIn(f"{result_name}: ${{{{ steps.{step_id}.outcome }}}}", report)
+            self.assertIn(f'"${result_name}" != success', report)
+        self.assertIn("exit 1", report)
 
 
 def pull_request(

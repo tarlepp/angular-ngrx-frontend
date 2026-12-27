@@ -158,7 +158,7 @@ classify-ci-changes: ## Report committed changes using CI_EVENT_NAME, CI_BASE_SH
 ci-classification-summary: ## Render a shadow section from CLASSIFICATION_FILE
 validate-cve-source: ## Validate a CVE evidence source run
 update-skill-prs: ## Resolve eligible skill PR conflicts (publication authorization required)
-auto-rebase: ## Rebase explicitly opted-in pull requests (CI-only)
+auto-rebase: ## Rebase eligible same-repository pull requests (CI-only)
 cve-yarn-context: ## Record Yarn audit context for CI evidence
 cve-yarn-audit: ## Collect Yarn advisory evidence and its native exit status
 test-scripts: ## Run development-container script regression suites
@@ -172,7 +172,7 @@ test-workflow-audit: ## Test workflow auditing
 test-workflow-validator-pins: ## Test workflow validator pin inventory validation
 test-ci-summary: ## Test actual and shadow CI reporting
 test-ci-classification: ## Test conservative change classification
-test-auto-rebase: ## Test opt-in pull request rebasing
+test-auto-rebase: ## Test automatic pull request rebasing
 test-cve-source: ## Test CVE source validation
 test-skill-prs: ## Test skill conflict automation
 test-make-entrypoints: ## Test Make routing, contexts, and argument forwarding

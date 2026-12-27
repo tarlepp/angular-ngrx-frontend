@@ -21,7 +21,7 @@ This directory contains different scripts that are used during development.
     * [CVE evidence helpers](#cve-evidence-helpers)
     * [AI skill validation](#ai-skill-validation)
     * [Skill PR conflict automation](#skill-pr-conflict-automation)
-    * [Opt-in pull request auto-rebase](#opt-in-pull-request-auto-rebase)
+    * [Automatic pull request rebasing](#automatic-pull-request-rebasing)
     * [Python helper lint](#python-helper-lint)
     * [Python helper type checking](#python-helper-type-checking)
     * [Standalone shell lint](#standalone-shell-lint)
@@ -63,8 +63,8 @@ the target is explicitly documented as a host-only Docker helper.
   * Check skill metadata, canonical AI documents, and local Markdown links
 * [Skill PR conflict automation](#skill-pr-conflict-automation)
   * Resolve narrowly scoped skill-index conflicts in eligible pull requests
-* [Opt-in pull request auto-rebase](#opt-in-pull-request-auto-rebase)
-  * Rebase explicitly labeled same-repository pull requests without merging them
+* [Automatic pull request rebasing](#automatic-pull-request-rebasing)
+  * Rebase eligible same-repository pull requests without merging them
 * [Python helper lint](#python-helper-lint)
   * Check Python helpers with the backend-compatible pinned Ruff release
 * [Python helper type checking](#python-helper-type-checking)
@@ -578,16 +578,15 @@ The public `make update-skill-prs` action still requires authorization: it
 uses the configured GitHub App workflow credentials and can update eligible
 PR branches. Do not invoke it without an explicitly approved live run.
 
-### Opt-in pull request auto-rebase [ᐞ](#table-of-contents)
+### Automatic pull request rebasing [ᐞ](#table-of-contents)
 
-<a id="opt-in-pull-request-auto-rebase"></a>
+<a id="automatic-pull-request-rebasing"></a>
 
 The [`auto-rebase.yml`](../.github/workflows/auto-rebase.yml) workflow checks
 for eligible pull requests after successful CI on the default branch, hourly,
-and when manually dispatched from the default branch. Add the exact
-`auto-rebase` label to a same-repository pull request to opt that PR into
-rebasing. A repository maintainer must create the label if it is not present;
-the workflow does not create labels. It never merges PRs or approves them.
+and when manually dispatched from the default branch. It automatically attempts
+to rebase eligible same-repository pull requests; no label is required. It
+never merges PRs or approves them.
 
 The GitHub App configured by `DOCKER_IMAGE_UPDATE_APP_CLIENT_ID` and
 `DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY` needs **Contents: write**,
@@ -598,7 +597,7 @@ snapshot retrieval.
 
 The automation records verified branch boundaries for same-repository open
 PRs, processes stacked PRs parent-first, and pushes only with an exact-head
-force-with-lease after rechecking the PR, label, base, and branch protection.
+force-with-lease after rechecking the PR, base, and branch protection.
 Forks, protected branches, merge commits, signed commits, conflicts, ambiguous
 stacks, and missing or unverifiable snapshots are not rebased. Resolve skipped
 cases manually; the workflow reports per-PR results in its run summary.

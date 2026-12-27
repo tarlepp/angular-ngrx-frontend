@@ -23,14 +23,16 @@ override GH_REPO := $(value GH_REPO)
 override BASE_BRANCH := $(value BASE_BRANCH)
 override SOURCE_SHA := $(value SOURCE_SHA)
 override DEFAULT_BRANCH := $(value DEFAULT_BRANCH)
+override PRE_PR_BASE := $(value PRE_PR_BASE)
 
 export HOST_UID HOST_GID EXECUTION_ENV
 export VERSION IMAGE PLATFORM PLATFORMS DOCKERFILE TARGET TAG BUILDER
 export CI_EVENT_NAME CI_BASE_SHA CI_HEAD_SHA CI_NEEDS_JSON CLASSIFICATION_FILE
 export SOURCE_RUN GH_REPO BASE_BRANCH SOURCE_SHA DEFAULT_BRANCH
+export PRE_PR_BASE
 export PYTHONDONTWRITEBYTECODE = 1
 
-FORWARDED_VARIABLES = VERSION CI_EVENT_NAME CI_BASE_SHA CI_HEAD_SHA CI_NEEDS_JSON CLASSIFICATION_FILE SOURCE_RUN GH_REPO BASE_BRANCH SOURCE_SHA DEFAULT_BRANCH GH_TOKEN CHROME_BIN NO_COLOR
+FORWARDED_VARIABLES = VERSION CI_EVENT_NAME CI_BASE_SHA CI_HEAD_SHA CI_NEEDS_JSON CLASSIFICATION_FILE SOURCE_RUN GH_REPO BASE_BRANCH SOURCE_SHA DEFAULT_BRANCH PRE_PR_BASE GH_TOKEN CHROME_BIN NO_COLOR
 ifneq ($(origin ZIZMOR_MIN_SEVERITY),undefined)
 override ZIZMOR_MIN_SEVERITY := $(value ZIZMOR_MIN_SEVERITY)
 export ZIZMOR_MIN_SEVERITY
@@ -87,7 +89,7 @@ help: ## Show public Make commands
 	@grep -E '^[a-zA-Z-]+:.*?## .*$$' Makefile | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[32m%-30s\033[0m %s\n", $$1, $$2}'
 
 TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
-	check-skills test-skills lint-workflows lint-shell audit-workflows pre-pr-checks \
+	check-skills test-skills lint-workflows lint-shell audit-workflows pre-pr-checks pre-pr-checks-targeted \
 	workflow-validator-pins lint-python typecheck-python \
 	test test-headless e2e e2e-install e2e-install-deps start-e2e ng i18n-extract i18n-find build build-prod install install-immutable \
 	setup-corepack bootstrap-corepack prepare-yarn version protect-dependencies \
@@ -124,6 +126,7 @@ lint-shell: ## Lint standalone shell scripts with ShellCheck
 audit-workflows: ## Audit workflows and local actions with zizmor
 workflow-validator-pins: ## Report pinned workflow validator versions and checksums
 pre-pr-checks: ## Run bounded local lint, skill, workflow, and headless unit checks
+pre-pr-checks-targeted: ## Run conservative targeted local checks (PRE_PR_BASE=full SHA)
 test: ## Run Angular unit tests
 test-headless: ## Run Angular unit tests once with ChromeHeadless
 e2e: ## Run Playwright browser tests
@@ -198,6 +201,7 @@ COMMAND_lint-shell = bash scripts/lint-shell.sh
 COMMAND_audit-workflows = bash scripts/audit-workflows.sh
 COMMAND_workflow-validator-pins = python3 scripts/workflow-validator-pins.py --report
 COMMAND_pre-pr-checks = bash scripts/pre-pr-checks.sh
+COMMAND_pre-pr-checks-targeted = bash scripts/pre-pr-checks.sh --targeted
 COMMAND_test = yarn run test
 COMMAND_test-headless = yarn run test --watch=false --browsers=ChromeHeadless
 COMMAND_e2e = yarn run e2e

@@ -459,7 +459,7 @@ for merging.
 
 The summary job fetches full history for the pull request's immutable base/head
 comparison; pushes recommend full CI. The classifier does not select or skip
-checks. See the [workflow guide](doc/GITHUB_WORKFLOWS.md#report-only-ci-classification)
+hosted checks. See the [workflow guide](doc/GITHUB_WORKFLOWS.md#report-only-ci-classification)
 for details.
 
 ### Preferred validation commands for AI-assisted changes [ᐞ](#table-of-contents)

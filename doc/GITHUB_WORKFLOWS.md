@@ -88,6 +88,9 @@ selection rules. It is a developer convenience, not a way to select or skip
 hosted CI jobs or to prove that a GitHub-hosted workflow ran. See
 [Custom commands](COMMANDS.md#local-pre-pr-checks) and
 [Required checks](REQUIRED_CHECKS.md) for the corresponding merge policy.
+The opt-in `make pre-pr-checks-targeted` uses a supplied base SHA to select
+documentation checks only when the committed range and working tree qualify;
+otherwise it runs the default local sequence.
 
 ---
 

@@ -57,11 +57,15 @@ graph is not, by itself, the source of branch merge requirements; see
 | [`scorecard.yml`](../.github/workflows/scorecard.yml) | Push to `master`, a weekly schedule, manual dispatch, and branch-protection changes | Runs OpenSSF Scorecard analysis. |
 | [`vulnerability-scan.yml`](../.github/workflows/vulnerability-scan.yml) | Daily schedule and manual dispatch | Builds development and production images, scans them with Trivy, and uploads SARIF results. |
 | [`docker-image-updates.yml`](../.github/workflows/docker-image-updates.yml) | Daily schedule and manual dispatch | On the default branch, updates Docker image pins and opens or updates a pull request when changes are found. |
+| [`auto-rebase.yml`](../.github/workflows/auto-rebase.yml) | Hourly schedule, manual dispatch, and successful default-branch push CI | Attempts to rebase eligible same-repository pull requests without requiring a label. |
+| [`auto-rebase-permission-diagnostics.yml`](../.github/workflows/auto-rebase-permission-diagnostics.yml) | Manual dispatch | On the default branch, probes the GitHub App permissions used by auto-rebase without updating branches. |
 | [`skill-pr-conflicts.yml`](../.github/workflows/skill-pr-conflicts.yml) | Push to `master`, manual dispatch, and pull requests touching its listed paths | Tests the conflict helper on pull requests; performs updates only for non-PR runs on the default branch. |
 | [`cve-evidence.yml`](../.github/workflows/cve-evidence.yml) | Manual dispatch | On the default branch, validates a source run and collects dependency and image evidence. |
 
 Each workflow owns its own permissions, conditions, and failure behavior.
 Inspect its definition before relying on behavior not summarized here.
+For auto-rebase safeguards and first-run limitations, see the
+[script guide](../scripts/README.md#automatic-pull-request-rebasing).
 
 ## Report-only CI classification [ᐞ](#table-of-contents)
 
@@ -77,10 +81,12 @@ for classifier inputs and limitations.
 
 <a id="local-checks"></a>
 
-`make pre-pr-checks` selects local checks for a committed range. It is a
-developer convenience, not a way to select or skip hosted CI jobs or to prove
-that a GitHub-hosted workflow ran. See [Custom commands](COMMANDS.md#local-pre-pr-checks)
-and [Required checks](REQUIRED_CHECKS.md) for the corresponding merge policy.
+`make pre-pr-checks` runs a fixed sequence of local checks on the current
+working tree, not a committed range; individual tools retain their own file
+selection rules. It is a developer convenience, not a way to select or skip
+hosted CI jobs or to prove that a GitHub-hosted workflow ran. See
+[Custom commands](COMMANDS.md#local-pre-pr-checks) and
+[Required checks](REQUIRED_CHECKS.md) for the corresponding merge policy.
 
 ---
 

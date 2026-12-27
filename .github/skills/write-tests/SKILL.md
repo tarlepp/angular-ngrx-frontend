@@ -34,8 +34,8 @@ incidental internal calls.
 
 Existing application specs live beside their code, for example
 [`authentication.reducer.spec.ts`](../../../src/app/store/authentication/authentication.reducer.spec.ts).
-Protractor remains in the workspace as a legacy E2E target; do not assume it
-is a maintained test suite or add dependencies without justification.
+Playwright browser tests live in [`e2e/`](../../../e2e/); their smoke test
+mocks the backend and does not verify a live backend contract.
 
 ## Workflow [ᐞ](#table-of-contents)
 
@@ -64,6 +64,9 @@ target in the guarded native-runner mode:
 ```bash
 make test-headless
 ```
+
+For browser journeys, install the documented Chromium prerequisites and run
+`make e2e`; see [project commands](../../../doc/COMMANDS.md#project-commands).
 
 Use the smallest relevant test selection supported by the installed Angular
 runner's Make interface, then broaden checks when affected behavior warrants

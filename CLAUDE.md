@@ -67,7 +67,7 @@ repository code, scripts, and CI configuration as the source of truth.
 * **Layout**: `@ngbracket/ngx-layout`
 * **i18n**: Transloco via `@jsverse/transloco`
 * **Authentication**: JWT-based authentication with `@auth0/angular-jwt`
-* **Testing**: Karma + Jasmine for unit tests, Protractor still present for E2E
+* **Testing**: Karma + Jasmine for unit tests, Playwright for browser tests
 * **Package manager**: Yarn via Corepack
 * **Container runtime**: pinned Node versions in Docker and CI
 
@@ -431,9 +431,10 @@ make i18n-find
 
 The main workflow in `.github/workflows/main.yml` runs frontend linting,
 documentation and script checks, workflow and helper validation, headless unit
-tests, translation checks, Docker base-image checks, and a gated image build
-with Trivy scanning. Its final job summarizes actual results and appends the
-report-only change classification. See [GitHub Actions workflows](doc/GITHUB_WORKFLOWS.md)
+and Playwright browser tests, translation checks, Docker base-image checks,
+and a gated image build with Trivy scanning. Its final job summarizes actual
+results and appends the report-only change classification. See
+[GitHub Actions workflows](doc/GITHUB_WORKFLOWS.md)
 for triggers and job dependencies, and [Required checks](doc/REQUIRED_CHECKS.md)
 for the observed `master` branch-protection contexts.
 
@@ -502,7 +503,6 @@ The Angular workspace currently defines:
 * `localProduction` build configuration
 * Karma test target
 * ESLint lint target
-* Protractor E2E target
 
 ### TypeScript configuration [ᐞ](#table-of-contents)
 
@@ -623,10 +623,12 @@ The development image does not currently install a browser.
 
 <a id="e2e-tests"></a>
 
-* Protractor configuration lives in `e2e/protractor.conf.js`
-* Angular workspace still contains an E2E target
-* treat Protractor as legacy and verify whether it should be retained or
-  migrated before investing heavily in new E2E coverage
+Playwright configuration lives in `playwright.config.ts`, with tests in `e2e/`.
+Run `make e2e-install-deps` to install system libraries with elevated privileges,
+then `make e2e-install` to download Chromium and `make e2e` to run the tests.
+The isolated server uses port `4300`; the smoke test mocks the backend version
+response rather than testing a live backend. The existing CI unit-test job also
+runs this browser test.
 
 ## Common issues and notes [ᐞ](#table-of-contents)
 

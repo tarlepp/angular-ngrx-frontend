@@ -28,7 +28,8 @@ requests targeting any branch, including stacked pull requests. Its jobs are:
   `make check-skills`, and `make test-scripts`.
 * **`Validate GitHub Actions workflows`** - Runs workflow lint, ShellCheck,
   Python lint and type checks, and the workflow security audit.
-* **`Run unit tests`** - Runs headless Angular unit tests.
+* **`Run unit tests`** - Runs headless Angular unit tests and the Playwright
+  browser smoke test, installing Chromium and its system dependencies first.
 * **`Check that translations are up-to-date`** - Runs the translation
   extraction drift check.
 * **`Check that there are no untranslated text tags`** - Runs the

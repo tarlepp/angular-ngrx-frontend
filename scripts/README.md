@@ -595,6 +595,15 @@ permission allows the App's branch update to trigger normal PR workflows;
 the workflow itself uses a read-only `GITHUB_TOKEN` for discovery and
 snapshot retrieval.
 
+If token creation fails, a maintainer can manually dispatch
+[`auto-rebase-permission-diagnostics.yml`](../.github/workflows/auto-rebase-permission-diagnostics.yml)
+on the default branch. It requests each required permission in a separate
+repository-scoped App token, reports each step's outcome, and fails if any
+probe fails. It does not check out code or rebase branches; the token action
+revokes successful tokens at the end of the job. A failed probe can also
+indicate an authentication or service error, so inspect its error before
+changing permissions. Workflow dispatch requires separate authorization.
+
 The automation records verified branch boundaries for same-repository open
 PRs, processes stacked PRs parent-first, and pushes only with an exact-head
 force-with-lease after rechecking the PR, base, and branch protection.

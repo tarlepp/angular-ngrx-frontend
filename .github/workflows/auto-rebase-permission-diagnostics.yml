@@ -1,0 +1,62 @@
+name: Diagnose auto-rebase App permissions
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  diagnose:
+    name: Diagnose App permissions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Require the default branch
+        env:
+          SELECTED_REF: ${{ github.ref }}
+          DEFAULT_REF: refs/heads/${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$SELECTED_REF" != "$DEFAULT_REF" ]; then
+            echo "::error::Run this workflow on the default branch."
+            exit 1
+          fi
+
+      - name: Probe Contents write
+        id: contents
+        continue-on-error: true
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.DOCKER_IMAGE_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Probe Pull requests read
+        id: pulls
+        continue-on-error: true
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.DOCKER_IMAGE_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY }}
+          permission-pull-requests: read
+
+      - name: Probe Workflows write
+        id: workflows
+        continue-on-error: true
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.DOCKER_IMAGE_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY }}
+          permission-workflows: write
+
+      - name: Require all probes to succeed
+        env:
+          CONTENTS_RESULT: ${{ steps.contents.outcome }}
+          PULLS_RESULT: ${{ steps.pulls.outcome }}
+          WORKFLOWS_RESULT: ${{ steps.workflows.outcome }}
+        run: |
+          printf 'Contents write: %s\nPull requests read: %s\nWorkflows write: %s\n' \
+            "$CONTENTS_RESULT" "$PULLS_RESULT" "$WORKFLOWS_RESULT"
+          if [ "$CONTENTS_RESULT" != success ] || [ "$PULLS_RESULT" != success ] || [ "$WORKFLOWS_RESULT" != success ]; then
+            echo "::error::One or more App token probes failed; inspect their step results."
+            exit 1
+          fi

@@ -33,6 +33,8 @@ orientation, not a substitute for their actual triggers and conditions:
   including dependent PRs, and merge-group check requests.
 * [`dependency-review.yml`](../../workflows/dependency-review.yml) reviews
   dependency changes on pull requests.
+* [`dependabot-pr-status.yml`](../../workflows/dependabot-pr-status.yml)
+  reports open Dependabot PR merge states on a schedule or manual dispatch.
 * [`docker-image-updates.yml`](../../workflows/docker-image-updates.yml)
   performs scheduled or manual default-branch image maintenance and can
   create a PR using a GitHub App token.

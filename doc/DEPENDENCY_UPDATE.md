@@ -92,6 +92,12 @@ make update             # Interactive dependency updates
 make install-immutable  # Validate the resulting lockfile
 ```
 
+The daily `Report Dependabot pull request status` workflow provides a read-only
+summary of open Dependabot PRs and their GitHub merge states. It can also be
+manually dispatched on the default branch. The report does not inspect alert
+details, change PRs, or prove that checks have passed; see the
+[script guide](../scripts/README.md#dependabot-pr-status).
+
 ## CVE remediation evidence [ᐞ](#table-of-contents)
 
 <a id="cve-remediation-evidence"></a>

@@ -112,7 +112,7 @@ class CiChangeClassificationTests(unittest.TestCase):
     def test_pushes_and_unknown_events_never_recommend_selection(self):
         self.write("README.md")
         head = self.commit()
-        for event in ("push", "workflow_dispatch", ""):
+        for event in ("push", "merge_group", "workflow_dispatch", ""):
             with self.subTest(event=event):
                 report = self.classify(head, event=event)
                 self.assertEqual(report["classification"], "full")

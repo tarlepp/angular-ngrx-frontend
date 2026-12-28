@@ -29,8 +29,8 @@ orientation, not a substitute for their actual triggers and conditions:
 
 * [`main.yml`](../../workflows/main.yml) runs frontend linting, tests,
   translation and workflow checks, image-update detection, and a gated image
-  build and scan. It handles pushes to `master` and pull requests to any
-  branch, including dependent PRs.
+  build and scan. It handles pushes to `master`, pull requests to any branch,
+  including dependent PRs, and merge-group check requests.
 * [`dependency-review.yml`](../../workflows/dependency-review.yml) reviews
   dependency changes on pull requests.
 * [`docker-image-updates.yml`](../../workflows/docker-image-updates.yml)

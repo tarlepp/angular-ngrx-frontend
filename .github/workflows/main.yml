@@ -4,11 +4,14 @@
 name: CI
 
 on:
-  # Run on master pushes and pull requests to any branch, including stack layers.
+  # Run on master pushes, pull requests, and merge groups.
   push:
     branches:
       - master
   pull_request:
+  merge_group:
+    types:
+      - checks_requested
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

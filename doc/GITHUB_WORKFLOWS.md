@@ -19,8 +19,9 @@ recheck them when CI changes.
 
 <a id="main-ci"></a>
 
-[`main.yml`](../.github/workflows/main.yml) runs on pushes to `master` and pull
-requests targeting any branch, including stacked pull requests. Its jobs are:
+[`main.yml`](../.github/workflows/main.yml) runs on pushes to `master`, pull
+requests targeting any branch, including stacked pull requests, and
+`merge_group` check requests. Its jobs are:
 
 * **`Lint application code`** - Runs `make lint-ts`.
 * **`Lint application SCSS files`** - Runs `make lint-scss`.
@@ -46,6 +47,11 @@ CI uses the guarded `EXECUTION_ENV=ci` Make mode so project commands run in the
 GitHub-hosted runner environment. The main workflow's `build` job dependency
 graph is not, by itself, the source of branch merge requirements; see
 [Required checks](REQUIRED_CHECKS.md).
+
+Merge-group support does not enable a merge queue or configure required checks.
+Before enabling one, verify that every required external check, including the
+observed Snyk context, reports on merge-group commits. See GitHub's
+[merge queue CI guidance](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue#configuring-continuous-integration-ci-workflows-for-merge-queues).
 
 ## Other workflows [ᐞ](#table-of-contents)
 
@@ -75,7 +81,7 @@ For auto-rebase safeguards and first-run limitations, see the
 The final `Report CI job results` job appends a shadow classification to the
 workflow summary after the actual jobs. The classifier reports a recommendation
 from the committed change range; it does not select, skip, or weaken CI jobs.
-Pushes recommend full CI. See the [script guide](../scripts/README.md#ci-change-classification)
+Pushes and merge groups recommend full CI. See the [script guide](../scripts/README.md#ci-change-classification)
 for classifier inputs and limitations.
 
 ## Local checks [ᐞ](#table-of-contents)

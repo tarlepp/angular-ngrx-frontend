@@ -134,6 +134,7 @@ make test-yarn-upgrade
 make test-project-stats
 make test-action-updates
 make test-workflows
+make test-main-ci
 make test-shell
 make test-workflow-audit
 make test-ci-summary

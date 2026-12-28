@@ -100,7 +100,7 @@ TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	ci-summary classify-ci-changes ci-classification-summary validate-cve-source update-skill-prs \
 	cve-yarn-context cve-yarn-audit test-scripts \
 	test-pre-pr-checks test-yarn-upgrade test-project-stats test-action-updates \
-	test-workflows test-shell test-workflow-audit test-workflow-validator-pins test-ci-summary test-ci-classification test-auto-rebase \
+	test-workflows test-main-ci test-shell test-workflow-audit test-workflow-validator-pins test-ci-summary test-ci-classification test-auto-rebase \
 	test-cve-source test-skill-prs test-make-entrypoints test-node-version-drift
 
 SCRIPT_REGRESSION_TESTS = $(filter-out test-scripts test-headless,$(filter test-%,$(TOOL_TARGETS)))
@@ -178,6 +178,7 @@ test-workflow-audit: ## Test workflow auditing
 test-workflow-validator-pins: ## Test workflow validator pin inventory validation
 test-ci-summary: ## Test actual and shadow CI reporting
 test-ci-classification: ## Test conservative change classification
+test-main-ci: ## Test main CI event and gate wiring
 test-auto-rebase: ## Test automatic pull request rebasing
 test-cve-source: ## Test CVE source validation
 test-skill-prs: ## Test skill conflict automation
@@ -253,6 +254,7 @@ COMMAND_test-workflow-audit = python3 scripts/tests/audit-workflows.py
 COMMAND_test-workflow-validator-pins = python3 scripts/tests/workflow-validator-pins.py
 COMMAND_test-ci-summary = python3 scripts/tests/ci-summary.py
 COMMAND_test-ci-classification = python3 scripts/tests/classify-ci-changes.py
+COMMAND_test-main-ci = node --test scripts/tests/main-ci.test.cjs
 COMMAND_test-auto-rebase = python3 scripts/tests/auto-rebase.py
 COMMAND_test-cve-source = python3 scripts/tests/validate-cve-source.py
 COMMAND_test-skill-prs = python3 scripts/tests/update-skill-prs.py

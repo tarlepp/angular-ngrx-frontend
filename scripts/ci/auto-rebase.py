@@ -24,6 +24,10 @@ class RebaseError(RuntimeError):
     """A branch cannot be safely rebased."""
 
 
+class RebaseSkip(RebaseError):
+    """A branch requires expected manual intervention."""
+
+
 class RebaseAbortError(RebaseError):
     """A failed rebase could not be cleaned up."""
 
@@ -295,7 +299,7 @@ def rebase_branch(repo: Path, old_base: str, new_base: str, head: str) -> str:
     for commit in commits:
         headers = git(repo, "cat-file", "commit", commit).stdout.split("\n\n", 1)[0]
         if any(line.startswith(("gpgsig ", "gpgsig-sha256 ")) for line in headers.splitlines()):
-            raise RebaseError("PR history contains signed commits")
+            raise RebaseSkip("PR history contains signed commits")
 
     checkout = git(repo, "switch", "--detach", head, check=False)
     if checkout.returncode:
@@ -434,18 +438,19 @@ def reconcile(
     prs: list[dict[str, Any]],
     state: dict[str, Any],
     state_path: Path,
-    report: Callable[[str], None] | None = None,
+    report: Callable[[str, bool], None] | None = None,
 ) -> tuple[list[str], bool]:
     """Rebase eligible branches in stack order and retain verified boundaries."""
     ordered, blocked = order_prs(prs)
     refs: dict[str, str] = {}
     failures: set[int] = set(blocked)
+    expected_skips: set[int] = set()
     messages: list[str] = []
 
-    def record(message: str) -> None:
+    def record(message: str, warning: bool = False) -> None:
         messages.append(message)
         if report is not None:
-            report(message)
+            report(message, warning)
 
     for number in sorted(blocked):
         record(f"PR #{number}: skipped because its stack is cyclic or ambiguous")
@@ -470,9 +475,17 @@ def reconcile(
     for pr in ordered:
         number = pr["number"]
         parent = by_head.get(pr["base_ref"])
-        if parent and parent["number"] in failures:
-            failures.add(number)
-            record(f"PR #{number}: skipped because its parent was not updated")
+        if parent and (parent["number"] in failures or parent["number"] in expected_skips):
+            if parent["number"] in failures:
+                failures.add(number)
+                record(f"PR #{number}: skipped because its parent was not updated")
+            else:
+                expected_skips.add(number)
+                record(
+                    f"PR #{number}: skipped because its parent was not updated; "
+                    "manual action required",
+                    warning=True,
+                )
             continue
 
         base = refs[pr["base_ref"]]
@@ -487,7 +500,7 @@ def reconcile(
         try:
             previous = state.get(str(number))
             if not isinstance(previous, dict):
-                raise RebaseError("no trusted previous base snapshot is available")
+                raise RebaseSkip("no trusted previous base snapshot is available")
 
             boundary = saved_boundary(
                 pr, previous, head,
@@ -540,6 +553,9 @@ def reconcile(
             record(f"PR #{number}: rebased")
         except RebaseAbortError:
             raise
+        except RebaseSkip as error:
+            expected_skips.add(number)
+            record(f"PR #{number}: skipped: {error}; manual action required", warning=True)
         except RebaseError as error:
             failures.add(number)
             record(f"PR #{number}: skipped: {error}")
@@ -588,16 +604,18 @@ def main() -> int:
         git(repo, "fetch", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*")
         refresh_refs(repo, prs)
 
-        def report(message: str) -> None:
+        def report(message: str, warning: bool) -> None:
             with summary.open("a", encoding="utf-8") as output:
                 output.write(f"* {message}\n")
+            if warning:
+                print(f"::warning::{message}", flush=True)
 
         messages, failed = reconcile(
             repo, repository, prs, state, state_path, report,
         )
 
     if not messages and not skipped:
-        report("No eligible pull requests need rebasing.")
+        report("No eligible pull requests need rebasing.", False)
 
     return 1 if failed else 0
 

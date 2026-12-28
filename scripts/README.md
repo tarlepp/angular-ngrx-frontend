@@ -94,9 +94,25 @@ Normal caches, test output, and reports may be written by the underlying tools.
 
 This is not a complete CI reproduction. Translation extraction and checking
 can modify catalogs and must be run separately with those changes reviewed.
-Standalone shell lint, Docker image update checks, image build/scanning,
-hosted checks, and other maintenance-script tests also remain separate. No
-change-based selection or `--all` mode is provided in this first increment.
+Standalone shell lint, browser E2E, Docker image update checks, image
+build/scanning, hosted checks, and other maintenance-script tests also remain
+separate.
+
+For an explicitly selected base commit, an opt-in targeted mode is available:
+
+```bash
+make pre-pr-checks-targeted PRE_PR_BASE="$BASE_COMMIT_SHA"
+```
+
+Set `BASE_COMMIT_SHA` to the full immutable SHA of the intended PR base; this
+command does not fetch it. For a clean working tree and a committed range
+classified as documentation-only by the
+[CI classifier](#ci-change-classification), it runs Markdown lint and skill
+validation only. Missing or invalid bases, incomplete history, Git inspection
+failures, index flags that may hide changes, other paths, or staged, unstaged,
+or untracked changes cause the existing full local sequence to run instead.
+Ignored files are not inspected, and individual checks retain their own file
+selection rules. The targeted result is not proof of CI or live behavior.
 
 Run the isolated orchestration regression tests with:
 
@@ -443,8 +459,9 @@ make test-ci-summary
 
 `scripts/classify-ci-changes.py` is an offline, report-only classifier. Main CI
 appends its recommendation after the actual job-results summary, without
-selecting or skipping checks. Required checks, triggers, and build dependencies
-are unchanged. The pre-PR helper does not call it.
+selecting or skipping CI checks. The opt-in local pre-PR helper uses the same
+classification for its limited check selection. Required checks, triggers,
+and build dependencies are unchanged.
 
 Run it with Make and pass the event and immutable SHAs as named variables:
 
@@ -480,8 +497,8 @@ Pushes and all other non-PR events always produce `full`.
 
 The Make target emits one JSON object on stdout. A generated report, including
 a conservative `full` report for inspection failures, does not mean checks
-passed or authorize skipping them. The regression tests use isolated local Git
-repositories and do not contact GitHub or registries.
+passed or authorize skipping hosted CI. The regression tests use isolated local
+Git repositories and do not contact GitHub or registries.
 Main CI runs these tests in the existing workflow-validation job. Shadow
 reporting does not change execution policy; actual skipping requires explicit
 approval.

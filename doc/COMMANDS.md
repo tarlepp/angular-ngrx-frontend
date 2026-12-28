@@ -86,14 +86,17 @@ anything, but underlying tools can write caches and reports. Markdown lint
 checks tracked files only.
 
 Translation checks, standalone shell lint, Docker update/build/scanning checks,
-hosted checks, and other script regression tests remain separate; this command
-is not a guarantee that CI will pass. See the
+browser E2E, hosted checks, and other script regression tests remain separate;
+this command is not a guarantee that CI will pass. See the
 [script guide](../scripts/README.md#local-pre-pr-checks) for exact commands, side
 effects, and regression tests.
 
-For a separate offline, report-only classification of committed PR changes, see
-the [CI change classifier](../scripts/README.md#ci-change-classification).
-It does not select or skip commands in this helper or in CI.
+For an opt-in documentation-only selection, pass the intended PR base's full
+commit SHA as `PRE_PR_BASE` to `make pre-pr-checks-targeted`. It falls back to
+the default sequence unless the working tree is clean and the
+[CI change classifier](../scripts/README.md#ci-change-classification) verifies
+an allowlisted committed range. Git-ignored files are not inspected. Neither
+local mode selects or skips hosted CI jobs.
 
 ### Linting and fixing [ᐞ](#table-of-contents)
 

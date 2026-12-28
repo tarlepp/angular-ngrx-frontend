@@ -18,6 +18,9 @@ CHECKS = [
     "workflow validation",
     "test --watch=false --browsers=ChromeHeadless",
 ]
+DOC_CHECKS = ["lint:md", "lint:skills"]
+BASE_SHA = "1" * 40
+HEAD_SHA = "2" * 40
 
 
 class PrePrChecksTests(unittest.TestCase):
@@ -31,6 +34,7 @@ class PrePrChecksTests(unittest.TestCase):
         self.bin.mkdir()
         self.log = self.root / "calls"
         shutil.copyfile(ROOT / "scripts/pre-pr-checks.sh", self.scripts / "pre-pr-checks.sh")
+        shutil.copyfile(ROOT / "scripts/classify-ci-changes.py", self.scripts / "classify-ci-changes.py")
         shutil.copyfile(ROOT / "Makefile", self.root / "Makefile")
         self.write(self.bin / "yarn", """#!/usr/bin/env bash
 if [[ "$PWD" != "$EXPECTED_ROOT" ]]; then exit 8; fi
@@ -51,6 +55,40 @@ if [[ "$*" == 'compose ps --status running --services' ]]; then
 fi
 exit "${DOCKER_STATUS:-0}"
 """)
+        self.write(self.bin / "git", """#!/usr/bin/env bash
+while [[ "${1:-}" == --no-* ]]; do shift; done
+case "${1:-}" in
+    status)
+        if [[ "${GIT_STATUS_FAILURE:-}" == yes ]]; then exit 1; fi
+        printf '%s' "${GIT_STATUS_OUTPUT:-}"
+        ;;
+    ls-files)
+        if [[ "${GIT_INDEX_FAILURE:-}" == yes ]]; then exit 1; fi
+        printf '%s\\n' "${GIT_INDEX_OUTPUT:-H doc/guide.md}"
+        ;;
+    rev-parse)
+        shift
+        case "${1:-}" in
+            --is-shallow-repository) printf '%s\\n' "${GIT_SHALLOW:-false}" ;;
+            --verify)
+                case "${2:-}" in
+                    HEAD^{commit}) printf '%s\\n' "$HEAD_SHA" ;;
+                    "$BASE_SHA^{commit}") printf '%s\\n' "$BASE_SHA" ;;
+                    "$HEAD_SHA^{commit}") printf '%s\\n' "$HEAD_SHA" ;;
+                    *) exit 1 ;;
+                esac
+                ;;
+            *) exit 1 ;;
+        esac
+        ;;
+    merge-base) printf '%s\\n' "$BASE_SHA" ;;
+    diff)
+        printf ':100644 100644 %s %s %s\\0%s\\0' \
+            "$BASE_SHA" "$HEAD_SHA" "${GIT_DIFF_STATUS:-M}" "${GIT_DIFF_PATH:-doc/guide.md}"
+        ;;
+    *) exit 1 ;;
+esac
+""")
         self.env = {
             **os.environ,
             "PATH": f"{self.bin}:{os.environ['PATH']}",
@@ -59,6 +97,8 @@ exit "${DOCKER_STATUS:-0}"
             "FAIL_CHECK": "",
             "DOCKER_STATUS": "0",
             "NO_COLOR": "1",
+            "BASE_SHA": BASE_SHA,
+            "HEAD_SHA": HEAD_SHA,
         }
 
     def write(self, path, text):
@@ -75,10 +115,10 @@ exit "${DOCKER_STATUS:-0}"
             text=True, capture_output=True, check=False,
         )
 
-    def run_make(self, *args, running="yes", docker_status="0"):
+    def run_make(self, *args, running="yes", docker_status="0", target="pre-pr-checks"):
         return subprocess.run(
             ["make", "--no-print-directory", "-C", str(self.root),
-             "EXECUTION_ENV=development", *args, "pre-pr-checks"],
+             "EXECUTION_ENV=development", *args, target],
             env={**self.env, "DOCKER_STATUS": docker_status, "DOCKER_RUNNING": running},
             text=True, capture_output=True, check=False,
         )
@@ -105,6 +145,68 @@ exit "${DOCKER_STATUS:-0}"
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Usage:", result.stderr)
         self.assertEqual(self.calls(), [])
+
+    def test_targeted_checks_only_documentation_for_clean_allowlisted_range(self):
+        self.env["PRE_PR_BASE"] = BASE_SHA
+        result = self.run_checks("--targeted")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls(), DOC_CHECKS)
+        self.assertIn("documentation-only", result.stdout)
+        self.assertIn("hosted", result.stdout)
+
+    def test_targeted_falls_back_when_worktree_is_not_clean(self):
+        for status in ("M  doc/guide.md", " M doc/guide.md", "?? new.md"):
+            with self.subTest(status=status):
+                self.log.unlink(missing_ok=True)
+                self.env.update({"PRE_PR_BASE": BASE_SHA, "GIT_STATUS_OUTPUT": status})
+                result = self.run_checks("--targeted")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self.calls(), CHECKS)
+                self.assertIn("full", result.stdout + result.stderr)
+
+    def test_targeted_falls_back_when_selection_is_not_proven(self):
+        for settings in (
+            {"PRE_PR_BASE": ""},
+            {"PRE_PR_BASE": "HEAD^"},
+            {"PRE_PR_BASE": BASE_SHA, "GIT_STATUS_FAILURE": "yes"},
+            {"PRE_PR_BASE": BASE_SHA, "GIT_INDEX_FAILURE": "yes"},
+            {"PRE_PR_BASE": BASE_SHA, "GIT_INDEX_OUTPUT": "h src/app/app.component.ts"},
+            {"PRE_PR_BASE": BASE_SHA, "GIT_INDEX_OUTPUT": "S src/app/app.component.ts"},
+            {"PRE_PR_BASE": BASE_SHA, "GIT_SHALLOW": "true"},
+            {"PRE_PR_BASE": BASE_SHA, "GIT_DIFF_PATH": "src/app/app.component.ts"},
+            {"PRE_PR_BASE": BASE_SHA, "GIT_DIFF_STATUS": "D"},
+        ):
+            with self.subTest(settings=settings):
+                self.log.unlink(missing_ok=True)
+                for key in ("PRE_PR_BASE", "GIT_STATUS_FAILURE", "GIT_INDEX_FAILURE",
+                            "GIT_INDEX_OUTPUT", "GIT_SHALLOW", "GIT_DIFF_PATH",
+                            "GIT_DIFF_STATUS"):
+                    self.env.pop(key, None)
+                self.env.update(settings)
+                result = self.run_checks("--targeted")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self.calls(), CHECKS)
+                self.assertIn("full", result.stdout + result.stderr)
+
+    def test_targeted_make_entrypoint_preserves_base(self):
+        self.env["PRE_PR_BASE"] = BASE_SHA
+        result = self.run_make("INSIDE_DOCKER=1", target="pre-pr-checks-targeted")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls(), DOC_CHECKS)
+
+    def test_targeted_make_forwards_base_to_container(self):
+        self.env["PRE_PR_BASE"] = BASE_SHA
+        result = self.run_make("INSIDE_DOCKER=0", target="pre-pr-checks-targeted")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("-e PRE_PR_BASE", self.calls()[1])
+        self.assertIn("node make --no-print-directory pre-pr-checks-targeted", self.calls()[1])
+
+    def test_targeted_check_failure_stops_and_propagates(self):
+        self.env["PRE_PR_BASE"] = BASE_SHA
+        result = self.run_checks("--targeted", fail="lint:skills")
+        self.assertEqual(result.returncode, 7, result.stderr)
+        self.assertEqual(self.calls(), DOC_CHECKS)
+        self.assertNotIn("Targeted local checks passed", result.stdout)
 
     def test_make_runs_inside_container_and_dry_run_does_not_execute(self):
         result = self.run_make("INSIDE_DOCKER=1")

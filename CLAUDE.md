@@ -452,10 +452,10 @@ snapshot, branch-safety, and GitHub App requirements.
 The reusable Yarn setup action pins a Node.js version. CI uses the guarded
 `EXECUTION_ENV=ci` Make mode to preserve the GitHub-hosted runner environment;
 the image build has its own guarded `EXECUTION_ENV=image` mode.
-The workflow runs on pushes to `master` and pull requests to any branch,
-including stacked pull requests. The live GitHub branch-protection settings,
-not the workflow summary or classifier, determine which contexts are required
-for merging.
+The workflow runs on pushes to `master`, pull requests to any branch, including
+stacked pull requests, and merge-group check requests. The live GitHub
+branch-protection settings, not the workflow summary or classifier, determine
+which contexts are required for merging.
 
 The summary job fetches full history for the pull request's immutable base/head
 comparison; pushes recommend full CI. The classifier does not select or skip

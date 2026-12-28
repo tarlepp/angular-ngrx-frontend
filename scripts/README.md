@@ -18,6 +18,7 @@ This directory contains different scripts that are used during development.
     * [GitHub Actions workflow validation](#github-actions-workflow-validation)
     * [CI run summary](#ci-run-summary)
     * [CI change classification](#ci-change-classification)
+    * [Dependabot PR status](#dependabot-pr-status)
     * [CVE evidence helpers](#cve-evidence-helpers)
     * [AI skill validation](#ai-skill-validation)
     * [Skill PR conflict automation](#skill-pr-conflict-automation)
@@ -57,6 +58,8 @@ the target is explicitly documented as a host-only Docker helper.
   * Report actual main-workflow job results without replacing required checks
 * [CI change classification](#ci-change-classification)
   * Classify committed PR changes locally without selecting or skipping checks
+* [Dependabot PR status](#dependabot-pr-status)
+  * Report open Dependabot pull requests and their GitHub merge states
 * [CVE evidence helpers](#cve-evidence-helpers)
   * Validate source metadata and collect bounded Yarn audit evidence
 * [AI skill validation](#ai-skill-validation)
@@ -139,6 +142,7 @@ make test-shell
 make test-workflow-audit
 make test-ci-summary
 make test-ci-classification
+make test-dependabot-pr-status
 make test-auto-rebase
 make test-cve-source
 make test-skill-prs
@@ -503,6 +507,23 @@ Git repositories and do not contact GitHub or registries.
 Main CI runs these tests in the existing workflow-validation job. Shadow
 reporting does not change execution policy; actual skipping requires explicit
 approval.
+
+### Dependabot PR status [ᐞ](#table-of-contents)
+
+<a id="dependabot-pr-status"></a>
+
+The read-only `make dependabot-pr-status` target uses the GitHub CLI to report
+open Dependabot PR numbers and GitHub merge states. Set `GH_REPO` to the
+`owner/repository` and authenticate the CLI with `GH_TOKEN` or its normal
+credentials. Local execution needs the CLI and credentials in the development
+container. The report does not inspect alert details or change PRs. Merge states
+are snapshots, not proof of CI or security status.
+
+The helper fails instead of producing an incomplete report when the GitHub
+request fails, returns invalid metadata, or reaches its 1,000-PR limit. Run
+isolated regression tests with `make test-dependabot-pr-status`.
+The daily and manually dispatched workflow uses the same Make target and writes
+the report to its job summary.
 
 ### CVE evidence helpers [ᐞ](#table-of-contents)
 

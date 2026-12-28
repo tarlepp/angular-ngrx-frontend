@@ -627,6 +627,8 @@ force-with-lease after rechecking the PR, base, and branch protection.
 Forks, protected branches, merge commits, signed commits, conflicts, ambiguous
 stacks, and missing or unverifiable snapshots are not rebased. Resolve skipped
 cases manually; the workflow reports per-PR results in its run summary.
+Each rebase uses a detached checkout in a temporary repository. If that
+checkout cannot be prepared safely, the PR is skipped without a push.
 
 The first run snapshots branches that are already based on their current base.
 If a PR is already behind when the automation first observes it, its old

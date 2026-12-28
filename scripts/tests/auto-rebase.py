@@ -201,7 +201,8 @@ class AutoRebaseGitTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="auto-rebase-tests-")
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name) / "checkout"
+        self.root.mkdir()
         self.env = {
             **os.environ,
             "GIT_CONFIG_NOSYSTEM": "1",
@@ -223,7 +224,7 @@ class AutoRebaseGitTests(unittest.TestCase):
         self.git("switch", "--quiet", "master")
         self.write("parent.txt", "parent\n")
         self.new_base = self.commit("Advanced base")
-        self.remote = self.root / "remote.git"
+        self.remote = Path(temporary.name) / "remote.git"
         subprocess.run(["git", "init", "--bare", "--quiet", str(self.remote)], check=True)
         self.git("remote", "add", "origin", str(self.remote))
         self.git("push", "--quiet", "--all", "origin")
@@ -288,6 +289,83 @@ class AutoRebaseGitTests(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", f"{new_head}^"), self.new_base)
         self.assertEqual(self.git("show", f"{new_head}:feature.txt"), "feature")
         self.assertEqual(self.git("show", f"{new_head}:parent.txt"), "parent")
+
+    def fresh_runner(self) -> Path:
+        runner = self.root.parent / "runner"
+        runner.mkdir()
+        AUTOMATION.git(runner, "init", "--quiet")
+        AUTOMATION.git(runner, "config", "user.name", "Auto rebase test")
+        AUTOMATION.git(runner, "config", "user.email", "auto-rebase@example.invalid")
+        AUTOMATION.git(runner, "remote", "add", "origin", str(self.remote))
+        AUTOMATION.git(
+            runner, "fetch", "--no-tags", "origin",
+            "+refs/heads/*:refs/remotes/origin/*",
+        )
+        return runner
+
+    def test_reconciles_multiple_prs_from_fresh_workflow_repository(self):
+        self.git("switch", "--quiet", "--create", "feature-two", self.base)
+        self.write("second.txt", "second feature\n")
+        second_head = self.commit("Second feature")
+        self.git("push", "--quiet", "origin", "feature-two")
+        runner = self.fresh_runner()
+        prs = [
+            {"number": number, "base_ref": "master", "base_sha": self.new_base,
+             "head_ref": branch, "head_sha": head}
+            for number, branch, head in (
+                (1, "feature", self.head), (2, "feature-two", second_head),
+            )
+        ]
+        state = {
+            str(pr["number"]): {
+                "base_ref": "master", "base_sha": self.base,
+                "head_ref": pr["head_ref"], "head_sha": pr["head_sha"],
+            }
+            for pr in prs
+        }
+
+        with mock.patch.object(AUTOMATION, "protected", return_value=False), \
+             mock.patch.object(AUTOMATION, "assert_live_pr"):
+            messages, failed = AUTOMATION.reconcile(
+                runner, "owner/repo", prs, state,
+                self.root.parent / "state.json",
+            )
+
+        self.assertFalse(failed)
+        self.assertEqual(messages, ["PR #1: rebased", "PR #2: rebased"])
+        for branch in ("feature", "feature-two"):
+            new_head = AUTOMATION.observed(runner, branch)
+            self.assertEqual(
+                AUTOMATION.git(runner, "rev-parse", f"{new_head}^").stdout.strip(),
+                self.new_base,
+            )
+
+    def test_failed_detached_checkout_does_not_overwrite_or_push(self):
+        runner = self.fresh_runner()
+        untracked = runner / "feature.txt"
+        untracked.write_text("untracked work\n", encoding="utf-8")
+        pr = {
+            "number": 1, "base_ref": "master", "base_sha": self.new_base,
+            "head_ref": "feature", "head_sha": self.head,
+        }
+        state = {
+            "1": {
+                "base_ref": "master", "base_sha": self.base,
+                "head_ref": "feature", "head_sha": self.head,
+            },
+        }
+        with mock.patch.object(AUTOMATION, "protected", return_value=False), \
+             mock.patch.object(AUTOMATION, "assert_live_pr") as live_check:
+            messages, failed = AUTOMATION.reconcile(
+                runner, "owner/repo", [pr], state,
+                self.root.parent / "state.json",
+            )
+
+        self.assertTrue(failed)
+        self.assertIn("Unable to prepare detached checkout", messages[0])
+        self.assertEqual(untracked.read_text(encoding="utf-8"), "untracked work\n")
+        self.assertEqual(AUTOMATION.observed(runner, "feature"), self.head)
+        live_check.assert_not_called()
 
     def test_merge_commit_history_is_not_automatically_replayed(self):
         merge = self.git(

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 import importlib.util
-from io import BytesIO
+from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
@@ -453,6 +453,171 @@ class AutoRebaseGitTests(unittest.TestCase):
 
         with mock.patch.object(AUTOMATION, "api", return_value=live_pr):
             AUTOMATION.assert_live_pr("owner/repo", pr, self.head)
+
+    def test_missing_snapshot_skips_stack_but_rebases_independent_pr(self):
+        self.git("switch", "--quiet", "--create", "child", self.head)
+        self.write("child.txt", "child\n")
+        child_head = self.commit("Child")
+        self.git("switch", "--quiet", "--create", "independent", self.base)
+        self.write("independent.txt", "independent\n")
+        independent_head = self.commit("Independent")
+        self.git("push", "--quiet", "origin", "child", "independent")
+        prs = [
+            {"number": 2, "base_ref": "feature", "base_sha": self.head,
+             "head_ref": "child", "head_sha": child_head},
+            {"number": 3, "base_ref": "master", "base_sha": self.new_base,
+             "head_ref": "independent", "head_sha": independent_head},
+            {"number": 1, "base_ref": "master", "base_sha": self.new_base,
+             "head_ref": "feature", "head_sha": self.head},
+        ]
+        state = {
+            "3": {
+                "base_ref": "master", "base_sha": self.base,
+                "head_ref": "independent", "head_sha": independent_head,
+            },
+        }
+        reports = []
+        with mock.patch.object(AUTOMATION, "protected", return_value=False), \
+             mock.patch.object(AUTOMATION, "assert_live_pr"):
+            messages, failed = AUTOMATION.reconcile(
+                self.root, "owner/repo", prs, state,
+                self.root / "runner-temp/auto-rebase/state.json",
+                lambda message, warning: reports.append((message, warning)),
+            )
+
+        self.assertFalse(failed)
+        self.assertTrue(any("PR #1: skipped" in message
+                            and "no trusted previous base snapshot" in message
+                            and "manual action required" in message
+                            for message in messages))
+        self.assertIn(
+            "PR #2: skipped because its parent was not updated; manual action required",
+            messages,
+        )
+        self.assertIn("PR #3: rebased", messages)
+        self.assertTrue(any("PR #1: skipped" in message and warning
+                            for message, warning in reports))
+        self.assertTrue(any("PR #2: skipped" in message and warning
+                            for message, warning in reports))
+        self.assertIn(("PR #3: rebased", False), reports)
+        self.assertEqual(AUTOMATION.observed(self.root, "feature"), self.head)
+        self.assertEqual(AUTOMATION.observed(self.root, "child"), child_head)
+        self.assertNotEqual(AUTOMATION.observed(self.root, "independent"), independent_head)
+
+    def test_signed_history_is_reported_without_rewriting_or_failing(self):
+        real_git = AUTOMATION.git
+
+        def signed_git(repo, *args, **kwargs):
+            result = real_git(repo, *args, **kwargs)
+            if args[:2] == ("cat-file", "commit"):
+                return subprocess.CompletedProcess(
+                    result.args, result.returncode,
+                    result.stdout.replace("\n\n", "\ngpgsig fixture\n\n", 1),
+                    result.stderr,
+                )
+            return result
+
+        with mock.patch.object(AUTOMATION, "git", side_effect=signed_git):
+            messages, failed, _ = self.reconcile()
+
+        self.assertFalse(failed)
+        self.assertTrue(any("signed commits" in message
+                            and "manual action required" in message
+                            for message in messages))
+        self.assertEqual(AUTOMATION.observed(self.root, "feature"), self.head)
+
+    def test_real_error_still_fails_when_another_pr_is_safely_skipped(self):
+        self.git("switch", "--quiet", "--create", "independent", self.base)
+        self.write("independent.txt", "independent\n")
+        independent_head = self.commit("Independent")
+        self.git("push", "--quiet", "origin", "independent")
+        prs = [
+            {"number": 1, "base_ref": "master", "base_sha": self.new_base,
+             "head_ref": "feature", "head_sha": self.head},
+            {"number": 2, "base_ref": "master", "base_sha": self.new_base,
+             "head_ref": "independent", "head_sha": independent_head},
+        ]
+        state = {
+            "2": {
+                "base_ref": "master", "base_sha": self.base,
+                "head_ref": "independent", "head_sha": independent_head,
+            },
+        }
+        with mock.patch.object(AUTOMATION, "protected", return_value=False), \
+             mock.patch.object(AUTOMATION, "rebase_branch",
+                               side_effect=AUTOMATION.RebaseError("rebase failed")):
+            messages, failed = AUTOMATION.reconcile(
+                self.root, "owner/repo", prs, state,
+                self.root / "runner-temp/auto-rebase/state.json",
+            )
+
+        self.assertTrue(failed)
+        self.assertTrue(any("no trusted previous base snapshot" in message
+                            for message in messages))
+        self.assertIn("PR #2: skipped: rebase failed", messages)
+        self.assertEqual(AUTOMATION.observed(self.root, "feature"), self.head)
+        self.assertEqual(AUTOMATION.observed(self.root, "independent"), independent_head)
+
+    def test_failed_parent_keeps_its_child_blocked(self):
+        self.git("switch", "--quiet", "--create", "child", self.head)
+        self.write("child.txt", "child\n")
+        child_head = self.commit("Child")
+        self.git("push", "--quiet", "origin", "child")
+        prs = [
+            {"number": 1, "base_ref": "master", "base_sha": self.new_base,
+             "head_ref": "feature", "head_sha": self.head},
+            {"number": 2, "base_ref": "feature", "base_sha": self.head,
+             "head_ref": "child", "head_sha": child_head},
+        ]
+        state = {
+            "1": {
+                "base_ref": "master", "base_sha": self.base,
+                "head_ref": "feature", "head_sha": self.head,
+            },
+        }
+        with mock.patch.object(AUTOMATION, "protected", return_value=True):
+            messages, failed = AUTOMATION.reconcile(
+                self.root, "owner/repo", prs, state,
+                self.root / "runner-temp/auto-rebase/state.json",
+            )
+
+        self.assertTrue(failed)
+        self.assertTrue(any("protected" in message for message in messages))
+        self.assertIn("PR #2: skipped because its parent was not updated", messages)
+        self.assertEqual(AUTOMATION.observed(self.root, "feature"), self.head)
+        self.assertEqual(AUTOMATION.observed(self.root, "child"), child_head)
+
+    def test_main_writes_skip_summary_and_github_warning(self):
+        summary = self.root.parent / "summary.md"
+        environment = {
+            "GITHUB_ACTIONS": "true", "EXECUTION_ENV": "ci",
+            "GITHUB_REPOSITORY": "owner/repo", "REBASE_TOKEN": "fixture",
+            "DEFAULT_BRANCH": "master", "GITHUB_RUN_ID": "1",
+            "RUNNER_TEMP": str(self.root.parent), "GITHUB_STEP_SUMMARY": str(summary),
+        }
+        real_git = AUTOMATION.git
+
+        def local_remote(repo, *args, **kwargs):
+            if args[:3] == ("remote", "add", "origin"):
+                args = ("remote", "add", "origin", str(self.remote))
+            return real_git(repo, *args, **kwargs)
+
+        output = StringIO()
+        with mock.patch.dict(os.environ, environment), \
+             mock.patch.object(AUTOMATION, "GIT_AUTH", None), \
+             mock.patch.object(AUTOMATION, "load_state", return_value={}), \
+             mock.patch.object(AUTOMATION, "api", return_value=[[
+                 pull_request(1, "feature", "master", head_sha=self.head),
+             ]]), \
+             mock.patch.object(AUTOMATION, "git", side_effect=local_remote), \
+             mock.patch("sys.stdout", output):
+            result = AUTOMATION.main()
+
+        self.assertEqual(result, 0)
+        self.assertIn("no trusted previous base snapshot", summary.read_text(encoding="utf-8"))
+        self.assertIn("manual action required", summary.read_text(encoding="utf-8"))
+        self.assertIn("::warning::PR #1: skipped:", output.getvalue())
+        self.assertEqual(AUTOMATION.observed(self.root, "feature"), self.head)
 
     def test_protected_head_is_never_pushed(self):
         pr = {

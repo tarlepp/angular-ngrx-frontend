@@ -1,0 +1,30 @@
+@use '../../styles/variables' as vars;
+
+.profile-container {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - #{vars.$spacing})); // Leave room for horizontal margins on small screens
+  padding: vars.$spacing;
+  background-color: var(--theme-background-component);
+
+  h1 {
+    text-align: center;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 16px;
+    margin: 0;
+  }
+
+  dt {
+    grid-column: 1;
+    font-weight: bold;
+  }
+
+  dd {
+    grid-column: 2;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

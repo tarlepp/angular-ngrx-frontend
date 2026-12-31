@@ -102,6 +102,7 @@ angular-ngrx-frontend/
 │   │   ├── app.routes.ts
 │   │   ├── auth/
 │   │   ├── landing/
+│   │   ├── profile/
 │   │   ├── shared/
 │   │   └── store/
 │   ├── assets/

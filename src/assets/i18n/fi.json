@@ -35,6 +35,19 @@
       "subtitle": "Hiton gerbiilit ovat lakanneet taas juoksemasta! Joku on lähetetty tökkäämään niitä terävällä tikulla.",
       "title": "Hupsista..."
     },
+    "profile": {
+      "email": "Sähköposti",
+      "language": "Kieli",
+      "locale": "Alueasetus",
+      "name": "Nimi",
+      "not-available": "Profiilitietosi eivät ole juuri nyt saatavilla.",
+      "roles": "Roolit",
+      "timezone": "Aikavyöhyke",
+      "title": "Profiili",
+      "user-groups": "Käyttäjäryhmät",
+      "user-groups-not-available": "Ei saatavilla juuri nyt.",
+      "username": "Käyttäjätunnus"
+    },
     "shared": {
       "error-message": {
         "not-used-production-environment": "Tämä on näkyvissä vain jos Angular `environment` ei ole `production` - vain debug tarkoitukseen."

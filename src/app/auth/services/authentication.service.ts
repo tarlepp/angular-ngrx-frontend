@@ -12,13 +12,14 @@ import {
   UserProfileInterface,
 } from 'src/app/auth/interfaces';
 import { ServerErrorInterface } from 'src/app/shared/interfaces';
-import { ConfigurationService } from 'src/app/shared/services';
+import { ConfigurationService, HttpCacheService } from 'src/app/shared/services';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthenticationService {
   private readonly http: HttpClient = inject(HttpClient);
+  private readonly httpCacheService: HttpCacheService = inject(HttpCacheService);
   private readonly localStorage: LocalStorageService = inject(LocalStorageService);
   private readonly jwtHelper: JwtHelperService = new JwtHelperService();
   private readonly userData$: BehaviorSubject<UserDataInterface|null> = new BehaviorSubject<UserDataInterface|null>(null);
@@ -93,11 +94,13 @@ export class AuthenticationService {
 
   /**
    * Method to make logout for current user, within this method we want to
-   * clear `token` from local storage and reset service internal state about
-   * logged in user.
+   * clear `token` from local storage, remove cached HTTP responses so that those
+   * aren't shown to the next user and reset service internal state about logged
+   * in user.
    */
   public logout(): void {
     this.localStorage.clear('token');
+    this.httpCacheService.invalidate();
     this.userData$.next(null);
   }
 

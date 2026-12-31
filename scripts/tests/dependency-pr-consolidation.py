@@ -237,6 +237,7 @@ class DependencyPrConsolidationTests(unittest.TestCase):
             self.assertEqual([item[0]["number"] for item in excluded], [103])
             self.assertIn("already included", excluded[0][1])
             self.assertTrue(has_changes)
+            self.assertEqual(self.git(repository, "branch", "--show-current"), "master")
             self.assertEqual(self.git(repository, "rev-parse", "refs/remotes/origin/master"), base_sha)
             self.assertTrue((repository / "first.txt").is_file())
             self.assertTrue((repository / "second.txt").is_file())
@@ -324,6 +325,7 @@ class DependencyPrConsolidationTests(unittest.TestCase):
         )
         self.assertIn("permission-contents: write", workflow)
         self.assertIn("permission-pull-requests: write", workflow)
+        self.assertIn("permission-workflows: write", workflow)
         self.assertIn("vars.DOCKER_IMAGE_UPDATE_APP_CLIENT_ID", workflow)
         self.assertIn("secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY", workflow)
         self.assertIn("gh auth setup-git", workflow)
@@ -334,6 +336,7 @@ class DependencyPrConsolidationTests(unittest.TestCase):
         )[1].split("- name: Review and combine eligible source PRs", 1)[0]
         self.assertNotIn("permission-contents: write", report_token_step)
         self.assertNotIn("permission-pull-requests: write", report_token_step)
+        self.assertNotIn("permission-workflows: write", report_token_step)
 
     def fresh_pr_metadata(self, arguments):
         number = int(arguments[3])

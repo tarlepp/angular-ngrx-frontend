@@ -548,11 +548,12 @@ the App installation must grant this permission.
 PRs with missing or failing reports, changed heads, or merge conflicts are
 excluded with a reason. The source PRs are never modified or closed. The
 workflow uses the existing Docker image updater GitHub App credentials only
-when there are changes, with `contents: write` and `pull-requests: write`.
-The workflow token remains read-only for PR and check data. The aggregate PR
-receives its own normal CI and security checks, and the workflow never
-auto-merges it. With no eligible changes, it does not create or update an
-aggregate PR.
+when there are changes, with `contents: write`, `pull-requests: write`, and
+`workflows: write`. The App installation must grant workflow write permission
+to publish updates to workflow files. The workflow token remains read-only for
+PR and check data. The aggregate PR receives its own normal CI and security
+checks, and the workflow never auto-merges it. With no eligible changes, it
+does not create or update an aggregate PR.
 
 Run isolated helper regressions with `make test-dependency-pr-consolidation`.
 The tests use temporary Git repositories and do not contact GitHub.

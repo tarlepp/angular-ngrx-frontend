@@ -53,7 +53,7 @@ jobs:
         with:
           client-id: ${{ vars.DOCKER_IMAGE_UPDATE_APP_CLIENT_ID }}
           private-key: ${{ secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY }}
-          permission-security-events: read
+          permission-vulnerability-alerts: read
 
       - name: Review and combine eligible source PRs
         id: prepare

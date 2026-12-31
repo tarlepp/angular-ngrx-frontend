@@ -542,7 +542,7 @@ check and all named check runs and status contexts to be successful, and
 rechecks each source head and its reports before merging it into the aggregate
 branch. It also reads open Dependabot alerts and shows matches in the workflow
 summary and aggregate PR body. Alert reads use a separate token from the
-existing Docker image updater GitHub App with only `security-events: read`;
+existing Docker image updater GitHub App with only `vulnerability-alerts: read`;
 the App installation must grant this permission.
 
 PRs with missing or failing reports, changed heads, or merge conflicts are

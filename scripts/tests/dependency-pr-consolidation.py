@@ -141,7 +141,7 @@ class DependencyPrConsolidationTests(unittest.TestCase):
             },
         }
         output = "\n".join(
-            json.dumps(json.dumps(source_alert))
+            json.dumps(source_alert)
             for _ in range(2)
         )
         with patch.object(

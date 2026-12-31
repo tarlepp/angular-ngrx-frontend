@@ -57,7 +57,7 @@ export class LayoutEffects {
       ofType(layoutActions.changeLanguage),
       map((action): Language => action.language),
       tap((language: Language): Language => this.document.documentElement.lang = language),
-      tap((language: Language): TranslocoService => this.translocoService.setActiveLang(language as string)),
+      tap((language: Language): TranslocoService => this.translocoService.setActiveLang(language)),
       map((): Action<LayoutType.SET_LANGUAGE> =>
         layoutActions.setLanguage({ language: this.translocoService.getActiveLang() as Language }),
       ),

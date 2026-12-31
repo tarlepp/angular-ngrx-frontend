@@ -26,11 +26,15 @@ class ConsolidationError(Exception):
     pass
 
 
-def command(arguments, *, cwd=None, check=True):
+def command(arguments, *, cwd=None, check=True, env=None):
+    command_env = os.environ.copy()
+    if env is not None:
+        command_env.update(env)
     try:
         result = subprocess.run(
             arguments,
             cwd=cwd,
+            env=command_env,
             text=True,
             capture_output=True,
             check=False,
@@ -40,9 +44,12 @@ def command(arguments, *, cwd=None, check=True):
         raise ConsolidationError(f"Command failed: {error}") from error
     if check and result.returncode:
         detail = result.stderr.strip()
-        token = os.environ.get("GH_TOKEN")
-        if token:
-            detail = detail.replace(token, "[REDACTED]")
+        tokens = {os.environ.get("GH_TOKEN")}
+        if env is not None:
+            tokens.add(env.get("GH_TOKEN"))
+        for token in tokens:
+            if token:
+                detail = detail.replace(token, "[REDACTED]")
         detail = " ".join(detail.split())[:500]
         suffix = f": {detail}" if detail else ""
         raise ConsolidationError(
@@ -80,14 +87,14 @@ def list_pull_requests(repository):
     return pulls
 
 
-def list_dependabot_alerts(repository):
+def list_dependabot_alerts(repository, token):
     endpoint = (
         f"repos/{repository}/dependabot/alerts"
         f"?state=open&per_page={ALERT_PAGE_SIZE}"
     )
     result = command([
         "gh", "api", "--paginate", "--jq", ".[] | @json", endpoint,
-    ])
+    ], env={"GH_TOKEN": token})
     alerts = []
     for line in result.stdout.splitlines():
         try:
@@ -466,9 +473,12 @@ def prepare():
         raise ConsolidationError("Run this workflow on the default branch")
     if not os.environ.get("GH_TOKEN"):
         raise ConsolidationError("GH_TOKEN is required to read GitHub reports")
+    alerts_token = os.environ.get("DEPENDABOT_ALERTS_TOKEN")
+    if not alerts_token:
+        raise ConsolidationError("DEPENDABOT_ALERTS_TOKEN is required to read Dependabot alerts")
 
     raw_pulls = list_pull_requests(repository)
-    alerts = list_dependabot_alerts(repository)
+    alerts = list_dependabot_alerts(repository, alerts_token)
     eligible = []
     excluded = []
     matching = [

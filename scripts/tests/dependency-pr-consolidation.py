@@ -149,7 +149,10 @@ class DependencyPrConsolidationTests(unittest.TestCase):
             "command",
             return_value=SimpleNamespace(stdout=output),
         ) as command_mock:
-            alerts = consolidation.list_dependabot_alerts("example/project")
+            alerts = consolidation.list_dependabot_alerts(
+                "example/project",
+                "alerts-token",
+            )
 
         self.assertEqual(len(alerts), 2)
         self.assertEqual(alerts[0]["package"], "cross-spawn")
@@ -160,7 +163,7 @@ class DependencyPrConsolidationTests(unittest.TestCase):
             "--jq",
             ".[] | @json",
             "repos/example/project/dependabot/alerts?state=open&per_page=100",
-        ])
+        ], env={"GH_TOKEN": "alerts-token"})
 
     def test_report_uses_template_and_lists_excluded_source_reason(self):
         template = (ROOT / ".github/pull_request_template.md").read_text(
@@ -309,16 +312,27 @@ class DependencyPrConsolidationTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("DEFAULT_REF: refs/heads/${{ github.event.repository.default_branch }}", workflow)
         self.assertIn("persist-credentials: false", workflow)
-        self.assertIn("security-events: read", workflow)
         permission_block = workflow.split("permissions:", 1)[1].split("concurrency:", 1)[0]
         self.assertIn("contents: read", permission_block)
         self.assertNotIn("contents: write", permission_block)
+        self.assertNotIn("security-events: read", permission_block)
+        self.assertIn("permission-security-events: read", workflow)
+        self.assertIn(
+            "DEPENDABOT_ALERTS_TOKEN: ${{ steps.report-token.outputs.token }}",
+            workflow,
+        )
         self.assertIn("permission-contents: write", workflow)
         self.assertIn("permission-pull-requests: write", workflow)
         self.assertIn("vars.DOCKER_IMAGE_UPDATE_APP_CLIENT_ID", workflow)
         self.assertIn("secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY", workflow)
         self.assertIn("gh auth setup-git", workflow)
         self.assertNotIn("pull_request_target:", workflow)
+        report_token_step = workflow.split(
+            "- name: Create read-only security report token",
+            1,
+        )[1].split("- name: Review and combine eligible source PRs", 1)[0]
+        self.assertNotIn("permission-contents: write", report_token_step)
+        self.assertNotIn("permission-pull-requests: write", report_token_step)
 
     def fresh_pr_metadata(self, arguments):
         number = int(arguments[3])

@@ -541,15 +541,18 @@ the exact `Chore(deps):` title prefix. It requires a passing `dependency-review`
 check and all named check runs and status contexts to be successful, and
 rechecks each source head and its reports before merging it into the aggregate
 branch. It also reads open Dependabot alerts and shows matches in the workflow
-summary and aggregate PR body.
+summary and aggregate PR body. Alert reads use a separate token from the
+existing Docker image updater GitHub App with only `security-events: read`;
+the App installation must grant this permission.
 
 PRs with missing or failing reports, changed heads, or merge conflicts are
 excluded with a reason. The source PRs are never modified or closed. The
 workflow uses the existing Docker image updater GitHub App credentials only
-when there are changes, with `contents: write` and `pull-requests: write`;
-the workflow token has read-only access. The aggregate PR receives its own
-normal CI and security checks, and the workflow never auto-merges it. With no
-eligible changes, it does not create or update an aggregate PR.
+when there are changes, with `contents: write` and `pull-requests: write`.
+The workflow token remains read-only for PR and check data. The aggregate PR
+receives its own normal CI and security checks, and the workflow never
+auto-merges it. With no eligible changes, it does not create or update an
+aggregate PR.
 
 Run isolated helper regressions with `make test-dependency-pr-consolidation`.
 The tests use temporary Git repositories and do not contact GitHub.

@@ -113,9 +113,12 @@ workflow never merges them.
 
 The workflow uses the existing Docker image updater GitHub App credentials in
 `DOCKER_IMAGE_UPDATE_APP_CLIENT_ID` and `DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY`.
-Its token is limited to repository contents and pull-request writes; the
-workflow's `GITHUB_TOKEN` is read-only. Merge conflicts and missing or failing
-reports are listed as exclusions in the job summary. See the
+A separate token with `security-events: read` reads Dependabot alerts; the App
+installation must grant that permission. A second token is limited to
+repository contents and pull-request writes and is created only when the
+aggregate has changes. The workflow's `GITHUB_TOKEN` is read-only for source PR
+and check data. Merge conflicts and missing or failing reports are listed as
+exclusions in the job summary. See the
 [script guide](../scripts/README.md#dependabot-pr-consolidation) for the
 eligibility and update behavior.
 

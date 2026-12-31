@@ -10,7 +10,6 @@ permissions:
   pull-requests: read
   checks: read
   statuses: read
-  security-events: read
 
 concurrency:
   group: dependabot-pr-consolidation
@@ -48,6 +47,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh auth setup-git
 
+      - name: Create read-only security report token
+        id: report-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.DOCKER_IMAGE_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY }}
+          permission-security-events: read
+
       - name: Review and combine eligible source PRs
         id: prepare
         env:
@@ -55,6 +62,7 @@ jobs:
           EXECUTION_ENV: ci
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
+          DEPENDABOT_ALERTS_TOKEN: ${{ steps.report-token.outputs.token }}
         run: make EXECUTION_ENV=ci prepare-dependabot-consolidation
 
       - name: Create GitHub App token

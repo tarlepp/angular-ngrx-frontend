@@ -41,7 +41,7 @@ Inspect the feature, callers, and tests before choosing a change:
   [selectors](../../../src/app/store/version/version.selectors.ts), and
   [effects](../../../src/app/store/version/version.effects.ts): one existing
   request, success, and failure pattern.
-* [Authentication reducer tests](../../../src/app/store/authentication/authentication.reducer.spec.ts):
+* [Authentication reducer tests](../../../src/app/store/authentication/__tests__/authentication.reducer.spec.ts):
   nearby examples of state-transition assertions.
 * [Session storage meta-reducer](../../../src/app/store/meta-reducers/local-storage-sync.reducer.ts):
   currently rehydrates the `layout` slice. Other slices must not be assumed

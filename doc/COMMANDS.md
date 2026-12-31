@@ -267,7 +267,7 @@ The output groups tests by file and by each nested `describe` block. Use `SPEC`
 to run only the matching spec files:
 
 ```bash
-make test-headless SPEC=src/app/store/authentication/authentication.reducer.spec.ts
+make test-headless SPEC=src/app/store/authentication/__tests__/authentication.reducer.spec.ts
 make test-headless SPEC='src/app/store/**/*.spec.ts'
 ```
 

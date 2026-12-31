@@ -61,6 +61,7 @@ observed Snyk context, reports on merge-group commits. See GitHub's
 | --- | --- | --- |
 | [`dependency-review.yml`](../.github/workflows/dependency-review.yml) | Pull requests | Reviews dependency changes and fails for runtime-scope findings at low severity or higher. |
 | [`dependabot-pr-status.yml`](../.github/workflows/dependabot-pr-status.yml) | Daily schedule and manual dispatch | Reports open Dependabot PRs and GitHub merge states without changing PRs or reading alert details. |
+| [`dependency-pr-consolidation.yml`](../.github/workflows/dependency-pr-consolidation.yml) | Daily schedule and manual dispatch | Checks Dependabot PR security and quality reports, then creates or updates one aggregate PR without modifying source PRs. |
 | [`codeql-analysis.yml`](../.github/workflows/codeql-analysis.yml) | Pushes, pull requests, and a weekly schedule | Runs CodeQL analysis and uploads code-scanning results. |
 | [`scorecard.yml`](../.github/workflows/scorecard.yml) | Push to `master`, a weekly schedule, manual dispatch, and branch-protection changes | Runs OpenSSF Scorecard analysis. |
 | [`vulnerability-scan.yml`](../.github/workflows/vulnerability-scan.yml) | Daily schedule and manual dispatch | Builds development and production images, scans them with Trivy, and uploads SARIF results. |

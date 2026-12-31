@@ -316,7 +316,8 @@ class DependencyPrConsolidationTests(unittest.TestCase):
         self.assertIn("contents: read", permission_block)
         self.assertNotIn("contents: write", permission_block)
         self.assertNotIn("security-events: read", permission_block)
-        self.assertIn("permission-security-events: read", workflow)
+        self.assertIn("permission-vulnerability-alerts: read", workflow)
+        self.assertNotIn("permission-security-events: read", workflow)
         self.assertIn(
             "DEPENDABOT_ALERTS_TOKEN: ${{ steps.report-token.outputs.token }}",
             workflow,

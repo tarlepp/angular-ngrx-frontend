@@ -39,8 +39,14 @@ def command(arguments, *, cwd=None, check=True):
     except (OSError, UnicodeDecodeError, subprocess.TimeoutExpired) as error:
         raise ConsolidationError(f"Command failed: {error}") from error
     if check and result.returncode:
+        detail = result.stderr.strip()
+        token = os.environ.get("GH_TOKEN")
+        if token:
+            detail = detail.replace(token, "[REDACTED]")
+        detail = " ".join(detail.split())[:500]
+        suffix = f": {detail}" if detail else ""
         raise ConsolidationError(
-            f"Command failed (exit {result.returncode}): {arguments[0]}"
+            f"Command failed (exit {result.returncode}): {arguments[0]}{suffix}"
         )
     return result
 
@@ -75,19 +81,27 @@ def list_pull_requests(repository):
 
 
 def list_dependabot_alerts(repository):
+    endpoint = (
+        f"repos/{repository}/dependabot/alerts"
+        f"?state=open&per_page={ALERT_PAGE_SIZE}"
+    )
+    result = command([
+        "gh", "api", "--paginate", "--jq", ".[] | @json", endpoint,
+    ])
     alerts = []
-    for page in range(1, ALERT_LIMIT // ALERT_PAGE_SIZE + 1):
-        endpoint = (
-            f"repos/{repository}/dependabot/alerts"
-            f"?state=open&per_page={ALERT_PAGE_SIZE}&page={page}"
-        )
-        result = json_command(["gh", "api", endpoint])
-        if not isinstance(result, list):
-            raise ConsolidationError("GitHub returned an invalid Dependabot alert list")
-        alerts.extend(result)
-        if len(result) < ALERT_PAGE_SIZE:
-            return [validate_alert(alert) for alert in alerts]
-    raise ConsolidationError("Dependabot alert list reached the limit; report may be incomplete")
+    for line in result.stdout.splitlines():
+        try:
+            serialized_alert = json.loads(line)
+            if not isinstance(serialized_alert, str):
+                raise ConsolidationError("GitHub returned invalid Dependabot alert metadata")
+            alerts.append(json.loads(serialized_alert))
+        except json.JSONDecodeError as error:
+            raise ConsolidationError("GitHub returned invalid Dependabot alert metadata") from error
+        if len(alerts) >= ALERT_LIMIT:
+            raise ConsolidationError(
+                "Dependabot alert list reached the limit; report may be incomplete"
+            )
+    return [validate_alert(alert) for alert in alerts]
 
 
 def validate_alert(alert):

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 
 import importlib.util
+import json
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 
@@ -126,6 +128,39 @@ class DependencyPrConsolidationTests(unittest.TestCase):
         self.assertEqual(len(matched), 1)
         self.assertIn("CRITICAL GHSA-ghv9-86vm-4v8m", consolidation.alert_description(matched))
         self.assertIn("patched in 7.1.0", consolidation.alert_description(matched))
+
+    def test_reads_alerts_from_all_cursor_paginated_api_pages(self):
+        source_alert = {
+            "dependency": {"package": {"name": "cross-spawn"}},
+            "security_advisory": {
+                "ghsa_id": "GHSA-ghv9-86vm-4v8m",
+                "severity": "high",
+            },
+            "security_vulnerability": {
+                "first_patched_version": {"identifier": "7.1.0"},
+            },
+        }
+        output = "\n".join(
+            json.dumps(json.dumps(source_alert))
+            for _ in range(2)
+        )
+        with patch.object(
+            consolidation,
+            "command",
+            return_value=SimpleNamespace(stdout=output),
+        ) as command_mock:
+            alerts = consolidation.list_dependabot_alerts("example/project")
+
+        self.assertEqual(len(alerts), 2)
+        self.assertEqual(alerts[0]["package"], "cross-spawn")
+        command_mock.assert_called_once_with([
+            "gh",
+            "api",
+            "--paginate",
+            "--jq",
+            ".[] | @json",
+            "repos/example/project/dependabot/alerts?state=open&per_page=100",
+        ])
 
     def test_report_uses_template_and_lists_excluded_source_reason(self):
         template = (ROOT / ".github/pull_request_template.md").read_text(

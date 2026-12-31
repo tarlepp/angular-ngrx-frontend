@@ -98,10 +98,7 @@ def list_dependabot_alerts(repository, token):
     alerts = []
     for line in result.stdout.splitlines():
         try:
-            serialized_alert = json.loads(line)
-            if not isinstance(serialized_alert, str):
-                raise ConsolidationError("GitHub returned invalid Dependabot alert metadata")
-            alerts.append(json.loads(serialized_alert))
+            alerts.append(json.loads(line))
         except json.JSONDecodeError as error:
             raise ConsolidationError("GitHub returned invalid Dependabot alert metadata") from error
         if len(alerts) >= ALERT_LIMIT:

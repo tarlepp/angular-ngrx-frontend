@@ -11,7 +11,6 @@ import uuid
 
 PREFIX = "Chore(deps):"
 DEPENDABOT = "app/dependabot"
-AGGREGATE_BRANCH = "automation/dependabot-consolidation"
 PULL_LIMIT = 1000
 ALERT_PAGE_SIZE = 100
 ALERT_LIMIT = 1000
@@ -371,7 +370,7 @@ def merge_candidates(repository, default_branch, eligible, excluded, *, cwd=None
         cwd=cwd,
     )
     command([
-        "git", "switch", "--force-create", AGGREGATE_BRANCH, base_sha,
+        "git", "switch", "--force-create", default_branch, base_sha,
     ], cwd=cwd)
     command(["git", "config", "user.name", "github-actions[bot]"], cwd=cwd)
     command([

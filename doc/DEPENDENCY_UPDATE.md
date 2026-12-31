@@ -115,10 +115,11 @@ The workflow uses the existing Docker image updater GitHub App credentials in
 `DOCKER_IMAGE_UPDATE_APP_CLIENT_ID` and `DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY`.
 A separate token with `vulnerability-alerts: read` reads Dependabot alerts; the
 App installation must grant that permission. A second token is limited to
-repository contents and pull-request writes and is created only when the
-aggregate has changes. The workflow's `GITHUB_TOKEN` is read-only for source PR
-and check data. Merge conflicts and missing or failing reports are listed as
-exclusions in the job summary. See the
+repository contents, pull-request, and workflow writes and is created only
+when the aggregate has changes. The App installation must also grant workflow
+write permission to publish updates to workflow files. The workflow's
+`GITHUB_TOKEN` is read-only for source PR and check data. Merge conflicts and
+missing or failing reports are listed as exclusions in the job summary. See the
 [script guide](../scripts/README.md#dependabot-pr-consolidation) for the
 eligibility and update behavior.
 

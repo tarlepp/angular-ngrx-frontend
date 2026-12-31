@@ -74,6 +74,7 @@ jobs:
           private-key: ${{ secrets.DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
+          permission-workflows: write
 
       - name: Create or update aggregate pull request
         if: ${{ steps.prepare.outputs.has-changes == 'true' }}

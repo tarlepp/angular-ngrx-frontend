@@ -127,7 +127,8 @@
             "buildTarget": "angular-frontend:build",
             "tsConfig": "tsconfig.spec.json",
             "runner": "vitest",
-            "reporters": ["verbose"]
+            "runnerConfig": "vitest-base.config.mts",
+            "reporters": ["tree"]
           }
         },
         "lint": {

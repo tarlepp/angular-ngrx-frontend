@@ -263,8 +263,8 @@ installing them again. It does not test a live backend.
 `make ng` is a help-only target, not a generic Angular CLI argument-forwarder.
 
 Unit tests run with Vitest in Node.js with jsdom, so they do not need a browser.
-The output lists every test by name. Use `SPEC` to run only the matching spec
-files:
+The output groups tests by file and by each nested `describe` block. Use `SPEC`
+to run only the matching spec files:
 
 ```bash
 make test-headless SPEC=src/app/store/authentication/authentication.reducer.spec.ts

@@ -9,7 +9,7 @@ import {
 import { Injectable, inject } from '@angular/core';
 import { Observable, of, tap } from 'rxjs';
 
-import { HttpCacheService } from 'src/app/shared/services/http-cache.service';
+import { HttpCacheService } from 'src/app/shared/services';
 
 /**
  * If you want to enable cache for specified GET request, you need to add

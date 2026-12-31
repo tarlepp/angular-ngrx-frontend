@@ -12,8 +12,7 @@ import {
   UserProfileInterface,
 } from 'src/app/auth/interfaces';
 import { ServerErrorInterface } from 'src/app/shared/interfaces';
-import { ConfigurationService } from 'src/app/shared/services';
-import { HttpCacheService } from 'src/app/shared/services/http-cache.service';
+import { ConfigurationService, HttpCacheService } from 'src/app/shared/services';
 
 @Injectable({
   providedIn: 'root',

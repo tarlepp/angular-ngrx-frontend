@@ -7,8 +7,7 @@ import { Language } from 'src/app/shared/enums';
 import { httpInterceptors } from 'src/app/shared/interceptors';
 import { cacheable } from 'src/app/shared/interceptors/http-cache.interceptor';
 import { ApplicationConfigurationInterface } from 'src/app/shared/interfaces';
-import { ConfigurationService } from 'src/app/shared/services';
-import { HttpCacheService } from 'src/app/shared/services/http-cache.service';
+import { ConfigurationService, HttpCacheService } from 'src/app/shared/services';
 import { layoutSelectors, versionSelectors } from 'src/app/store';
 
 describe('HttpCacheInterceptor', (): void => {

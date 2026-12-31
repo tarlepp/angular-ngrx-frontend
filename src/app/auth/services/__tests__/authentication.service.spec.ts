@@ -3,8 +3,8 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { LocalStorageService } from 'ngx-webstorage';
 
-import { AuthenticationService } from 'src/app/auth/services/authentication.service';
-import { HttpCacheService } from 'src/app/shared/services/http-cache.service';
+import { AuthenticationService } from 'src/app/auth/services';
+import { HttpCacheService } from 'src/app/shared/services';
 
 describe('AuthenticationService', (): void => {
   describe('logout', (): void => {

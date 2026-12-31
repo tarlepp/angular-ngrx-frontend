@@ -63,7 +63,7 @@ report the limitation instead of bypassing a role or claiming verification.
 4. For feature and bug changes, inspect whether the red result demonstrates
    the intended behavior rather than a setup failure, and whether the final
    test covers the affected boundary. Check that task-introduced `WIP` markers
-   and focused or disabled Jasmine specs are absent. Independently rerun
+   and focused or disabled specs are absent. Independently rerun
    relevant green checks and confirm the intended tests actually ran; do not
    modify the checkout to recreate historical red results.
 5. Select the smallest relevant checks from current repository tooling and CI.

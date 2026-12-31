@@ -100,7 +100,7 @@ secrets do not reach each affected output and that intended non-sensitive
 information remains useful. Cover malformed inputs and diagnostic failures
 without exposing raw data in test output.
 
-Run the smallest relevant Karma tests and TypeScript lint in the Node
+Run the smallest relevant unit tests and TypeScript lint in the Node
 development container. Report unavailable browser, backend, or external-sink
 checks; passing isolated tests does not prove unrelated sinks or historical
 data are safe.

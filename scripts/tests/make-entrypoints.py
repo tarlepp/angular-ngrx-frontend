@@ -32,7 +32,7 @@ class MakeEntrypointTests(unittest.TestCase):
             if key not in (
                 "MAKEFLAGS", "MAKELEVEL", "MFLAGS", "EXECUTION_ENV",
                 "GITHUB_ACTIONS", "APP_IMAGE_BUILD", "ZIZMOR_MIN_SEVERITY",
-                "CI_NEEDS_JSON",
+                "CI_NEEDS_JSON", "SPEC",
             )
         }
         self.env.update({
@@ -240,6 +240,27 @@ sys.exit(int(os.environ["TEST_STATUS"]))
         result = self.run_make("ci-summary", f"CI_NEEDS_JSON={value}", inside=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls()[0]["env"]["CI_NEEDS_JSON"], value)
+
+    def test_unit_test_spec_is_optional_and_passed_as_one_literal_argument(self):
+        for target, arguments in (
+            ("test", ["run", "test", "--watch"]),
+            ("test-headless", ["run", "test", "--watch=false"]),
+        ):
+            for spec in (None, "", "src/**/*.spec.ts", '"; touch injected; "'):
+                with self.subTest(target=target, spec=spec):
+                    variables = [] if spec is None else [f"SPEC={spec}"]
+                    result = self.run_make(target, *variables, inside=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    expected = arguments + ([f"--include={spec}"] if spec else [])
+                    self.assertEqual(self.calls()[0]["arguments"], expected)
+                    self.assertFalse((self.root / "injected").exists())
+                    self.log.unlink()
+
+    def test_unit_test_spec_is_forwarded_to_the_container(self):
+        result = self.run_make("test-headless", "SPEC=src/example.spec.ts")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        arguments = self.calls()[-1]["arguments"]
+        self.assertEqual(arguments[arguments.index("SPEC") - 1], "-e")
 
     def test_host_only_helpers_are_not_run_inside_container(self):
         result = self.run_make("test-docker-images", inside=True)

@@ -35,7 +35,7 @@ unrelated work as task changes. Commands must be read-only.
 
 For feature and bug changes, inspect the red and green evidence and check that
 the test exercises the affected behavior, remains enabled, and has no temporary
-`WIP` marker or task-introduced focused Jasmine spec.
+`WIP` marker or task-introduced focused spec.
 
 Report actionable defects with paths, line references, impact, and evidence.
 State explicitly when no actionable findings remain and identify the reviewed

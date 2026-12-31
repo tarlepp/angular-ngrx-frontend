@@ -89,13 +89,11 @@ workflow validation, and headless unit tests in order, stopping at the first
 failure. The package-manager and script calls in its recipe are private
 implementation details, not alternate public commands.
 
-Dependencies must already be installed, and Chrome/Chromium must be available
-for Karma (`CHROME_BIN` can select its executable). Workflow validation downloads
-its pinned tooling and requires network access. The helper does not install
-dependencies, auto-fix files, update branches, commit, or publish anything.
-Checks operate on the current working tree, not a commit range. Markdown lint
-includes tracked files only; the public target does not accept a file path for
-untracked files.
+Dependencies must already be installed. Workflow validation downloads its pinned
+tooling and requires network access. The helper does not install dependencies,
+auto-fix files, update branches, commit, or publish anything. Checks operate on
+the current working tree, not a commit range. Markdown lint includes tracked
+files only; the public target does not accept a file path for untracked files.
 Normal caches, test output, and reports may be written by the underlying tools.
 
 This is not a complete CI reproduction. Translation extraction and checking

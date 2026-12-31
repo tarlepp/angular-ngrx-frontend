@@ -24,15 +24,16 @@ override BASE_BRANCH := $(value BASE_BRANCH)
 override SOURCE_SHA := $(value SOURCE_SHA)
 override DEFAULT_BRANCH := $(value DEFAULT_BRANCH)
 override PRE_PR_BASE := $(value PRE_PR_BASE)
+override SPEC := $(value SPEC)
 
 export HOST_UID HOST_GID EXECUTION_ENV
 export VERSION IMAGE PLATFORM PLATFORMS DOCKERFILE TARGET TAG BUILDER
 export CI_EVENT_NAME CI_BASE_SHA CI_HEAD_SHA CI_NEEDS_JSON CLASSIFICATION_FILE
 export SOURCE_RUN GH_REPO BASE_BRANCH SOURCE_SHA DEFAULT_BRANCH
-export PRE_PR_BASE
+export PRE_PR_BASE SPEC
 export PYTHONDONTWRITEBYTECODE = 1
 
-FORWARDED_VARIABLES = VERSION CI_EVENT_NAME CI_BASE_SHA CI_HEAD_SHA CI_NEEDS_JSON CLASSIFICATION_FILE SOURCE_RUN GH_REPO BASE_BRANCH SOURCE_SHA DEFAULT_BRANCH PRE_PR_BASE GH_TOKEN CHROME_BIN NO_COLOR
+FORWARDED_VARIABLES = VERSION CI_EVENT_NAME CI_BASE_SHA CI_HEAD_SHA CI_NEEDS_JSON CLASSIFICATION_FILE SOURCE_RUN GH_REPO BASE_BRANCH SOURCE_SHA DEFAULT_BRANCH PRE_PR_BASE SPEC GH_TOKEN NO_COLOR
 ifneq ($(origin ZIZMOR_MIN_SEVERITY),undefined)
 override ZIZMOR_MIN_SEVERITY := $(value ZIZMOR_MIN_SEVERITY)
 export ZIZMOR_MIN_SEVERITY
@@ -127,8 +128,8 @@ audit-workflows: ## Audit workflows and local actions with zizmor
 workflow-validator-pins: ## Report pinned workflow validator versions and checksums
 pre-pr-checks: ## Run bounded local lint, skill, workflow, and headless unit checks
 pre-pr-checks-targeted: ## Run conservative targeted local checks (PRE_PR_BASE=full SHA)
-test: ## Run Angular unit tests
-test-headless: ## Run Angular unit tests once with ChromeHeadless
+test: ## Run Angular unit tests and watch for changes (SPEC=path limits files)
+test-headless: ## Run Angular unit tests once (SPEC=path limits files)
 e2e: ## Run Playwright browser tests
 e2e-install: ## Download the Playwright Chromium headless browser
 e2e-install-deps: ## Install Chromium system dependencies (requires root)
@@ -207,8 +208,8 @@ COMMAND_audit-workflows = bash scripts/audit-workflows.sh
 COMMAND_workflow-validator-pins = python3 scripts/workflow-validator-pins.py --report
 COMMAND_pre-pr-checks = bash scripts/pre-pr-checks.sh
 COMMAND_pre-pr-checks-targeted = bash scripts/pre-pr-checks.sh --targeted
-COMMAND_test = yarn run test
-COMMAND_test-headless = yarn run test --watch=false --browsers=ChromeHeadless
+COMMAND_test = yarn run test --watch $${SPEC:+"--include=$$SPEC"}
+COMMAND_test-headless = yarn run test --watch=false $${SPEC:+"--include=$$SPEC"}
 COMMAND_e2e = yarn run e2e
 COMMAND_e2e-install = yarn playwright install chromium --only-shell
 COMMAND_e2e-install-deps = yarn playwright install-deps chromium

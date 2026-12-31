@@ -30,8 +30,8 @@ debugger or implement a fix during a diagnosis-only session.
 
 Start at the affected boundary rather than assuming a cause:
 
-* [Angular workspace](../../../angular.json), [Karma configuration](../../../karma.conf.js),
-  and [CI](../../workflows/main.yml): build modes, source maps, runner, and
+* [Angular workspace](../../../angular.json) and
+  [CI](../../workflows/main.yml): build modes, source maps, test runner, and
   test command. Default build options enable source maps; production and
   local-production configurations disable them.
 * [Bootstrap](../../../src/main.ts),
@@ -89,8 +89,7 @@ Start at the affected boundary rather than assuming a cause:
 
 Run the smallest relevant reproducer with the Make targets and rerun it after
 an authorized fix. CI uses `make test-headless` on its guarded native-runner
-mode; a compatible Chrome or
-Chromium binary is required and the development image does not install one.
+mode; unit tests run with Vitest and jsdom and do not need a browser.
 Report missing prerequisites and checks not run. Documentation-only skill
 changes do not require application tests.
 

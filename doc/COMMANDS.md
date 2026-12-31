@@ -80,10 +80,9 @@ Run `make pre-pr-checks`. This runs TypeScript, SCSS, Markdown, and skill
 linting, skill regression tests, workflow validation, and headless unit tests,
 stopping on the first failure.
 
-It requires installed dependencies, Chrome/Chromium (set `CHROME_BIN` if needed),
-and network access for workflow tooling. It does not auto-fix files or publish
-anything, but underlying tools can write caches and reports. Markdown lint
-checks tracked files only.
+It requires installed dependencies and network access for workflow tooling. It
+does not auto-fix files or publish anything, but underlying tools can write
+caches and reports. Markdown lint checks tracked files only.
 
 Translation checks, standalone shell lint, Docker update/build/scanning checks,
 browser E2E, hosted checks, and other script regression tests remain separate;
@@ -238,8 +237,8 @@ make start              # Start Angular development server
 make start-production   # Start local production configuration
 make build              # Create a development build
 make build-prod         # Create a production build
-make test               # Run unit tests
-make test-headless      # Run unit tests with ChromeHeadless
+make test               # Run unit tests and watch for changes
+make test-headless      # Run unit tests once
 make e2e-install-deps   # Install Chromium system libraries (requires root)
 make e2e-install        # Download Playwright Chromium
 make e2e                # Run the browser smoke test
@@ -262,9 +261,15 @@ privileges and may prompt for authentication. Container recreation may require
 installing them again. It does not test a live backend.
 
 `make ng` is a help-only target, not a generic Angular CLI argument-forwarder.
-Karma needs a Chrome or Chromium binary in the selected environment; the
-development image does not currently install one. CI runs through its guarded
-Make mode on the GitHub-hosted runner.
+
+Unit tests run with Vitest in Node.js with jsdom, so they do not need a browser.
+The output lists every test by name. Use `SPEC` to run only the matching spec
+files:
+
+```bash
+make test-headless SPEC=src/app/store/authentication/authentication.reducer.spec.ts
+make test-headless SPEC='src/app/store/**/*.spec.ts'
+```
 
 ## Examples [ᐞ](#table-of-contents)
 

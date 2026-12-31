@@ -47,10 +47,10 @@ describe('authenticationReducer', (): void => {
     const loading = authenticationReducer(previous, authenticationActions.login({ credentials }));
     const success = authenticationReducer(loading, authenticationActions.loginSuccess({ userData }));
 
-    expect(loading.isLoading).toBeTrue();
+    expect(loading.isLoading).toBe(true);
     expect(loading.error).toBeNull();
-    expect(success.isLoading).toBeFalse();
-    expect(success.isLoggedIn).toBeTrue();
+    expect(success.isLoading).toBe(false);
+    expect(success.isLoggedIn).toBe(true);
     expect(success.userData).toEqual(userData);
     expect(previous.error).toEqual(error);
   });
@@ -59,8 +59,8 @@ describe('authenticationReducer', (): void => {
     const loading = authenticationReducer(undefined, authenticationActions.login({ credentials }));
     const failed = authenticationReducer(loading, authenticationActions.loginFailure({ error }));
 
-    expect(failed.isLoading).toBeFalse();
-    expect(failed.isLoggedIn).toBeFalse();
+    expect(failed.isLoading).toBe(false);
+    expect(failed.isLoggedIn).toBe(false);
     expect(failed.error).toEqual(error);
   });
 
@@ -71,8 +71,8 @@ describe('authenticationReducer', (): void => {
     const failed = authenticationReducer(loaded, authenticationActions.profileFailure({ error }));
     const loggedOut = authenticationReducer(failed, authenticationActions.logout({ message: null }));
 
-    expect(loading.isLoading).toBeTrue();
-    expect(loaded.isLoading).toBeFalse();
+    expect(loading.isLoading).toBe(true);
+    expect(loaded.isLoading).toBe(false);
     expect(loaded.profile).toEqual(profile);
     expect(failed.error).toEqual(error);
     expect(loggedOut).toEqual({

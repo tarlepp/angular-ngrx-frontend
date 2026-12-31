@@ -16,9 +16,9 @@
   "packageManager": "yarn@4.18.1",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve --ssl true --ssl-key docker/ssl/tls.key --ssl-cert docker/ssl/tls.crt --host 0.0.0.0 --disable-host-check",
+    "start": "ng serve --ssl true --ssl-key docker/ssl/tls.key --ssl-cert docker/ssl/tls.crt --host 0.0.0.0 --allowed-hosts=true",
     "start-e2e": "ng serve --host 127.0.0.1 --port 4300",
-    "start-prod": "ng serve --host 0.0.0.0 --disable-host-check --configuration=localProduction",
+    "start-prod": "ng serve --host 0.0.0.0 --allowed-hosts=true --configuration=localProduction",
     "build": "ng build",
     "build-prod": "ng build --configuration=production",
     "test": "ng test",
@@ -74,12 +74,12 @@
     "zone.js": "0.16.3"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "22.2.2",
     "@angular-eslint/builder": "22.5.0",
     "@angular-eslint/eslint-plugin": "22.5.0",
     "@angular-eslint/eslint-plugin-template": "22.5.0",
     "@angular-eslint/schematics": "22.5.0",
     "@angular-eslint/template-parser": "22.5.0",
+    "@angular/build": "22.2.2",
     "@angular/cli": "22.2.2",
     "@angular/compiler-cli": "22.2.2",
     "@angular/language-service": "22.2.2",
@@ -89,7 +89,6 @@
     "@playwright/test": "1.66.1",
     "@schematics/angular": "22.2.2",
     "@stylistic/eslint-plugin": "5.10.0",
-    "@types/jasmine": "6.0.0",
     "@types/luxon": "3.7.6",
     "@types/node": "26.6.4",
     "@typescript-eslint/eslint-plugin": "8.71.1",
@@ -99,15 +98,8 @@
     "angular-eslint": "22.5.0",
     "eslint": "10.12.0",
     "eslint-plugin-import": "2.32.0",
-    "istanbul-lib-instrument": "6.0.3",
-    "jasmine-core": "6.3.0",
     "js-yaml": "4.3.2",
-    "karma": "6.4.4",
-    "karma-chrome-launcher": "3.2.0",
-    "karma-coverage-istanbul-reporter": "3.0.3",
-    "karma-jasmine": "5.1.0",
-    "karma-jasmine-html-reporter": "2.3.0",
-    "ngx-build-plus": "20.0.0",
+    "jsdom": "31.3.0",
     "postcss": "8.5.29",
     "prettier": "3.9.9",
     "stylelint": "17.16.0",
@@ -115,7 +107,8 @@
     "stylelint-config-standard-scss": "17.0.0",
     "stylelint-scss": "7.3.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.71.1"
+    "typescript-eslint": "8.71.1",
+    "vitest": "5.1.2"
   },
   "snyk": true
 }

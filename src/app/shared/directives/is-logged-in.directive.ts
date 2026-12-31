@@ -31,7 +31,8 @@ export class IsLoggedInDirective implements OnInit, OnDestroy {
     this.subscription.add(
       this.store.select(authenticationSelectors.selectIsLoggedIn).subscribe(
         (isLoggedIn: boolean): void => {
-          if ((isLoggedIn && this.required)
+          if (
+            (isLoggedIn && this.required)
             || (!isLoggedIn && !this.required)
           ) {
             this.container.createEmbeddedView(this.templateRef);

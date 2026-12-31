@@ -63,6 +63,14 @@ module.exports = defineConfig(
           ignoredNodes: ['ObjectExpression']
         }
       ],
+      '@stylistic/list-style': [
+        'error',
+        {
+          overrides: {
+            CallExpression: 'off',
+          },
+        },
+      ],
       '@stylistic/member-delimiter-style': [
         'error',
         {

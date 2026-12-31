@@ -98,7 +98,7 @@ Inspect the affected endpoint and its actual frontend consumers:
   cover headers, cache hits and invalidation, authentication, and concurrent
   requests when affected. A mocked service alone does not verify interceptor
   wiring or backend compatibility.
-* Run the smallest relevant Karma tests and TypeScript lint inside the Node
+* Run the smallest relevant unit tests and TypeScript lint inside the Node
   development container. Use an authorized test backend for integration
   verification when needed, and report unavailable backend or browser checks.
   Do not treat frontend unit tests as proof of the server contract.

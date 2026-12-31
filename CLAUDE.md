@@ -67,7 +67,7 @@ repository code, scripts, and CI configuration as the source of truth.
 * **Layout**: `@ngbracket/ngx-layout`
 * **i18n**: Transloco via `@jsverse/transloco`
 * **Authentication**: JWT-based authentication with `@auth0/angular-jwt`
-* **Testing**: Karma + Jasmine for unit tests, Playwright for browser tests
+* **Testing**: Vitest for unit tests, Playwright for browser tests
 * **Package manager**: Yarn via Corepack
 * **Container runtime**: pinned Node versions in Docker and CI
 
@@ -157,8 +157,8 @@ angular-ngrx-frontend/
 * `@typescript-eslint`
 * Stylelint
 * Angular CLI
-* Karma + Jasmine
-* Protractor
+* Vitest
+* Playwright
 * Docker + Docker Compose
 * Dev Container support via `.devcontainer/devcontainer.json`
 
@@ -501,7 +501,7 @@ The Angular workspace currently defines:
 * default build target
 * `production` build configuration
 * `localProduction` build configuration
-* Karma test target
+* Vitest unit test target
 * ESLint lint target
 
 ### TypeScript configuration [ᐞ](#table-of-contents)
@@ -610,14 +610,12 @@ authentication, and version-related behavior.
 
 <a id="unit-tests"></a>
 
-* test runner: Karma
-* framework: Jasmine
+* test runner and framework: Vitest
+* environment: Node.js with jsdom, no browser needed
 * test files: `*.spec.ts`
 
-For a single headless run, use `make test-headless` inside the development
-environment. A Chrome or Chromium binary must be available there; set
-`CHROME_BIN` if it is not on the launcher search path.
-The development image does not currently install a browser.
+For a single run, use `make test-headless`; `make test` also watches for changes.
+Add `SPEC=<path or glob>` to run only matching spec files.
 
 ### E2E tests [ᐞ](#table-of-contents)
 

@@ -83,7 +83,7 @@ For features and bug fixes, use a test-driven red-green-refactor loop:
 3. Make the smallest fix, rerun until green, and refactor while preserving
    behavior. Remove the marker and rerun affected tests on final contents,
    confirming the intended tests actually ran; do not leave task-introduced
-   focused or disabled Jasmine specs.
+   focused or disabled specs.
 4. Carry red and green commands and results through the handoff. Obtain
    `code-reviewer` and `refactoring` reports on the complete diff before
    staging. Apply the same test-first approach to feature and bug repairs.

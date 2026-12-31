@@ -88,7 +88,7 @@ Inspect the affected form, consumers, and tests:
   gating, and loading or reset behavior. Test async and cross-field behavior
   where introduced, including failure and stale responses. Exercise the
   rendered form and actual callers when their interaction is the contract.
-* Run the smallest relevant Karma tests, TypeScript lint, and translation
+* Run the smallest relevant unit tests, TypeScript lint, and translation
   checks inside the Node development container. Inspect command side effects
   first and report unavailable browser or backend checks. Frontend tests do
   not prove backend validation.

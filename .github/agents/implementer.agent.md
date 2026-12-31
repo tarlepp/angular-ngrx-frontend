@@ -59,11 +59,11 @@ caller, not directly to the user.
 4. Make the smallest approved implementation change, run the test until it
    passes, and refactor without changing behavior. Remove the `WIP` marker and
    rerun affected tests on the final contents, confirming the intended tests
-   actually ran. Do not leave
-   task-introduced focused or disabled Jasmine specs such as `fit`, `fdescribe`,
-   `xit`, or `xdescribe`. Record green commands and results and retain both red
-   and green evidence. Documentation-only changes do not require application
-   tests solely for this workflow.
+   actually ran. Do not leave task-introduced focused or disabled specs such as
+   `it.only`, `describe.only`, `it.skip`, or `describe.skip`. Record green
+   commands and results and retain both red and green evidence.
+   Documentation-only changes do not require application tests solely for this
+   workflow.
 5. Use standalone Angular, strict TypeScript, existing NgRx patterns, and both
    translation catalogs where applicable. Update directly related documentation.
    Run the smallest relevant checks using the Node development container as

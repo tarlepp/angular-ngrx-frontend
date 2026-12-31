@@ -17,8 +17,7 @@
 #   current working tree and retain each tool's file-selection rules.
 #
 # Environment:
-#   CHROME_BIN may select the Chrome/Chromium executable used by Karma.
-#   Other environment variables are passed to the underlying checks unchanged.
+#   Environment variables are passed to the underlying checks unchanged.
 #
 # Details:
 #   Changes to the repository root, then runs TypeScript lint, SCSS lint,
@@ -27,7 +26,6 @@
 #
 # Requirements:
 #   - Dependencies must already be installed.
-#   - Chrome or Chromium must be available for headless unit tests.
 #   - Workflow validation downloads pinned tools and requires network access.
 #
 # Effects:
@@ -103,7 +101,7 @@ run_check yarn lint:md
 run_check yarn lint:skills
 run_check yarn test:skills
 run_check bash scripts/lint-workflows.sh
-run_check yarn test --watch=false --browsers=ChromeHeadless
+run_check yarn test --watch=false
 
 printf '\nLocal pre-PR checks passed.\n'
 printf 'Translation checks, Docker build/scanning, and hosted checks are not included.\n'

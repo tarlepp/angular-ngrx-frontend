@@ -96,7 +96,7 @@ class CiChangeClassificationTests(unittest.TestCase):
             "src/assets/guide.md", "src/app/example.ts", "src/app/example.html",
             "src/assets/i18n/en.json", "other/style.scss", "package.json",
             "yarn.lock", ".yarnrc.yml", ".yarn/patches/example.patch",
-            "angular.json", "tsconfig.json", "karma.conf.js", "Dockerfile",
+            "angular.json", "tsconfig.json", "tsconfig.spec.json", "Dockerfile",
             ".dockerignore", ".github/workflows/main.yml", "scripts/helper.py",
             "AGENTS.md", "SECURITY.md", "other.md", "doc/example.MD",
         ):

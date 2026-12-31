@@ -16,7 +16,7 @@ CHECKS = [
     "lint:skills",
     "test:skills",
     "workflow validation",
-    "test --watch=false --browsers=ChromeHeadless",
+    "test --watch=false",
 ]
 DOC_CHECKS = ["lint:md", "lint:skills"]
 BASE_SHA = "1" * 40

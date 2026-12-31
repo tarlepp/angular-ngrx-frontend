@@ -1,6 +1,6 @@
 ---
 name: write-tests
-description: Add or update Angular and NgRx tests using the repository's Karma and Jasmine setup.
+description: Add or update Angular and NgRx tests using the repository's Vitest setup.
 ---
 
 # What is this?
@@ -9,7 +9,7 @@ Use this skill when adding or changing frontend tests or choosing a test
 boundary for Angular or NgRx behavior. Follow the
 [shared guidance](../shared-guidance.md), including its test-first workflow.
 For repository scripts, inspect their existing tests rather than assuming
-Karma runs them.
+Vitest runs them.
 
 ## Table of Contents [ᐞ](#table-of-contents)
 
@@ -50,9 +50,9 @@ mocks the backend and does not verify a live backend contract.
 3. Keep test data isolated and use the smallest necessary doubles. For NgRx,
    check relevant action outcomes, state transitions, and error paths; verify
    immutability when it is part of the affected contract.
-4. Do not leave temporary `WIP` descriptions, focused specs such as `fit` or
-   `fdescribe`, or disabled specs such as `xit` or `xdescribe` introduced by
-   the task.
+4. Do not leave temporary `WIP` descriptions, focused specs such as `it.only`
+   or `describe.only`, or disabled specs such as `it.skip` or `describe.skip`
+   introduced by the task.
 
 ## Validation [ᐞ](#table-of-contents)
 
@@ -70,13 +70,13 @@ For browser journeys, install the documented Chromium prerequisites and run
 
 Use the smallest relevant test selection supported by the installed Angular
 runner's Make interface, then broaden checks when affected behavior warrants
-it. The normal
-Karma configuration watches and uses Chrome; headless execution requires an
-available compatible browser. If a browser or other prerequisite is missing,
-report the check as blocked rather than claiming success.
+it. Use `make test-headless SPEC=<path or glob>` to run only matching specs.
+Vitest runs them in Node.js with jsdom, which has no layout or rendering; cover
+behavior that needs a real browser with Playwright. If a prerequisite is
+missing, report the check as blocked rather than claiming success.
 
-Check [`angular.json`](../../../angular.json), [`karma.conf.js`](../../../karma.conf.js),
-and [CI](../../workflows/main.yml) for current runner behavior. Changes only to
+Check the `test` target in [`angular.json`](../../../angular.json) and
+[CI](../../workflows/main.yml) for current runner behavior. Changes only to
 documentation or skill text do not by themselves require application tests.
 
 ---

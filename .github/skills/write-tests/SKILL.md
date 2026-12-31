@@ -32,8 +32,9 @@ components when their interaction is the contract. Stub unrelated dependencies
 only as needed, and assert meaningful observable outcomes rather than
 incidental internal calls.
 
-Existing application specs live beside their code, for example
-[`authentication.reducer.spec.ts`](../../../src/app/store/authentication/authentication.reducer.spec.ts).
+Application specs live in a `__tests__` folder next to the code they test, for
+example
+[`authentication.reducer.spec.ts`](../../../src/app/store/authentication/__tests__/authentication.reducer.spec.ts).
 Playwright browser tests live in [`e2e/`](../../../e2e/); their smoke test
 mocks the backend and does not verify a live backend contract.
 

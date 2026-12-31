@@ -96,7 +96,7 @@ Inspect the affected implementation and consumers:
 
 * Follow [write-tests](../write-tests/SKILL.md). Start with the affected
   service, guard, effect, selector, interceptor, or route boundary; the existing
-  [reducer tests](../../../src/app/store/authentication/authentication.reducer.spec.ts)
+  [reducer tests](../../../src/app/store/authentication/__tests__/authentication.reducer.spec.ts)
   cover only part of the flow. Test meaningful success and failure cases with
   isolated HTTP and storage fixtures, including token destination and redirect
   behavior where relevant.

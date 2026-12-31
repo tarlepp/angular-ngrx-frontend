@@ -1,5 +1,5 @@
 import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { noop, Observable, throwError } from 'rxjs';
@@ -11,6 +11,7 @@ import { authenticationActions, errorActions } from 'src/app/store';
 
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
+  private readonly document: Document = inject<Document>(DOCUMENT);
   private readonly router: Router = inject(Router);
   private readonly store: Store = inject(Store);
 
@@ -71,7 +72,8 @@ export class ErrorInterceptor implements HttpInterceptor {
    * opening and showing that error.
    */
   private handle(httpRequest: HttpRequest<any>, httpErrorResponse: HttpErrorResponse): void {
-    const sameHost = new URL(httpRequest.url).host === new URL(ConfigurationService.configuration.apiUrl).host;
+    // Request URL can be relative, eg. `/assets/i18n/en.json`, so it needs to be resolved against application base URL
+    const sameHost = new URL(httpRequest.url, this.document.baseURI).host === new URL(ConfigurationService.configuration.apiUrl).host;
     const notTokenUrl = httpRequest.url !== ConfigurationService.configuration.tokenUrl;
 
     // Internal server error
@@ -102,7 +104,8 @@ export class ErrorInterceptor implements HttpInterceptor {
       statusText: httpErrorResponse.statusText || '',
     };
 
-    if (Object.prototype.hasOwnProperty.call(httpErrorResponse, 'error') && Object.prototype.hasOwnProperty.call(httpErrorResponse.error, 'message')) {
+    // Note that `error` is null when response doesn't have a body
+    if (httpErrorResponse.error && Object.prototype.hasOwnProperty.call(httpErrorResponse.error, 'message')) {
       error = httpErrorResponse.error as ServerErrorInterface;
     } else if (Object.prototype.hasOwnProperty.call(httpErrorResponse, 'message')) {
       error.message = httpErrorResponse.message;

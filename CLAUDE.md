@@ -612,7 +612,7 @@ authentication, and version-related behavior.
 
 * test runner and framework: Vitest
 * environment: Node.js with jsdom, no browser needed
-* test files: `*.spec.ts`
+* test files: `*.spec.ts` in a `__tests__` folder next to the tested file
 
 For a single run, use `make test-headless`; `make test` also watches for changes.
 Add `SPEC=<path or glob>` to run only matching spec files.

@@ -1,0 +1,50 @@
+<div fxFill
+     fxLayout="row"
+     fxLayoutAlign="center center"
+>
+  <div class="profile-container mat-elevation-z8 margin-vertical margin-horizontal-half">
+    <h1 class="mat-headline-6">{{ 'component.profile.title' | transloco }}</h1>
+
+    @if (profile$ | async; as profile) {
+      <dl>
+        <dt>{{ 'component.profile.name' | transloco }}</dt>
+        <dd>{{ profile.firstName }} {{ profile.lastName }}</dd>
+
+        <dt>{{ 'component.profile.username' | transloco }}</dt>
+        <dd>{{ profile.username }}</dd>
+
+        <dt>{{ 'component.profile.email' | transloco }}</dt>
+        <dd>{{ profile.email }}</dd>
+
+        <dt>{{ 'component.profile.language' | transloco }}</dt>
+        <dd>{{ 'component.header.menu.language.' + profile.language | transloco }}</dd>
+
+        <dt>{{ 'component.profile.locale' | transloco }}</dt>
+        <dd>{{ 'component.header.menu.language.' + profile.locale | transloco }}</dd>
+
+        <dt>{{ 'component.profile.timezone' | transloco }}</dt>
+        <dd>{{ profile.timezone }}</dd>
+
+        <dt>{{ 'component.profile.user-groups' | transloco }}</dt>
+        @if (profile.userGroups) {
+          @for (userGroup of profile.userGroups; track userGroup.id) {
+            <dd>{{ userGroup.name }}</dd>
+          } @empty {
+            <dd>-</dd>
+          }
+        } @else {
+          <dd>{{ 'component.profile.user-groups-not-available' | transloco }}</dd>
+        }
+
+        <dt>{{ 'component.profile.roles' | transloco }}</dt>
+        @for (role of profile.roles; track role) {
+          <dd>{{ role }}</dd>
+        } @empty {
+          <dd>-</dd>
+        }
+      </dl>
+    } @else if ((loading$ | async) === false) {
+      <p>{{ 'component.profile.not-available' | transloco }}</p>
+    }
+  </div>
+</div>

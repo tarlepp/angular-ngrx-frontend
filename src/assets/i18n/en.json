@@ -35,6 +35,19 @@
       "subtitle": "Damn gerbils have stopped running again! Someone has been dispatched to poke them with a sharp stick.",
       "title": "Oops..."
     },
+    "profile": {
+      "email": "Email",
+      "language": "Language",
+      "locale": "Locale",
+      "name": "Name",
+      "not-available": "Your profile information is not available right now.",
+      "roles": "Roles",
+      "timezone": "Time zone",
+      "title": "Profile",
+      "user-groups": "User groups",
+      "user-groups-not-available": "Not available right now.",
+      "username": "Username"
+    },
     "shared": {
       "error-message": {
         "not-used-production-environment": "This is only shown if Angular `environment` is not `production` - only for debug purposes."

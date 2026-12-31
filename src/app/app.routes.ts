@@ -16,6 +16,10 @@ export const appRoutes: Routes = [
     loadChildren: () => import('src/app/auth/auth.routes').then(m => m.authRoutes),
   },
   {
+    path: 'profile',
+    loadChildren: () => import('src/app/profile/profile.routes').then(m => m.profileRoutes),
+  },
+  {
     path: '**',
     redirectTo: '/',
   },

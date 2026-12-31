@@ -83,4 +83,18 @@ describe('authenticationReducer', (): void => {
       error: null,
     });
   });
+
+  it('keeps the profile and logged in state while the profile is refreshed, also when that fails', (): void => {
+    const loggedIn = authenticationReducer(undefined, authenticationActions.loginSuccess({ userData }));
+    const loaded = authenticationReducer(loggedIn, authenticationActions.profileSuccess({ profile }));
+    const refreshing = authenticationReducer(loaded, authenticationActions.profile());
+    const failed = authenticationReducer(refreshing, authenticationActions.profileFailure({ error }));
+
+    expect(refreshing.isLoading).toBe(true);
+    expect(refreshing.profile).toEqual(profile);
+    expect(failed.isLoading).toBe(false);
+    expect(failed.isLoggedIn).toBe(true);
+    expect(failed.profile).toEqual(profile);
+    expect(failed.error).toEqual(error);
+  });
 });

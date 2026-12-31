@@ -42,15 +42,15 @@ const reducer = createReducer(
     }),
   ),
   /**
-   * Profile fetch action where we want to enable `loading` state in store and
-   * reset possible error.
+   * Profile fetch action where we want to enable `loading` state in store.
+   * Possible existing profile is kept, so that it can be shown while the latest
+   * one is fetched.
    */
   on(
     authenticationActions.profile,
     (state: AuthenticationState): AuthenticationState => ({
       ...state,
       isLoading: true,
-      profile: null,
     }),
   ),
   /**
@@ -66,16 +66,28 @@ const reducer = createReducer(
     }),
   ),
   /**
-   * Possible error actions, here we want to reset `loading` and `loggedIn`
-   * data and save that actual error to our store.
+   * Login has failed, here we want to reset `loading` and `loggedIn` data and
+   * save that actual error to our store.
    */
   on(
     authenticationActions.loginFailure,
-    authenticationActions.profileFailure,
     (state: AuthenticationState, { error }: ServerErrorValueInterface): AuthenticationState => ({
       ...state,
       isLoading: false,
       isLoggedIn: false,
+      error,
+    }),
+  ),
+  /**
+   * Profile fetch has failed. User is still logged in and possible existing
+   * profile is still usable, so we just want to reset `loading` data and save
+   * that actual error to our store.
+   */
+  on(
+    authenticationActions.profileFailure,
+    (state: AuthenticationState, { error }: ServerErrorValueInterface): AuthenticationState => ({
+      ...state,
+      isLoading: false,
       error,
     }),
   ),

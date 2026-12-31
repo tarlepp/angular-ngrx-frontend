@@ -2,13 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { JwtHelperService } from '@auth0/angular-jwt';
 import { LocalStorageService } from 'ngx-webstorage';
-import { BehaviorSubject, Observable, Observer, of } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { BehaviorSubject, forkJoin, Observable, Observer, of } from 'rxjs';
+import { catchError, map, take } from 'rxjs/operators';
 
 import {
   CredentialsRequestInterface,
   CredentialsResponseInterface,
   UserDataInterface,
+  UserGroupInterface,
   UserProfileInterface,
 } from 'src/app/auth/interfaces';
 import { ServerErrorInterface } from 'src/app/shared/interfaces';
@@ -62,25 +63,24 @@ export class AuthenticationService {
    * dispatched:
    *  - AuthenticationAction.PROFILE
    *
-   * This action is dispatched on successfully login and if user refresh page
-   * and he/she is already logged in to application.
+   * This action is dispatched on successfully login, if user refresh page and
+   * he/she is already logged in to application and when user opens the profile
+   * page.
+   *
+   * Backend has a separate endpoint for user groups. Profile is usable without
+   * those, so an error there doesn't fail the whole profile.
    */
   public getProfile(): Observable<UserProfileInterface> {
     const url = ConfigurationService.configuration.apiUrl + '/v1/profile';
 
-    return new Observable((observer: Observer<UserProfileInterface>): void => {
-      this.http
-        .get(url)
-        .pipe(
-          take(1),
-          map((response: unknown): UserProfileInterface => response as UserProfileInterface),
-        )
-        .subscribe({
-          next: (profile: UserProfileInterface): void => observer.next(profile),
-          error: (error: ServerErrorInterface): void => observer.error(error),
-          complete: (): void => observer.complete(),
-        });
-    });
+    return forkJoin({
+      profile: this.http.get<Omit<UserProfileInterface, 'userGroups'>>(url),
+      userGroups: this.http
+        .get<Array<UserGroupInterface>>(`${url}/groups`)
+        .pipe(catchError((): Observable<null> => of(null))),
+    }).pipe(
+      map(({ profile, userGroups }): UserProfileInterface => ({ ...profile, userGroups })),
+    );
   }
 
   /**

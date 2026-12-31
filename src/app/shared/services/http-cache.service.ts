@@ -8,21 +8,30 @@ import { HttpCacheType } from 'src/app/shared/types';
 })
 export class HttpCacheService {
   private requests: HttpCacheType;
+  private currentGeneration: number = 0;
 
   public constructor() {
     this.requests = {};
   }
 
-  public get(url: string): HttpResponse<any>|undefined {
-    if (this.requests[url] && this.requests[url].timestamp + 600 * 1000 < Date.now()) {
-      this.invalidateUrl(url);
-    }
-
-    return this.requests[url]?.response;
+  /**
+   * Number that changes every time when whole cache is invalidated, so that it's
+   * possible to detect if that has happened while a request was running.
+   */
+  public get generation(): number {
+    return this.currentGeneration;
   }
 
-  public store(url: string, response: HttpResponse<any>): void {
-    this.requests[url] = {
+  public get(key: string): HttpResponse<any>|undefined {
+    if (this.requests[key] && this.requests[key].timestamp + 600 * 1000 < Date.now()) {
+      this.invalidateKey(key);
+    }
+
+    return this.requests[key]?.response;
+  }
+
+  public store(key: string, response: HttpResponse<any>): void {
+    this.requests[key] = {
       response,
       timestamp: Date.now(),
     };
@@ -30,9 +39,10 @@ export class HttpCacheService {
 
   public invalidate(): void {
     this.requests = {};
+    this.currentGeneration++;
   }
 
-  public invalidateUrl(url: string): void {
-    delete this.requests[url];
+  public invalidateKey(key: string): void {
+    delete this.requests[key];
   }
 }

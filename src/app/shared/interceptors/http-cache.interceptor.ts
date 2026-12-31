@@ -36,19 +36,24 @@ export class HttpCacheInterceptor implements HttpInterceptor {
       return next.handle(req);
     }
 
-    const cachedResponse = this.httpCacheService.get(req.url);
+    // Query parameters and language are part of the key, because those can change the response
+    const key = `${req.headers.get('Accept-Language') ?? ''} ${req.urlWithParams}`;
+    const cachedResponse = this.httpCacheService.get(key);
 
     // Cached response found, so return it directly and skip rest of the interceptors
     if (cachedResponse) {
       return of(cachedResponse);
     }
 
-    // Otherwise, continue to the next interceptor and store response to cache
+    const { generation } = this.httpCacheService;
+
+    // Otherwise, continue to the next interceptor and store response to cache - unless the cache has been invalidated
+    // while the request was running, eg. because user has logged out
     return next.handle(req)
       .pipe(
         tap((event: HttpEvent<any>): void => {
-          if (event instanceof HttpResponse) {
-            this.httpCacheService.store(req.url, event);
+          if (event instanceof HttpResponse && generation === this.httpCacheService.generation) {
+            this.httpCacheService.store(key, event);
           }
         }),
       );

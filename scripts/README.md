@@ -19,6 +19,7 @@ This directory contains different scripts that are used during development.
     * [CI run summary](#ci-run-summary)
     * [CI change classification](#ci-change-classification)
     * [Dependabot PR status](#dependabot-pr-status)
+    * [Dependabot PR consolidation](#dependabot-pr-consolidation)
     * [CVE evidence helpers](#cve-evidence-helpers)
     * [AI skill validation](#ai-skill-validation)
     * [Skill PR conflict automation](#skill-pr-conflict-automation)
@@ -60,6 +61,8 @@ the target is explicitly documented as a host-only Docker helper.
   * Classify committed PR changes locally without selecting or skipping checks
 * [Dependabot PR status](#dependabot-pr-status)
   * Report open Dependabot pull requests and their GitHub merge states
+* [Dependabot PR consolidation](#dependabot-pr-consolidation)
+  * Create or update one aggregate PR from reviewed Dependabot updates
 * [CVE evidence helpers](#cve-evidence-helpers)
   * Validate source metadata and collect bounded Yarn audit evidence
 * [AI skill validation](#ai-skill-validation)
@@ -143,6 +146,7 @@ make test-workflow-audit
 make test-ci-summary
 make test-ci-classification
 make test-dependabot-pr-status
+make test-dependency-pr-consolidation
 make test-auto-rebase
 make test-cve-source
 make test-skill-prs
@@ -524,6 +528,31 @@ request fails, returns invalid metadata, or reaches its 1,000-PR limit. Run
 isolated regression tests with `make test-dependabot-pr-status`.
 The daily and manually dispatched workflow uses the same Make target and writes
 the report to its job summary.
+
+### Dependabot PR consolidation [ᐞ](#table-of-contents)
+
+<a id="dependabot-pr-consolidation"></a>
+
+The daily and manually dispatched
+[`dependency-pr-consolidation.yml`](../.github/workflows/dependency-pr-consolidation.yml)
+workflow runs on the default branch. Its CI-only
+`make prepare-dependabot-consolidation` target reviews open Dependabot PRs with
+the exact `Chore(deps):` title prefix. It requires a passing `dependency-review`
+check and all named check runs and status contexts to be successful, and
+rechecks each source head and its reports before merging it into the aggregate
+branch. It also reads open Dependabot alerts and shows matches in the workflow
+summary and aggregate PR body.
+
+PRs with missing or failing reports, changed heads, or merge conflicts are
+excluded with a reason. The source PRs are never modified or closed. The
+workflow uses the existing Docker image updater GitHub App credentials only
+when there are changes, with `contents: write` and `pull-requests: write`;
+the workflow token has read-only access. The aggregate PR receives its own
+normal CI and security checks, and the workflow never auto-merges it. With no
+eligible changes, it does not create or update an aggregate PR.
+
+Run isolated helper regressions with `make test-dependency-pr-consolidation`.
+The tests use temporary Git repositories and do not contact GitHub.
 
 ### CVE evidence helpers [ᐞ](#table-of-contents)
 

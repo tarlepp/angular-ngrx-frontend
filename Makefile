@@ -97,10 +97,10 @@ TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	update check-action-updates action-pins project-stats \
 	yarn-status yarn-upgrade-check yarn-upgrade yarn-update yarn-check-and-upgrade \
 	auto-rebase \
-	ci-summary classify-ci-changes ci-classification-summary dependabot-pr-status validate-cve-source update-skill-prs \
+	ci-summary classify-ci-changes ci-classification-summary dependabot-pr-status prepare-dependabot-consolidation validate-cve-source update-skill-prs \
 	cve-yarn-context cve-yarn-audit test-scripts \
 	test-pre-pr-checks test-yarn-upgrade test-project-stats test-action-updates \
-	test-workflows test-main-ci test-shell test-workflow-audit test-workflow-validator-pins test-ci-summary test-ci-classification test-dependabot-pr-status test-auto-rebase \
+	test-workflows test-main-ci test-shell test-workflow-audit test-workflow-validator-pins test-ci-summary test-ci-classification test-dependabot-pr-status test-dependency-pr-consolidation test-auto-rebase \
 	test-cve-source test-skill-prs test-make-entrypoints test-node-version-drift
 
 SCRIPT_REGRESSION_TESTS = $(filter-out test-scripts test-headless,$(filter test-%,$(TOOL_TARGETS)))
@@ -163,6 +163,7 @@ ci-summary: ## Render actual job results from CI_NEEDS_JSON
 classify-ci-changes: ## Report committed changes using CI_EVENT_NAME, CI_BASE_SHA, CI_HEAD_SHA
 ci-classification-summary: ## Render a shadow section from CLASSIFICATION_FILE
 dependabot-pr-status: ## Report open Dependabot pull request merge states
+prepare-dependabot-consolidation: ## Prepare reviewed Dependabot updates (GitHub Actions only)
 validate-cve-source: ## Validate a CVE evidence source run
 update-skill-prs: ## Resolve eligible skill PR conflicts (publication authorization required)
 auto-rebase: ## Rebase eligible same-repository pull requests (CI-only)
@@ -181,6 +182,7 @@ test-ci-summary: ## Test actual and shadow CI reporting
 test-ci-classification: ## Test conservative change classification
 test-main-ci: ## Test main CI event and gate wiring
 test-dependabot-pr-status: ## Test the read-only Dependabot PR report
+test-dependency-pr-consolidation: ## Test Dependabot PR consolidation
 test-auto-rebase: ## Test automatic pull request rebasing
 test-cve-source: ## Test CVE source validation
 test-skill-prs: ## Test skill conflict automation
@@ -259,6 +261,8 @@ COMMAND_test-ci-summary = python3 scripts/tests/ci-summary.py
 COMMAND_test-ci-classification = python3 scripts/tests/classify-ci-changes.py
 COMMAND_test-main-ci = node --test scripts/tests/main-ci.test.cjs
 COMMAND_test-dependabot-pr-status = python3 scripts/tests/dependabot-pr-status.py
+COMMAND_prepare-dependabot-consolidation = python3 scripts/dependency-pr-consolidation.py
+COMMAND_test-dependency-pr-consolidation = python3 scripts/tests/dependency-pr-consolidation.py
 COMMAND_test-auto-rebase = python3 scripts/tests/auto-rebase.py
 COMMAND_test-cve-source = python3 scripts/tests/validate-cve-source.py
 COMMAND_test-skill-prs = python3 scripts/tests/update-skill-prs.py

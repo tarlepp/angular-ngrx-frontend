@@ -15,6 +15,7 @@ application.
   * [Update Yarn itself](#update-yarn-itself)
   * [Major version update](#major-version-update)
   * [Other updates](#other-updates)
+    * [Automated Dependabot consolidation](#automated-dependabot-consolidation)
   * [CVE remediation evidence](#cve-remediation-evidence)
   * [External links and resources](#external-links-and-resources)
 
@@ -97,6 +98,26 @@ summary of open Dependabot PRs and their GitHub merge states. It can also be
 manually dispatched on the default branch. The report does not inspect alert
 details, change PRs, or prove that checks have passed; see the
 [script guide](../scripts/README.md#dependabot-pr-status).
+
+### Automated Dependabot consolidation [ᐞ](#table-of-contents)
+
+<a id="automated-dependabot-consolidation"></a>
+
+The `Consolidate Dependabot pull requests` workflow runs daily or by manual
+dispatch on the default branch. It reviews open Dependabot PRs titled
+`Chore(deps):`, requires a successful `dependency-review` result and successful
+named check/status contexts, reads matching open Dependabot alerts, and
+combines eligible PR heads into one aggregate PR. The aggregate PR runs its
+own CI and security checks; source PRs remain open and unchanged, and the
+workflow never merges them.
+
+The workflow uses the existing Docker image updater GitHub App credentials in
+`DOCKER_IMAGE_UPDATE_APP_CLIENT_ID` and `DOCKER_IMAGE_UPDATE_APP_PRIVATE_KEY`.
+Its token is limited to repository contents and pull-request writes; the
+workflow's `GITHUB_TOKEN` is read-only. Merge conflicts and missing or failing
+reports are listed as exclusions in the job summary. See the
+[script guide](../scripts/README.md#dependabot-pr-consolidation) for the
+eligibility and update behavior.
 
 ## CVE remediation evidence [ᐞ](#table-of-contents)
 

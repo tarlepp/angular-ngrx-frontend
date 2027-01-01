@@ -104,15 +104,21 @@ export class ErrorMessageComponent implements OnInit {
    */
   public ngOnInit(): void {
     const clientMessages = this.serverMessages.map(ErrorMessageComponent.getClientMessage);
+    const keys = [
+      ...clientMessages.map((message: ErrorMessageClientInterface): string => message.messageText),
+      ...clientMessages.map((message: ErrorMessageClientInterface): string => message.messageProperty),
+    ];
 
     // Fetch possible custom translations for each error
     this.translateService
-      .selectTranslate([
-        ...clientMessages.map((message: ErrorMessageClientInterface): string => message.messageText),
-        ...clientMessages.map((message: ErrorMessageClientInterface): string => message.messageProperty),
-      ])
+      .selectTranslate(keys)
       .pipe(take(1))
-      .subscribe((texts: DictionaryInterface<string>): void => {
+      .subscribe((translations: Array<string>): void => {
+        // Translations are in the same order as the keys
+        const texts: DictionaryInterface<string> = Object.fromEntries(
+          keys.map((key: string, index: number): [string, string] => [key, translations[index]]),
+        );
+
         // Determine messages to show in component
         const messages = clientMessages.map(this.processTranslations(texts), clientMessages);
 

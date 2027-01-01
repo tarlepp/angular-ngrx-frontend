@@ -6,7 +6,7 @@ import { Store } from '@ngrx/store';
 import { take } from 'rxjs/operators';
 
 import { ErrorMessageComponent } from 'src/app/shared/components';
-import { DictionaryInterface, ErrorMessageServerInterface, ServerErrorInterface } from 'src/app/shared/interfaces';
+import { ErrorMessageServerInterface, ServerErrorInterface } from 'src/app/shared/interfaces';
 import { errorActions } from 'src/app/store';
 
 type AppErrorMessageSnackBarType = MatSnackBarRef<SimpleSnackBar|ErrorMessageComponent>;
@@ -35,8 +35,8 @@ export class SnackbarService {
         this.translocoService
           .selectTranslate([message, this.closeButtonTag], params)
           .pipe(take(1))
-          .subscribe((texts: DictionaryInterface<string>): void =>
-            resolve(this.snackBar.open(texts[message], texts[this.closeButtonTag], config)),
+          .subscribe(([text, closeButton]: Array<string>): void =>
+            resolve(this.snackBar.open(text, closeButton, config)),
           );
       },
     );

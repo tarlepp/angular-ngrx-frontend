@@ -155,8 +155,12 @@ The development scan covers the built stage's installed OS packages and tools.
 It does not start the container or run its entrypoint. In particular,
 `node_modules` is excluded from the build context and Yarn dependencies are
 installed at development-container startup, so those later installations are
-not covered by this image scan. The scheduled scan is runner-platform only,
-not a multi-platform vulnerability assessment, and performs no remediation.
+not covered by this image scan. The development stage removes npm and `npx`
+after installing Corepack, because packages bundled with npm can keep the scan
+failing until a new Node.js image is released. Add command-line tools to
+`devDependencies` and run them through Yarn scripts instead of `npx`. The
+scheduled scan is runner-platform only, not a multi-platform vulnerability
+assessment, and performs no remediation.
 
 ## Building for one platform [ᐞ](#table-of-contents)
 

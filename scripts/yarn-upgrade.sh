@@ -14,12 +14,13 @@
 #   NO_COLOR  Any non-empty value disables colors from yarn-lib.sh.
 #
 # Details:
-#   Updates the package.json pin, installs the repository Yarn release, prepares
-#   it with Corepack, and verifies the active version. When VERSION is omitted,
-#   the latest stable release is resolved through the Yarn GitHub API.
+#   Lets Yarn update the package.json and .yarnrc.yml pins and install its
+#   repository release, prepares it with Corepack, and verifies the active
+#   version. When VERSION is omitted, the latest stable release is resolved
+#   through the Yarn GitHub API.
 #
 # Requirements:
-#   Bash, Node.js/npm, Yarn, Corepack, curl, Python 3, and sed. Run through Make,
+#   Bash, Node.js, Yarn, Corepack, curl, Python 3, and sed. Run through Make,
 #   which routes local project commands to the development container.
 #
 # Effects:
@@ -61,11 +62,9 @@ fi
 
 yarn_message "$YARN_BLUE" 'TARGET' "Yarn $target_version"
 
-yarn_message "$YARN_BLUE" '1/3' 'Updating package.json version pin...'
-npm pkg set packageManager="yarn@$target_version"
-yarn_message "$YARN_BLUE" '2/3' 'Updating yarnPath and downloading the repository Yarn binary...'
+yarn_message "$YARN_BLUE" '1/2' 'Updating version pins and downloading the repository Yarn binary...'
 yarn set version "$target_version"
-yarn_message "$YARN_BLUE" '3/3' 'Preparing and activating Yarn with Corepack...'
+yarn_message "$YARN_BLUE" '2/2' 'Preparing and activating Yarn with Corepack...'
 corepack prepare "yarn@$target_version" --activate
 
 active="$(yarn --version)"

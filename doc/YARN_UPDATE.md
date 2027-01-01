@@ -116,9 +116,9 @@ Make targets call these scripts:
 
 Upgrade flow:
 
-1. update `packageManager` in `package.json`
-2. run `yarn set version` to update `.yarnrc.yml` and release file
-3. run `corepack prepare yarn@<version> --activate`
+1. run `yarn set version` to update `packageManager` in `package.json`,
+   `.yarnrc.yml`, and the release file
+2. run `corepack prepare yarn@<version> --activate`
 
 These are internal implementation steps; use the documented Make targets
 instead of invoking Yarn or Corepack directly.

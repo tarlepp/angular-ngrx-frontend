@@ -23,12 +23,12 @@
     "build-prod": "ng build --configuration=production",
     "test": "ng test",
     "lint:ts": "ng lint",
-    "lint:scss": "npx stylelint '**/*.scss'",
-    "lint:md": "git ls-files '*.[mM][dD]' | xargs -r npx markdownlint-cli2",
+    "lint:scss": "stylelint '**/*.scss'",
+    "lint:md": "git ls-files '*.[mM][dD]' | xargs -r markdownlint-cli2",
     "lint:skills": "make check-skills",
     "fix:ts": "ng lint --fix",
-    "fix:scss": "npx stylelint --fix '**/*.scss'",
-    "fix:md": "git ls-files '*.[mM][dD]' | xargs -r npx markdownlint-cli2 --fix",
+    "fix:scss": "stylelint --fix '**/*.scss'",
+    "fix:md": "git ls-files '*.[mM][dD]' | xargs -r markdownlint-cli2 --fix",
     "e2e": "playwright test",
     "extract-translations": "transloco-keys-manager extract --sort --unflat --remove-extra-keys --emit-error-on-extra-keys --default-value=null && node -e \"const fs=require('fs');for(const file of fs.readdirSync('src/assets/i18n').filter((name)=>name.endsWith('.json'))){fs.appendFileSync('src/assets/i18n/'+file,'\\n');}\"",
     "check-translations": "sed -i 's/_/__/g; s/: null/x_x/g; s/: \"--- MISSING TRANSLATION ---\"/: null/g; s/x_x/: \"--- MISSING TRANSLATION ---\"/g; s/__/_/g' ./src/assets/i18n/*.json && git diff --exit-code ./src/assets/i18n/*.json",
@@ -99,6 +99,7 @@
     "eslint-plugin-import": "2.32.0",
     "js-yaml": "5.6.2",
     "jsdom": "31.3.0",
+    "markdownlint-cli2": "0.25.0",
     "postcss": "8.5.35",
     "prettier": "3.10.3",
     "stylelint": "18.3.0",
@@ -108,6 +109,9 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.79.0",
     "vitest": "5.1.2"
+  },
+  "resolutions": {
+    "micromark-extension-math/katex": "0.18.11"
   },
   "snyk": true
 }

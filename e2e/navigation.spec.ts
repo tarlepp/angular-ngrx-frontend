@@ -2,6 +2,14 @@ import { expect, test } from '@playwright/test';
 
 test('navigates from the landing page to the login form', async ({ page }) => {
   const unexpectedApiRequests: string[] = [];
+  const externalRequests: string[] = [];
+
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith('http') && url.hostname !== '127.0.0.1') {
+      externalRequests.push(request.url());
+    }
+  });
 
   await page.route('**/assets/config/config.dev.local.json?*', route => route.fulfill({
     json: {
@@ -30,6 +38,10 @@ test('navigates from the landing page to the login form', async ({ page }) => {
   await expect(page.getByText('This is landing page of your application.')).toBeVisible();
   await expect(page.locator('.app-loading')).toHaveCount(0);
   await page.locator('app-header button[mat-icon-button]').click();
+  await expect.poll(() => page.evaluate(() => [...document.fonts]
+    .filter(font => font.status === 'loaded')
+    .map(font => font.family.replaceAll('"', '')),
+  )).toEqual(expect.arrayContaining(['Roboto', 'Material Icons']));
   await page.getByRole('menuitem', { name: /login/i }).click();
 
   await expect(page).toHaveURL(/\/auth\/login$/);
@@ -37,4 +49,5 @@ test('navigates from the landing page to the login form', async ({ page }) => {
   await expect(page.locator('input[formcontrolname="password"]')).toBeVisible();
   await expect(page.locator('form button[type="submit"], form button:not([type])')).toBeDisabled();
   expect(unexpectedApiRequests).toEqual([]);
+  expect(externalRequests).toEqual([]);
 });

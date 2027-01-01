@@ -1190,6 +1190,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/material-icons@npm:6.0.0":
+  version: 6.0.0
+  resolution: "@fontsource/material-icons@npm:6.0.0"
+  checksum: 10c0/d71bafd9cbf1e512ef7b6226791993917b6b93f7def9afce4c8047eaced041a375967db9f2d3aca876941b7845fdb13a613cf7e02478b8e6559e75b31f21739b
+  languageName: node
+  linkType: hard
+
+"@fontsource/roboto@npm:6.0.1":
+  version: 6.0.1
+  resolution: "@fontsource/roboto@npm:6.0.1"
+  checksum: 10c0/de87fe0fe73418f54970d83d66101873e5f9eef4e80eea547acac38731eeb474b1266e2a4f6fe64fa9d6ed3e69ffc47ab9e6769a102378b2ac7cd0b5219a5c68
+  languageName: node
+  linkType: hard
+
 "@harperfast/extended-iterable@npm:^1.0.3":
   version: 1.0.7
   resolution: "@harperfast/extended-iterable@npm:1.0.7"
@@ -3342,6 +3356,8 @@ __metadata:
     "@angular/router": "npm:22.3.4"
     "@auth0/angular-jwt": "npm:5.2.0"
     "@eslint/js": "npm:10.0.1"
+    "@fontsource/material-icons": "npm:6.0.0"
+    "@fontsource/roboto": "npm:6.0.1"
     "@jsverse/transloco": "npm:8.4.1"
     "@jsverse/transloco-keys-manager": "npm:8.1.1"
     "@jsverse/transloco-utils": "npm:8.4.1"

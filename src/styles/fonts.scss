@@ -1,0 +1,39 @@
+/**
+ * Fonts that the application serves by itself, so that browsers do not need to
+ * contact Google. See `doc/FONTS.md` file how to add other fonts.
+ *
+ * Browsers only download the files that they need, so there is no need to leave
+ * out character sets in here.
+ */
+@use '@fontsource/roboto/300' as roboto-300;
+@use '@fontsource/roboto/400' as roboto-400;
+@use '@fontsource/roboto/500' as roboto-500;
+
+/**
+ * Font for the `<mat-icon>` component. Styles of the `@fontsource` package are
+ * not used, because those would show name of the icon as a text until the font
+ * is loaded.
+ */
+@font-face {
+  font-family: 'Material Icons';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('@fontsource/material-icons/files/material-icons-icons-400-normal.woff2') format('woff2');
+}
+
+.material-icons {
+  display: inline-block;
+  font-family: 'Material Icons', sans-serif;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: normal;
+  font-feature-settings: 'liga';
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+}

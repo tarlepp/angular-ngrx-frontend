@@ -23,6 +23,8 @@ topic.
 * [AI-assisted change policy](AI_RULES.md) - guidance ownership and how AI
   rules align with CI, contributor workflow, and project conventions.
 * [Custom commands](COMMANDS.md) - public Make entrypoints used in development.
+* [Fonts](FONTS.md) - how fonts are served, and how to add other fonts from
+  Google Fonts.
 * [GitHub Actions update guide](ACTIONS_UPDATE.md) - maintenance workflow for
   SHA-pinned GitHub Actions and update checks.
 * [GitHub Actions workflows](GITHUB_WORKFLOWS.md) - workflow triggers, CI job
@@ -74,6 +76,7 @@ For the most common starting points:
 * Yarn version workflow: [`YARN_UPDATE_QUICK_REF.md`](YARN_UPDATE_QUICK_REF.md)
 * GitHub Actions pin maintenance: [`ACTIONS_UPDATE.md`](ACTIONS_UPDATE.md)
 * Dev Container usage: [`DEV_CONTAINERS.md`](DEV_CONTAINERS.md)
+* Adding fonts: [`FONTS.md`](FONTS.md)
 * Translation workflow: [`TRANSLATIONS.md`](TRANSLATIONS.md)
 
 ---

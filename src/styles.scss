@@ -2,6 +2,7 @@
 @use 'sass:map';
 
 // foo
+@use './styles/fonts';
 @use './styles/layout';
 @use './styles/base';
 @use './styles/palettes' as palette;
@@ -51,7 +52,7 @@ body {
 
 body {
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-family: vars.$font-family;
 }
 
 .light-theme {

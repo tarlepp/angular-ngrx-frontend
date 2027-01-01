@@ -15,8 +15,8 @@ Environment:
 
 Details:
   Starts the image and checks the responses of nginx: security headers,
-  caching, translations of every language in src/assets/i18n, missing files,
-  and HTTPS behavior behind a proxy. Also checks that the script policy in
+  caching, fonts, translations of every language in src/assets/i18n, missing
+  files, and HTTPS behavior behind a proxy. Also checks that the script policy in
   index.html allows every script of that page. Does not use a browser.
 
   Expected values are in the constants below. Update those when the headers
@@ -55,6 +55,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 HASHED_FILE = re.compile(r"[A-Za-z0-9_]+-[A-Za-z0-9_-]{8}\.(?:js|css)")
+FONT_FILE = re.compile(r"media/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.woff2")
 IMMUTABLE = "public, max-age=31536000, immutable"
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -187,7 +188,12 @@ def find_problems(fetch, languages):
             any(name.endswith(f".{kind}") for name in files),
             f"index.html: no {kind} files with a content hash",
         )
+    fonts = set()
     for name in files:
+        _, body = request(f"/{name}", 200, IMMUTABLE)
+        if name.endswith(".css"):
+            fonts.update(FONT_FILE.findall(body.decode("utf-8")))
+    for name in sorted(fonts):
         request(f"/{name}", 200, IMMUTABLE)
 
     for path in (
@@ -196,7 +202,9 @@ def find_problems(fetch, languages):
         *(f"/assets/i18n/{language}.json" for language in languages),
     ):
         request(path, 200, "no-cache")
-    for path in ("/main-00000000.js", "/assets/missing.json"):
+    for path in (
+        "/main-00000000.js", "/assets/missing.json", "/media/missing-00000000.woff2",
+    ):
         request(path, 404, "no-cache")
 
     headers, _ = request("/", 200, "no-cache", "https")

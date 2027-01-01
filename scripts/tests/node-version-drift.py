@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+Node.js Version Pin Check Tests
+
+Usage:
+  make test-node-version-drift
+
+Details:
+  Tests scripts/node-version-drift.py with temporary Dockerfile and action
+  files. The Make target also checks the real files first.
+
+Callers:
+  Makefile targets test-node-version-drift and test-scripts.
+"""
 
 from pathlib import Path
 import subprocess

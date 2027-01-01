@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+Workflow Validator Pin Tests
+
+Usage:
+  make test-workflow-validator-pins
+
+Details:
+  Tests scripts/workflow-validator-pins.py with the real inventory and with
+  invalid temporary ones. Does not use the network.
+
+Callers:
+  Makefile targets test-workflow-validator-pins and test-scripts.
+"""
 
 import json
 from pathlib import Path

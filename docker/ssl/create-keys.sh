@@ -10,6 +10,9 @@
 #   Optional target directory, used by the regression tests. Defaults to the
 #   git-ignored docker/ssl/local directory.
 #
+# Environment:
+#   No script-specific environment variables.
+#
 # Details:
 #   Creates a certificate authority (CA) for this computer and a certificate
 #   for localhost signed by it. Valid files are kept, so the CA needs to be
@@ -21,6 +24,15 @@
 #
 # Requirements:
 #   Bash and OpenSSL 3.
+#
+# Effects:
+#   Creates or replaces rootCA.key, rootCA.pem, tls.key, and tls.crt in the
+#   target directory. Prints a message only when it creates something. Does not
+#   change what browsers trust; make trust-ssl-cert does that.
+#
+# Exit Status:
+#   0  Valid certificates exist.
+#   Nonzero if OpenSSL or writing the files fails.
 #
 # Callers:
 #   Makefile targets generate-ssl-cert and start-yarn.

@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+GitHub Actions Update Checker Tests
+
+Usage:
+  make test-action-updates
+
+Details:
+  Tests scripts/check-action-updates.sh with temporary workflow files and a Git
+  stub, so the network is not used.
+
+Callers:
+  Makefile targets test-action-updates and test-scripts.
+"""
 
 import os
 import pty

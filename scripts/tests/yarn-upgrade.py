@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+Yarn Upgrade Tests
+
+Usage:
+  make test-yarn-upgrade
+
+Details:
+  Tests scripts/yarn-upgrade.sh and scripts/update-yarn.sh in a temporary
+  directory. Yarn, Corepack and curl are replaced with stubs, so the pins of
+  this project are not changed and the network is not used.
+
+Callers:
+  Makefile targets test-yarn-upgrade and test-scripts.
+"""
 
 import json
 import os

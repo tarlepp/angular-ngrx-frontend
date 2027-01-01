@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+Automatic Pull Request Rebasing Tests
+
+Usage:
+  make test-auto-rebase
+
+Details:
+  Tests scripts/ci/auto-rebase.py and the permission diagnostics workflow. Git
+  runs in temporary repositories and GitHub responses are mocked, so nothing is
+  pushed to GitHub.
+
+Callers:
+  Makefile targets test-auto-rebase and test-scripts.
+"""
 
 import importlib.util
 from io import BytesIO, StringIO

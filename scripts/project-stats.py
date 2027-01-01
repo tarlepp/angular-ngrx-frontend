@@ -1,4 +1,34 @@
 #!/usr/bin/env python3
+"""
+Project Statistics
+
+Usage:
+  make project-stats
+
+Inputs:
+  No arguments. Reads the src/ directory of this checkout.
+
+Environment:
+  No script-specific environment variables.
+
+Details:
+  Prints file and line counts by file extension. Symbolic links are ignored,
+  and binary files have no lines. See scripts/README.md for the counting rules.
+
+Requirements:
+  Python 3 with its standard library.
+
+Effects:
+  Only reads files. Prints the table to stdout and errors to stderr.
+
+Exit Status:
+  0  The table was printed.
+  1  A directory or a file could not be read.
+
+Callers:
+  scripts/project-stats.sh.
+  Regression coverage: make test-project-stats and make test-scripts.
+"""
 
 import os
 from pathlib import Path

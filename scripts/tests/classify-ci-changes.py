@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+CI Change Classification Tests
+
+Usage:
+  make test-ci-classification
+
+Details:
+  Tests scripts/classify-ci-changes.py in a temporary Git repository. Does not
+  use the network.
+
+Callers:
+  Makefile targets test-ci-classification and test-scripts.
+"""
 
 import json
 import os

@@ -17,6 +17,7 @@ contracts.
 * [What is this?](#what-is-this)
   * [Table of Contents](#table-of-contents)
   * [Repository examples](#repository-examples)
+  * [Script headers](#script-headers)
   * [Workflow](#workflow)
   * [Language safeguards](#language-safeguards)
   * [Validation](#validation)
@@ -38,7 +39,36 @@ Inspect the affected implementation and its actual callers:
   [development entrypoint](../../../docker-entrypoint-dev.sh) and
   [version generator](../../../version.js), which run outside `scripts/`.
 
-These are examples, not a required header template or a complete caller list.
+These are examples, not a complete caller list.
+
+## Script headers [ᐞ](#table-of-contents)
+
+<a id="script-headers"></a>
+
+Every `.sh` and `.py` file, including new files and tests, starts with a
+header directly after the shebang. Use a comment block in shell, as in the
+[Yarn status script](../../../scripts/yarn-status.sh), and a module docstring
+in Python, as in the
+[CI run summary](../../../scripts/ci-summary.py). Both
+have a title and these sections, in this order:
+
+* **Usage:** public Make command, or how a helper is sourced.
+* **Inputs:** arguments, or a statement that there are none.
+* **Environment:** variables that the script reads.
+* **Details:** what it does, and what it deliberately does not do.
+* **Requirements:** tools, and host or container context.
+* **Effects:** changed files, network access, output, and published data.
+* **Exit Status:** meaning of each status.
+* **Callers:** Make targets, workflows, scripts, and regression tests.
+
+Tests need only the title, **Usage**, **Details** with what is stubbed or
+isolated, and **Callers**; add other sections when they matter. An existing
+header that already covers these in another layout, such as in the
+[development entrypoint](../../../docker-entrypoint-dev.sh), can stay as is.
+
+In new Python files, add a docstring also to functions and classes, except to
+tests whose name already describes them. Keep these short, and describe intent
+and return values instead of repeating the code.
 
 ## Workflow [ᐞ](#table-of-contents)
 
@@ -78,7 +108,8 @@ These are examples, not a required header template or a complete caller list.
   comments must not alter commands or accidentally terminate quoted data.
 * For Python, preserve shebangs, encoding declarations, future imports, and
   import order. Docstrings can be observable through `__doc__` or help output;
-  preserve their behavior when required. Do not import a module merely to
+  preserve their behavior when required. Give `argparse` its own short
+  description instead of `__doc__`. Do not import a module merely to
   inspect documentation, since imports can have effects.
 * For JavaScript or other scripts, preserve interpreter directives and
   runtime-visible strings, including generated output and help text. Inspect

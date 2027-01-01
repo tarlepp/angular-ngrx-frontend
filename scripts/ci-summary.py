@@ -1,4 +1,39 @@
 #!/usr/bin/env python3
+"""
+CI Run Summary
+
+Usage:
+  make ci-summary
+  make ci-classification-summary CLASSIFICATION_FILE=<file>
+
+Inputs:
+  --classification FILE  Render the JSON report of classify-ci-changes.py
+                         instead of the job results.
+
+Environment:
+  CI_NEEDS_JSON  GitHub Actions `needs` context as JSON. Required without
+                 --classification.
+
+Details:
+  Renders Markdown for the GitHub Actions job summary. Input is validated
+  before anything is printed, so a partial report is never written. Failed
+  jobs are reported, but those do not change the exit status.
+
+Requirements:
+  Python 3 with its standard library.
+
+Effects:
+  Prints Markdown to stdout and errors to stderr. Does not change files.
+
+Exit Status:
+  0  The report was rendered.
+  2  Input is missing, unreadable or invalid, or arguments are invalid.
+
+Callers:
+  Makefile targets ci-summary and ci-classification-summary, used by the
+  summary job in .github/workflows/main.yml.
+  Regression coverage: make test-ci-summary and make test-scripts.
+"""
 
 import argparse
 import json

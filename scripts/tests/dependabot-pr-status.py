@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+Dependabot Pull Request Status Tests
+
+Usage:
+  make test-dependabot-pr-status
+
+Details:
+  Tests scripts/dependabot-pr-status.py through its Make target. GitHub CLI is
+  replaced with a stub, so the network is not used.
+
+Callers:
+  Makefile targets test-dependabot-pr-status and test-scripts.
+"""
 
 import json
 import os

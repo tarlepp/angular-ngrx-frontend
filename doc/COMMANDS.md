@@ -63,6 +63,10 @@ make start-yarn-prod     # Internal Make recipe used by the dev lifecycle
 make stop                # Stop application containers
 ```
 
+`make start` does not rebuild the image. See
+[Building containers](../README.md#building-containers) for the changes that
+need `make start-build`.
+
 ### Shell access [ᐞ](#table-of-contents)
 
 <a id="shell-access"></a>

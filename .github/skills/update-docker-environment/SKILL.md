@@ -92,7 +92,10 @@ Inspect the affected variants and their consumers:
 9. Update affected setup instructions, Make targets, CI consumers, and operator
    steps together. Never remove unrelated containers, images, or volumes to
    validate a change. Do not claim a running container uses changed image
-   contents until it has actually been rebuilt and recreated.
+   contents until it has actually been rebuilt and recreated. When a change
+   affects files listed in
+   [Building containers](../../../README.md#building-containers), tell the
+   developer to run `make start-build`, and include it in the local test steps.
 
 ## Validation [ᐞ](#table-of-contents)
 

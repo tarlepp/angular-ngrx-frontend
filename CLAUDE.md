@@ -299,7 +299,10 @@ make stop
 
 Notes:
 
-* `make start` starts the development container and Angular dev server
+* `make start` starts the development container and Angular dev server, but
+  does not rebuild an existing image; see
+  [Building containers](README.md#building-containers) for the changes that
+  need `make start-build`
 * `make start-immutable` enforces immutable dependency installation on startup
 * `make start-production` uses the local production Angular configuration
 * `make bash` opens a shell inside the `node` container
@@ -649,7 +652,9 @@ private keys.
 
 The repository pins its package manager via the `packageManager` field in
 `package.json`. Use Make targets for package-manager operations so the pinned
-toolchain runs in its intended environment.
+toolchain runs in its intended environment. The development image does not
+include npm or `npx`; add command-line tools to `devDependencies` and run them
+through package scripts and Make targets.
 
 ### Documentation drift [ᐞ](#table-of-contents)
 

@@ -173,15 +173,29 @@ already attached to the `node` container.
 
 <a id="building-containers"></a>
 
-From time to time you probably need to build containers again. This is something
-that you should do every time if you have some problems getting containers up
-and running.
+`make start` reuses the development image you already have. Rebuild it with
+`make start-build` after you edit, pull, or switch to a branch with changes in:
 
-If you use Make commands, rebuild/start the development container with:
+* `Dockerfile`
+* `docker/bash/` or `docker/fish/`
+* `requirements-python-lint.txt` or `requirements-python-typecheck.txt`
+
+Other changes do not need a rebuild:
+
+* `package.json` or `yarn.lock`: restart with `make start`, which installs the
+  dependencies
+* application code, scripts, `Makefile`, or documentation: these are used
+  directly from your checkout
+
+Stop the running application first, then rebuild and start the development
+container with:
 
 ```bash
 make start-build
 ```
+
+If you are unsure, or the container does not start correctly, run
+`make start-build`. Docker reuses the build steps that have not changed.
 
 If you want to start the application locally with the production-like Angular
 configuration, use:

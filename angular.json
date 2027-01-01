@@ -57,6 +57,9 @@
                 }
               ],
               "optimization": true,
+              "security": {
+                "autoCsp": true
+              },
               "outputHashing": "all",
               "sourceMap": false,
               "namedChunks": false,

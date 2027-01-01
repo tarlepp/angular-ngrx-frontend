@@ -21,6 +21,7 @@ application is built and how you can use it.
     * [Error](#error)
     * [Layout](#layout)
   * [Loading screen](#loading-screen)
+  * [Production headers](#production-headers)
   * [Interceptors](#interceptors)
     * [Error interceptor](#error-interceptor)
   * [Links](#links)
@@ -173,6 +174,28 @@ after the first navigation.
   start of it.
 * The background follows the selected theme. If user has asked for reduced
   motion, the tiles do not move and the screen just fades out.
+
+## Production headers [ᐞ](#table-of-contents)
+
+<a id="production-headers"></a>
+
+The production image sends security and cache headers, which are defined in
+`docker/nginx.conf` file. Check these when you change the application:
+
+* **Content security policy:** styles, fonts, images and API requests are limited
+  in `docker/nginx.conf`. If you load those from a new domain, add it there. API
+  requests are allowed to all `https:` addresses; replace that with the address
+  of your own API to make it stricter.
+* **Scripts:** the production build adds a policy for scripts to `index.html`,
+  with `autoCsp` option in `angular.json`. This is a preview feature of Angular.
+  Scripts that are not part of the build are blocked.
+* **Frames:** other sites cannot show the application inside a frame.
+* **HTTPS:** browsers use only HTTPS for one year after a visit, if proxy in
+  front of the image sends `X-Forwarded-Proto: https`.
+* **Cache:** browsers keep files that have a content hash in their name for one
+  year. All the other files are checked from the server each time.
+
+These are not used with `make start` or `make start-production`.
 
 ## Interceptors [ᐞ](#table-of-contents)
 

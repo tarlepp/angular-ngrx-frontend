@@ -1,4 +1,48 @@
 #!/usr/bin/env python3
+"""
+Dependabot Pull Request Consolidation
+
+Usage:
+  make EXECUTION_ENV=ci prepare-dependabot-consolidation
+  Works only in GitHub Actions, on the default branch.
+
+Inputs:
+  No arguments.
+
+Environment:
+  GITHUB_ACTIONS           Must be true.
+  EXECUTION_ENV            Must be ci.
+  GITHUB_REF               Must be the default branch.
+  GH_REPO                  Repository as owner/name.
+  DEFAULT_BRANCH           Default branch of the repository.
+  GH_TOKEN                 Token for reading pull requests.
+  DEPENDABOT_ALERTS_TOKEN  Token for reading Dependabot alerts.
+  GITHUB_STEP_SUMMARY      File where the report is appended.
+  GITHUB_OUTPUT            File for the has-changes and pr-body outputs.
+
+Details:
+  Merges open Dependabot pull requests, whose checks have passed, to one local
+  branch, and prepares a report and a pull request description. Pull requests
+  that changed, conflict or have failing checks are left out with a reason.
+
+Requirements:
+  Git, GitHub CLI, and Python 3 with its standard library.
+
+Effects:
+  Resets the default branch of this checkout to the latest remote commit, sets
+  the Git user, and creates merge commits. Reads GitHub over the network. Does
+  not push or open pull requests; later steps of the workflow do that.
+
+Exit Status:
+  0  The report and outputs were written, also when there is nothing to merge.
+  2  The environment is invalid, or Git or GitHub failed.
+
+Callers:
+  Makefile target prepare-dependabot-consolidation, used by
+  .github/workflows/dependency-pr-consolidation.yml.
+  Regression coverage: make test-dependency-pr-consolidation and
+  make test-scripts.
+"""
 
 import json
 import os

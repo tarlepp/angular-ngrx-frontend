@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+Workflow Security Audit Tests
+
+Usage:
+  make test-workflow-audit
+
+Details:
+  Tests scripts/audit-workflows.sh in a temporary directory. Downloads, zizmor
+  and Docker are replaced with stubs, so the network is not used.
+
+Callers:
+  Makefile targets test-workflow-audit and test-scripts.
+"""
 
 import json
 import os

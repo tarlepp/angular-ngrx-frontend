@@ -1,5 +1,37 @@
 #!/usr/bin/env python3
-"""Check that Docker and CI Node.js version pins stay aligned."""
+"""
+Node.js Version Pin Check
+
+Usage:
+  make test-node-version-drift
+
+Inputs:
+  --root DIRECTORY  Repository to check, used by the regression tests.
+                    Defaults to this checkout.
+
+Environment:
+  No script-specific environment variables.
+
+Details:
+  Checks that the dependencies and development stages in Dockerfile, and the
+  version and the displayed label in .github/actions/setup-yarn/action.yml,
+  have the same Node.js version.
+
+Requirements:
+  Python 3 with its standard library.
+
+Effects:
+  Only reads files. Prints the version to stdout and errors to stderr.
+
+Exit Status:
+  0  All the versions are the same.
+  1  Versions differ, or a file or a version is missing or malformed.
+  2  Arguments are invalid.
+
+Callers:
+  Makefile target test-node-version-drift, which also runs the regression
+  tests, and make test-scripts.
+"""
 
 import argparse
 from pathlib import Path

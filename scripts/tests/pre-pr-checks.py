@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+Local Pre-PR Check Tests
+
+Usage:
+  make test-pre-pr-checks
+
+Details:
+  Tests scripts/pre-pr-checks.sh in a temporary directory. Yarn, Git, Docker and
+  workflow validation are replaced with stubs, so real checks are not run.
+
+Callers:
+  Makefile targets test-pre-pr-checks and test-scripts.
+"""
 
 import os
 from pathlib import Path

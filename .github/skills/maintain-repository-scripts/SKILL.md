@@ -74,10 +74,12 @@ Inspect the relevant implementation and actual callers:
    subprocess failures. Stub external tools at the actual boundary; unexpected
    network, Git, Docker, or registry calls should fail in offline tests.
 6. Follow the owning file's language, formatting, and test conventions.
-   Preserve literal data, shell quoting, paths, and executable modes. Add
-   concise comments only for non-obvious intent or safety constraints; verify
-   documentation against actual behavior rather than imposing another
-   repository's script layout or header format.
+   Preserve literal data, shell quoting, paths, and executable modes. Give
+   every new script and test file the required
+   [script header](../document-repository-scripts/SKILL.md#script-headers),
+   and update the header when behavior changes. Otherwise add concise comments
+   only for non-obvious intent or safety constraints, and verify all
+   documentation against actual behavior.
 7. When moving or renaming files, update direct callers, tests and fixture
    copies, CI paths, and documentation. Verify script-relative paths and
    search for stale references. Review the complete diff and leave unrelated

@@ -1,4 +1,38 @@
 #!/usr/bin/env python3
+"""
+Dependabot Pull Request Status
+
+Usage:
+  make dependabot-pr-status GH_REPO=<owner/name>
+
+Inputs:
+  No arguments.
+
+Environment:
+  GH_REPO   Repository as owner/name. Required.
+  GH_TOKEN  Used by GitHub CLI, unless it is already authenticated.
+
+Details:
+  Lists open Dependabot pull requests and their merge states as Markdown. The
+  states are a snapshot from GitHub, not proof of CI or security status. Fails
+  instead of printing an incomplete report.
+
+Requirements:
+  GitHub CLI and Python 3 with its standard library.
+
+Effects:
+  Makes a read-only request to GitHub. Prints the report to stdout and errors
+  to stderr. Does not change files or pull requests.
+
+Exit Status:
+  0  The report was printed.
+  2  GH_REPO is invalid, or GitHub returned an error or invalid data.
+
+Callers:
+  Makefile target dependabot-pr-status, used by
+  .github/workflows/dependabot-pr-status.yml.
+  Regression coverage: make test-dependabot-pr-status and make test-scripts.
+"""
 
 import json
 import os

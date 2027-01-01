@@ -1,4 +1,42 @@
 #!/usr/bin/env python3
+"""
+Workflow Validator Pins
+
+Usage:
+  make workflow-validator-pins
+
+Inputs:
+  --report               Print all the pins as a Markdown table.
+  --get VALIDATOR ARCH   Print download URL, SHA-256 checksum and archive
+                         member of one pin, separated with tabs.
+  --inventory FILE       Inventory to read. Defaults to
+                         scripts/workflow-validator-pins.json.
+  Either --report or --get is required.
+
+Environment:
+  No script-specific environment variables.
+
+Details:
+  Validates the whole inventory of pinned actionlint, ShellCheck and zizmor
+  releases before it prints anything. Unknown fields, duplicate keys, and URLs
+  that do not match the pinned version are rejected.
+
+Requirements:
+  Python 3 with its standard library.
+
+Effects:
+  Only reads the inventory. Does not download anything.
+
+Exit Status:
+  0  The inventory is valid and the result was printed.
+  1  The inventory is unreadable or invalid.
+  2  Arguments are invalid.
+
+Callers:
+  Makefile target workflow-validator-pins, and the scripts audit-workflows.sh,
+  lint-workflows.sh and shellcheck-lib.sh.
+  Regression coverage: make test-workflow-validator-pins and make test-scripts.
+"""
 
 import argparse
 import json

@@ -9,6 +9,11 @@
 # Inputs:
 #   No arguments. Reads docker/ssl/local/rootCA.pem, created by make start.
 #
+# Environment:
+#   HOME, XDG_DATA_HOME  Locations of the browser databases on Linux.
+#   WSL_DISTRO_NAME      Set by WSL; the CA is added to Windows instead.
+#   SSH_CONNECTION       Set by SSH; the Windows command is also printed.
+#
 # Details:
 #   Adds the local CA to the browsers of the current user, and replaces a
 #   previous one on Linux. Does not need root permissions.
@@ -24,6 +29,15 @@
 # Requirements:
 #   Bash. On Linux certutil from NSS tools; when it is not installed, the one
 #   in the development image is used with Docker Compose.
+#
+# Effects:
+#   Changes the certificates that the browsers of the current user trust. On
+#   Linux, creates an empty database when Chrome does not have one yet.
+#
+# Exit Status:
+#   0  The CA was added.
+#   Nonzero if the CA does not exist, the system is not supported, the
+#   development image is too old, or adding the CA fails.
 #
 # Callers:
 #   Makefile target trust-ssl-cert, on the host.

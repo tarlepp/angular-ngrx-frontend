@@ -1,4 +1,41 @@
 #!/usr/bin/env python3
+"""
+CI Change Classification
+
+Usage:
+  make classify-ci-changes CI_EVENT_NAME=pull_request \\
+    CI_BASE_SHA=<full-commit-sha> CI_HEAD_SHA=<full-commit-sha>
+
+Inputs:
+  --event  GitHub event name. Required.
+  --base   Full commit SHA of the pull request target.
+  --head   Full commit SHA of the pull request head.
+
+Environment:
+  The Make target reads CI_EVENT_NAME, CI_BASE_SHA and CI_HEAD_SHA, and
+  passes those as the arguments above.
+
+Details:
+  Reports if committed changes contain only allowlisted documentation. The
+  result is "full" whenever anything is unclear, eg. missing history or an
+  unsupported file mode. This is only a report: it never skips checks.
+
+Requirements:
+  Git, full history of both commits, and Python 3 with its standard library.
+
+Effects:
+  Prints one JSON object to stdout. Only reads the local repository, and does
+  not use the network.
+
+Exit Status:
+  0  A report was printed, also when it recommends full CI.
+  2  Arguments are missing or invalid.
+
+Callers:
+  Makefile target classify-ci-changes, used by .github/workflows/main.yml, and
+  scripts/pre-pr-checks.sh.
+  Regression coverage: make test-ci-classification and make test-scripts.
+"""
 
 import argparse
 import json

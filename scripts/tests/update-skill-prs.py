@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+Skill Pull Request Conflict Automation Tests
+
+Usage:
+  make test-skill-prs
+
+Details:
+  Tests scripts/update-skill-prs.py with temporary Git repositories and mocked
+  GitHub responses. Nothing is pushed to GitHub.
+
+Callers:
+  Makefile targets test-skill-prs and test-scripts.
+"""
 
 import importlib.util
 import os

@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+CI Run Summary Tests
+
+Usage:
+  make test-ci-summary
+
+Details:
+  Tests scripts/ci-summary.py with made-up job results and classification
+  reports. Does not use the network.
+
+Callers:
+  Makefile targets test-ci-summary and test-scripts.
+"""
 
 import json
 import os

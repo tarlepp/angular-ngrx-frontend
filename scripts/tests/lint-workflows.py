@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+Workflow Validation Tests
+
+Usage:
+  make test-workflows
+
+Details:
+  Tests scripts/lint-workflows.sh in a temporary directory. Downloads,
+  actionlint and ShellCheck are replaced with stubs, so the network is not
+  used.
+
+Callers:
+  Makefile targets test-workflows and test-scripts.
+"""
 
 import json
 import os

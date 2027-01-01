@@ -1,4 +1,43 @@
 #!/usr/bin/env python3
+"""
+Skill Pull Request Conflict Automation
+
+Usage:
+  make EXECUTION_ENV=ci update-skill-prs
+  Publishes commits. Do not run it locally without an explicit permission.
+
+Inputs:
+  No arguments. Uses the Git repository in the current working directory.
+
+Environment:
+  GITHUB_REPOSITORY  Repository as owner/name. Must match the origin remote.
+  DEFAULT_BRANCH     Branch that the pull requests target.
+  GH_TOKEN           Used by GitHub CLI, unless it is already authenticated.
+  GIT_CONFIG_GLOBAL  Git configuration that is used for network access.
+                     Defaults to ~/.gitconfig.
+
+Details:
+  Resolves conflicts in .github/skills/README.md for open pull requests of
+  this repository that only add new skills. Every other change or conflict is
+  skipped and reported. See scripts/README.md for the exact scope.
+
+Requirements:
+  Git, GitHub CLI, and Python 3 with its standard library.
+
+Effects:
+  Fetches branches, creates merge commits without changing the working tree,
+  and pushes those to the pull request branches, if the branches have not
+  changed. Uses the network.
+
+Exit Status:
+  0  Every eligible pull request was updated or did not need it.
+  1  A pull request needs attention, or the run could not be completed.
+
+Callers:
+  Makefile target update-skill-prs, used by
+  .github/workflows/skill-pr-conflicts.yml.
+  Regression coverage: make test-skill-prs and make test-scripts.
+"""
 
 import difflib
 import json

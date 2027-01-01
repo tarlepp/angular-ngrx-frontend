@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+Project Statistics Tests
+
+Usage:
+  make test-project-stats
+
+Details:
+  Tests scripts/project-stats.sh and scripts/project-stats.py with copies in a
+  temporary directory.
+
+Callers:
+  Makefile targets test-project-stats and test-scripts.
+"""
 
 import os
 from pathlib import Path

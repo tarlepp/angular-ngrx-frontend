@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+Dependabot Pull Request Consolidation Tests
+
+Usage:
+  make test-dependency-pr-consolidation
+
+Details:
+  Tests scripts/dependency-pr-consolidation.py with made-up pull requests and
+  alerts, and with temporary Git repositories. Does not contact GitHub.
+
+Callers:
+  Makefile targets test-dependency-pr-consolidation and test-scripts.
+"""
 
 import importlib.util
 import json

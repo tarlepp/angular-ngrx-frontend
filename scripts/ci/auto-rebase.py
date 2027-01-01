@@ -1,4 +1,47 @@
 #!/usr/bin/env python3
+"""
+Automatic Pull Request Rebasing
+
+Usage:
+  make EXECUTION_ENV=ci auto-rebase
+  Works only in GitHub Actions. See scripts/README.md for the safety rules.
+
+Inputs:
+  No arguments.
+
+Environment:
+  GITHUB_ACTIONS       Must be true.
+  EXECUTION_ENV        Must be ci.
+  GITHUB_REPOSITORY    Repository as owner/name.
+  GITHUB_RUN_ID        Current workflow run, which is ignored when the saved
+                       state is searched.
+  DEFAULT_BRANCH       Default branch of the repository.
+  REBASE_TOKEN         GitHub App token that is used for Git and the API.
+  RUNNER_TEMP          Directory for the temporary clone and the new state.
+  GITHUB_STEP_SUMMARY  File where the results are appended.
+
+Details:
+  Rebases open pull requests of this repository, parents of a stack first.
+  Forks, protected branches and branches with merge commits are not rebased,
+  and conflicts are never resolved automatically. Uses the state saved by an
+  earlier run to know where the commits of a stacked branch begin.
+
+Requirements:
+  Git, GitHub CLI, and Python 3 with its standard library.
+
+Effects:
+  Force-pushes rebased branches with a lease on the tip that was inspected.
+  Writes RUNNER_TEMP/auto-rebase/state.json and the job summary, and prints
+  workflow annotations. Uses the network, and does not change this checkout.
+
+Exit Status:
+  0  Every eligible branch was handled or skipped as expected.
+  1  A branch failed, or the run could not be started or completed.
+
+Callers:
+  Makefile target auto-rebase, used by .github/workflows/auto-rebase.yml.
+  Regression coverage: make test-auto-rebase and make test-scripts.
+"""
 
 from collections.abc import Callable
 import base64

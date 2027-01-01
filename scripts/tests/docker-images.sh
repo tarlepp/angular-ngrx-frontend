@@ -1,5 +1,29 @@
 #!/bin/bash
 
+################################################################################
+# Docker Image Helper Tests
+#
+# Usage:
+#   make test-docker-images
+#
+# Inputs:
+#   No arguments.
+#
+# Details:
+#   Tests the updates and update-pins commands of scripts/docker-images.sh in a
+#   temporary directory. Docker and curl are replaced with stubs, so neither a
+#   Docker daemon nor the network is used. Stops at the first failure.
+#
+# Requirements:
+#   Bash, jq, and standard command-line utilities. The Make target runs on the
+#   Docker host, not in the development container.
+#
+# Callers:
+#   Makefile target test-docker-images, used by
+#   .github/workflows/docker-image-updates.yml. Not part of make test-scripts.
+#
+################################################################################
+
 set -euo pipefail
 
 shopt -s extglob

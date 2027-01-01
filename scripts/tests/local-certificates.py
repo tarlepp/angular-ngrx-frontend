@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+Local HTTPS Certificate Tests
+
+Usage:
+  make test-local-certificates
+
+Details:
+  Tests docker/ssl/create-keys.sh and docker/ssl/trust-ca.sh with temporary
+  directories. Creates real certificates with OpenSSL, but does not change the
+  certificates in docker/ssl/local or what the browsers of the user trust.
+
+Callers:
+  Makefile targets test-local-certificates and test-scripts.
+"""
 
 from base64 import b64decode
 from pathlib import Path

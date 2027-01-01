@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+"""
+Standalone Shell Lint Tests
+
+Usage:
+  make test-shell
+
+Details:
+  Tests scripts/lint-shell.sh in a temporary directory. Downloads, ShellCheck
+  and Docker are replaced with stubs, so the network is not used.
+
+Callers:
+  Makefile targets test-shell and test-scripts.
+"""
 
 import json
 import os

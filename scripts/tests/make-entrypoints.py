@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+"""
+Make Entrypoint Tests
+
+Usage:
+  make test-make-entrypoints
+
+Details:
+  Tests routing, execution modes and argument forwarding with a copy of the
+  Makefile in a temporary directory. Docker and project tools are replaced
+  with stubs that record their calls.
+
+Callers:
+  Makefile targets test-make-entrypoints and test-scripts.
+"""
 
 import json
 import os

@@ -27,6 +27,7 @@ RUN apt-get update \
         fish \
         git \
         jq \
+        libnss3-tools \
         locales \
         make \
         nano \

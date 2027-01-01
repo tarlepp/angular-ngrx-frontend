@@ -94,7 +94,7 @@ TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	workflow-validator-pins lint-python typecheck-python \
 	test test-headless e2e e2e-install e2e-install-deps start-e2e ng i18n-extract i18n-find build build-prod install install-immutable \
 	setup-corepack bootstrap-corepack prepare-yarn version protect-dependencies \
-	start-yarn start-yarn-prod extract-translations check-translations check-translation-drift \
+	start-yarn start-yarn-prod generate-ssl-cert extract-translations check-translations check-translation-drift \
 	update check-action-updates action-pins project-stats \
 	yarn-status yarn-upgrade-check yarn-upgrade yarn-update yarn-check-and-upgrade \
 	auto-rebase \
@@ -102,7 +102,7 @@ TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	cve-yarn-context cve-yarn-audit test-scripts \
 	test-pre-pr-checks test-yarn-upgrade test-project-stats test-action-updates \
 	test-workflows test-main-ci test-shell test-workflow-audit test-workflow-validator-pins test-ci-summary test-ci-classification test-dependabot-pr-status test-dependency-pr-consolidation test-auto-rebase \
-	test-cve-source test-skill-prs test-make-entrypoints test-node-version-drift
+	test-cve-source test-skill-prs test-make-entrypoints test-node-version-drift test-local-certificates
 
 SCRIPT_REGRESSION_TESTS = $(filter-out test-scripts test-headless,$(filter test-%,$(TOOL_TARGETS)))
 
@@ -148,6 +148,7 @@ version: ## Generate runtime version metadata
 protect-dependencies: ## Apply existing Snyk dependency patches
 start-yarn: ## Run the development Angular server
 start-yarn-prod: ## Run the local-production Angular server
+generate-ssl-cert: ## Create or renew the local HTTPS certificates
 extract-translations: ## Extract translation keys (may modify catalogs)
 check-translations: ## Check missing translations (may modify catalogs)
 check-translation-drift: ## Extract translations and fail on tracked changes
@@ -189,6 +190,7 @@ test-cve-source: ## Test CVE source validation
 test-skill-prs: ## Test skill conflict automation
 test-make-entrypoints: ## Test Make routing, contexts, and argument forwarding
 test-node-version-drift: ## Test Docker and CI Node version pin alignment
+test-local-certificates: ## Test local HTTPS certificate creation and renewal
 
 COMMAND_lint = $(MAKE) lint-ts lint-scss lint-md check-skills
 COMMAND_lint-ts = yarn run lint:ts
@@ -226,8 +228,9 @@ COMMAND_bootstrap-corepack = npm install -g corepack && corepack enable
 COMMAND_prepare-yarn = corepack prepare "$$(node -p "require('./package.json').packageManager")" --activate
 COMMAND_version = node version.js
 COMMAND_protect-dependencies = yarn exec snyk-protect
-COMMAND_start-yarn = yarn run start
+COMMAND_start-yarn = $(MAKE) generate-ssl-cert && yarn run start
 COMMAND_start-yarn-prod = yarn run start-prod
+COMMAND_generate-ssl-cert = bash docker/ssl/create-keys.sh
 COMMAND_extract-translations = yarn run extract-translations
 COMMAND_check-translations = yarn run check-translations
 COMMAND_check-translation-drift = yarn run extract-translations && git diff --exit-code
@@ -269,9 +272,10 @@ COMMAND_test-cve-source = python3 scripts/tests/validate-cve-source.py
 COMMAND_test-skill-prs = python3 scripts/tests/update-skill-prs.py
 COMMAND_test-make-entrypoints = python3 scripts/tests/make-entrypoints.py
 COMMAND_test-node-version-drift = python3 scripts/node-version-drift.py && python3 scripts/tests/node-version-drift.py
+COMMAND_test-local-certificates = python3 scripts/tests/local-certificates.py
 
 HOST_TARGETS = bash fish start-immutable start-production stop start-build \
-	docker-kill-containers docker-remove-containers docker-remove-images generate-ssl-cert \
+	docker-kill-containers docker-remove-containers docker-remove-images trust-ssl-cert \
 	docker-image-digest docker-image-verify-pins docker-image-updates docker-image-update-pins \
 	docker-builder-platforms docker-setup-qemu docker-build-platform docker-build-multi-platform test-docker-images
 .PHONY: $(HOST_TARGETS) start yarn upgrade
@@ -293,7 +297,7 @@ start-build: ## Build and start development containers
 docker-kill-containers: ## Kill all Docker containers (destructive, explicit authorization required)
 docker-remove-containers: ## Remove all Docker containers (destructive, explicit authorization required)
 docker-remove-images: ## Remove all Docker images (destructive, explicit authorization required)
-generate-ssl-cert: ## Generate the local self-signed SSL certificate on the host
+trust-ssl-cert: ## Trust the local HTTPS certificates in the browsers of this computer
 docker-image-digest: ## Show a multi-platform image digest (IMAGE=...)
 docker-image-verify-pins: ## Verify Dockerfile multi-platform image pins
 docker-image-updates: ## Check newer same-major Docker image versions
@@ -310,10 +314,10 @@ HOST_COMMAND_start-immutable = APP_YARN_IMMUTABLE=1 docker compose up
 HOST_COMMAND_start-production = PROD_MODE=1 docker compose up
 HOST_COMMAND_stop = docker compose down
 HOST_COMMAND_start-build = docker compose up --build
+HOST_COMMAND_trust-ssl-cert = bash docker/ssl/trust-ca.sh
 HOST_COMMAND_docker-kill-containers = docker kill $$(docker ps -q)
 HOST_COMMAND_docker-remove-containers = docker rm $$(docker ps -a -q)
 HOST_COMMAND_docker-remove-images = docker rmi $$(docker images -q)
-HOST_COMMAND_generate-ssl-cert = cd docker/ssl && ./create-keys.sh
 HOST_COMMAND_docker-image-digest = ./scripts/docker-images.sh digest
 HOST_COMMAND_docker-image-verify-pins = ./scripts/docker-images.sh verify
 HOST_COMMAND_docker-image-updates = ./scripts/docker-images.sh updates

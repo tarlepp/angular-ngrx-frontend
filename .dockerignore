@@ -18,9 +18,7 @@ coverage
 *~
 .env.local
 docker-sync.yml
-docker/ssl/tls.key
-docker/ssl/tls.crt
-docker/ssl/tls.csr
+docker/ssl/local
 README.md
 LICENSE
 CLAUDE.md

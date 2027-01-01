@@ -637,8 +637,11 @@ runs this browser test.
 
 <a id="ssl-certificates"></a>
 
-The development server uses self-signed SSL certificates from `docker/ssl/`.
-First-time setup may require trusting the local certificate chain.
+`make start` creates a certificate authority (CA) and a `localhost` certificate
+for each computer in the git-ignored `docker/ssl/local/` directory, and renews
+the certificate when needed. `make trust-ssl-cert` on the host makes browsers
+trust the CA; see [`docker/ssl/README.md`](docker/ssl/README.md). Never commit
+private keys.
 
 ### Package manager expectations [ᐞ](#table-of-contents)
 

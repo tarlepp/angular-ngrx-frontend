@@ -59,6 +59,9 @@ yarn-error.log
 testem.log
 /typings
 
+# Local HTTPS certificates, created by `make start`
+/docker/ssl/local/
+
 # System Files
 .DS_Store
 Thumbs.db

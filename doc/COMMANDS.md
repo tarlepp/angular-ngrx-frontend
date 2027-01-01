@@ -163,7 +163,8 @@ make i18n-find              # Find translation key usage
 
 ```bash
 make update                    # Upgrade dependencies interactively with yarn
-make generate-ssl-cert         # Generate self-signed SSL certificates for local development
+make generate-ssl-cert         # Create or renew the HTTPS certificates for local development
+make trust-ssl-cert            # Trust those certificates in your browsers, run once on the host
 make check-action-updates      # Check pinned GitHub Actions and available updates
 make action-pins               # Print current GitHub Action pins as Markdown
 make project-stats             # Generate simple project statistics
@@ -175,6 +176,9 @@ make docker-kill-containers    # Kill all running Docker containers on the host
 make docker-remove-containers  # Remove all Docker containers on the host
 make docker-remove-images      # Remove all Docker images on the host
 ```
+
+Starting the application also creates and renews the HTTPS certificates. See
+[when certificates are created](../docker/ssl/README.md#when-certificates-are-created).
 
 #### Multi-platform Docker images [ᐞ](#table-of-contents)
 

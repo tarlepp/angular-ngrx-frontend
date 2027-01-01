@@ -143,7 +143,10 @@ container and exposes the following port on `localhost` on your host machine
 
 And this application is usable in your browser at `https://localhost:4200`.
 When you open that site for the first time, you will see a "Your connection is
-not private" warning - see [this](./docker/ssl/README.md) to resolve that.
+not private" warning. Run `make trust-ssl-cert` once on your computer and restart
+your browser to resolve that - see [this](./docker/ssl/README.md) for details.
+If you use a virtual machine and your browser is outside of it, see
+[these steps](./docker/ssl/README.md#browser-on-another-computer).
 
 Note that this frontend application assumes that your backend is running on
 `https://localhost:8000` address. Also note that _"default"_

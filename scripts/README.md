@@ -150,6 +150,7 @@ make test-cve-source
 make test-skill-prs
 make test-make-entrypoints
 make test-node-version-drift
+make test-local-certificates
 ```
 
 The Docker image helper tests are deliberately separate and run only on the

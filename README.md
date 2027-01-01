@@ -337,6 +337,7 @@ development environment that this frontend expects by default.
 * [Concepts and features](doc/CONCEPTS_AND_FEATURES.md)
 * [Dependency update](doc/DEPENDENCY_UPDATE.md)
 * [Dev Containers](doc/DEV_CONTAINERS.md)
+* [Fonts](doc/FONTS.md)
 * [Speed problems with application?](doc/SPEED_UP_DOCKER_COMPOSE.md)
 * [Tools](doc/TOOLS.md)
 * [Translations](doc/TRANSLATIONS.md)

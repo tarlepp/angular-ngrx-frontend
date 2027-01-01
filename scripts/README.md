@@ -294,9 +294,9 @@ make check-production-image IMAGE=angular-ngrx-frontend:production
 
 The script starts the image in a temporary container on a free local port,
 and removes the container afterwards. It checks security headers, caching,
-translations of every language, missing files, HTTPS behavior behind a proxy,
-and that the script policy allows every script in `index.html`. It lists all
-the problems that it finds and exits with a nonzero status.
+fonts, translations of every language, missing files, HTTPS behavior behind a
+proxy, and that the script policy allows every script in `index.html`. It lists
+all the problems that it finds and exits with a nonzero status.
 
 If you change these on purpose in `docker/nginx.conf`, update the expected
 values in the script too. Domains in `connect-src`, `font-src`, `img-src` and

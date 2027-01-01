@@ -35,6 +35,7 @@ HTML = (
     '<link rel="stylesheet" href="styles-ABCDEFGH.css">'
     f"<script>{INLINE}</script>"
 )
+CSS = "@font-face{src:url(./media/roboto-latin-400-normal-ABCDEFGH.woff2)}"
 HEADERS = {
     **CHECK.SECURITY_HEADERS,
     "Permissions-Policy": "camera=()",
@@ -63,7 +64,7 @@ class ProductionImageTest(unittest.TestCase):
                 headers["Strict-Transport-Security"] = "max-age=31536000"
             if change:
                 status = change(path, headers) or status
-            return status, headers, html.encode()
+            return status, headers, (CSS if path.endswith(".css") else html).encode()
 
         return CHECK.find_problems(fetch, ["en", "fi"])
 
@@ -85,6 +86,15 @@ class ProductionImageTest(unittest.TestCase):
                 headers["Cache-Control"] = CHECK.IMMUTABLE
 
         self.assert_problem("/assets/i18n/fi.json: Cache-Control", change=change)
+
+    def test_font_that_is_not_cached_is_reported(self):
+        def change(path, headers):
+            if path.endswith("-ABCDEFGH.woff2"):
+                headers["Cache-Control"] = "no-cache"
+
+        self.assert_problem(
+            "/media/roboto-latin-400-normal-ABCDEFGH.woff2: Cache-Control", change=change,
+        )
 
     def test_blocked_scripts_are_reported(self):
         self.assert_problem("script number 1", html=HTML.replace("load(", "changed("))

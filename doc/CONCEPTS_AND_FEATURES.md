@@ -185,7 +185,7 @@ The production image sends security and cache headers, which are defined in
 * **Content security policy:** styles, fonts, images and API requests are limited
   in `docker/nginx.conf`. If you load those from a new domain, add it there. API
   requests are allowed to all `https:` addresses; replace that with the address
-  of your own API to make it stricter.
+  of your own API to make it stricter. See [Fonts](FONTS.md) for adding fonts.
 * **Scripts:** the production build adds a policy for scripts to `index.html`,
   with `autoCsp` option in `angular.json`. This is a preview feature of Angular.
   Scripts that are not part of the build are blocked.

@@ -482,7 +482,7 @@ class AutoRebaseGitTests(unittest.TestCase):
             messages, failed = AUTOMATION.reconcile(
                 self.root, "owner/repo", prs, state,
                 self.root / "runner-temp/auto-rebase/state.json",
-                lambda message, warning: reports.append((message, warning)),
+                lambda message, level: reports.append((message, level)),
             )
 
         self.assertFalse(failed)
@@ -495,14 +495,47 @@ class AutoRebaseGitTests(unittest.TestCase):
             messages,
         )
         self.assertIn("PR #3: rebased", messages)
-        self.assertTrue(any("PR #1: skipped" in message and warning
-                            for message, warning in reports))
-        self.assertTrue(any("PR #2: skipped" in message and warning
-                            for message, warning in reports))
-        self.assertIn(("PR #3: rebased", False), reports)
+        self.assertTrue(any("PR #1: skipped" in message and level == "warning"
+                            for message, level in reports))
+        self.assertTrue(any("PR #2: skipped" in message and level == "warning"
+                            for message, level in reports))
+        self.assertIn(("PR #3: rebased", None), reports)
         self.assertEqual(AUTOMATION.observed(self.root, "feature"), self.head)
         self.assertEqual(AUTOMATION.observed(self.root, "child"), child_head)
         self.assertNotEqual(AUTOMATION.observed(self.root, "independent"), independent_head)
+
+    def test_rewritten_branch_is_reported_without_rewriting_or_failing(self):
+        self.git("switch", "--quiet", "feature")
+        self.git("commit", "--quiet", "--amend", "-m", "Rewritten feature")
+        rewritten_head = self.git("rev-parse", "HEAD")
+        self.git("push", "--quiet", "--force", "origin", "feature")
+        pr = {
+            "number": 1, "base_ref": "master", "base_sha": self.new_base,
+            "head_ref": "feature", "head_sha": rewritten_head,
+        }
+        state = {
+            "1": {
+                "base_ref": "master", "base_sha": self.base,
+                "head_ref": "feature", "head_sha": self.head,
+            },
+        }
+        reports = []
+
+        with mock.patch.object(AUTOMATION, "protected", return_value=False), \
+             mock.patch.object(AUTOMATION, "assert_live_pr"):
+            _, failed = AUTOMATION.reconcile(
+                self.root, "owner/repo", [pr], state,
+                self.root / "runner-temp/auto-rebase/state.json",
+                lambda message, level: reports.append((message, level)),
+            )
+
+        self.assertFalse(failed)
+        self.assertEqual(reports, [(
+            "PR #1: skipped: previous base boundary cannot be verified; "
+            "manual action required",
+            "warning",
+        )])
+        self.assertEqual(AUTOMATION.observed(self.root, "feature"), rewritten_head)
 
     def test_signed_history_is_reported_without_rewriting_or_failing(self):
         real_git = AUTOMATION.git
@@ -587,7 +620,7 @@ class AutoRebaseGitTests(unittest.TestCase):
         self.assertEqual(AUTOMATION.observed(self.root, "feature"), self.head)
         self.assertEqual(AUTOMATION.observed(self.root, "child"), child_head)
 
-    def test_main_writes_skip_summary_and_github_warning(self):
+    def run_main(self, state: dict[str, Any]) -> tuple[int, str, str]:
         summary = self.root.parent / "summary.md"
         environment = {
             "GITHUB_ACTIONS": "true", "EXECUTION_ENV": "ci",
@@ -605,7 +638,7 @@ class AutoRebaseGitTests(unittest.TestCase):
         output = StringIO()
         with mock.patch.dict(os.environ, environment), \
              mock.patch.object(AUTOMATION, "GIT_AUTH", None), \
-             mock.patch.object(AUTOMATION, "load_state", return_value={}), \
+             mock.patch.object(AUTOMATION, "load_state", return_value=state), \
              mock.patch.object(AUTOMATION, "api", return_value=[[
                  pull_request(1, "feature", "master", head_sha=self.head),
              ]]), \
@@ -613,10 +646,32 @@ class AutoRebaseGitTests(unittest.TestCase):
              mock.patch("sys.stdout", output):
             result = AUTOMATION.main()
 
+        return result, summary.read_text(encoding="utf-8"), output.getvalue()
+
+    def test_main_writes_skip_summary_and_github_warning(self):
+        result, summary, output = self.run_main({})
+
         self.assertEqual(result, 0)
-        self.assertIn("no trusted previous base snapshot", summary.read_text(encoding="utf-8"))
-        self.assertIn("manual action required", summary.read_text(encoding="utf-8"))
-        self.assertIn("::warning::PR #1: skipped:", output.getvalue())
+        self.assertIn("no trusted previous base snapshot", summary)
+        self.assertIn("manual action required", summary)
+        self.assertIn("::warning::PR #1: skipped:", output)
+        self.assertNotIn("::error::", output)
+        self.assertEqual(AUTOMATION.observed(self.root, "feature"), self.head)
+
+    def test_main_logs_the_reason_of_a_failure_as_github_error(self):
+        state = {
+            "1": {
+                "base_ref": "master", "base_sha": self.base,
+                "head_ref": "feature", "head_sha": self.head,
+            },
+        }
+
+        with mock.patch.object(AUTOMATION, "protected", return_value=True):
+            result, summary, output = self.run_main(state)
+
+        self.assertEqual(result, 1)
+        self.assertIn("* PR #1: skipped: head branch is protected", summary)
+        self.assertIn("::error::PR #1: skipped: head branch is protected", output)
         self.assertEqual(AUTOMATION.observed(self.root, "feature"), self.head)
 
     def test_protected_head_is_never_pushed(self):

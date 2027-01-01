@@ -438,7 +438,7 @@ def reconcile(
     prs: list[dict[str, Any]],
     state: dict[str, Any],
     state_path: Path,
-    report: Callable[[str, bool], None] | None = None,
+    report: Callable[[str, str | None], None] | None = None,
 ) -> tuple[list[str], bool]:
     """Rebase eligible branches in stack order and retain verified boundaries."""
     ordered, blocked = order_prs(prs)
@@ -447,13 +447,13 @@ def reconcile(
     expected_skips: set[int] = set()
     messages: list[str] = []
 
-    def record(message: str, warning: bool = False) -> None:
+    def record(message: str, level: str | None = None) -> None:
         messages.append(message)
         if report is not None:
-            report(message, warning)
+            report(message, level)
 
     for number in sorted(blocked):
-        record(f"PR #{number}: skipped because its stack is cyclic or ambiguous")
+        record(f"PR #{number}: skipped because its stack is cyclic or ambiguous", level="error")
 
     open_numbers = {str(pr["number"]) for pr in prs}
     state = {number: value for number, value in state.items() if number in open_numbers}
@@ -478,13 +478,13 @@ def reconcile(
         if parent and (parent["number"] in failures or parent["number"] in expected_skips):
             if parent["number"] in failures:
                 failures.add(number)
-                record(f"PR #{number}: skipped because its parent was not updated")
+                record(f"PR #{number}: skipped because its parent was not updated", level="error")
             else:
                 expected_skips.add(number)
                 record(
                     f"PR #{number}: skipped because its parent was not updated; "
                     "manual action required",
-                    warning=True,
+                    level="warning",
                 )
             continue
 
@@ -508,7 +508,7 @@ def reconcile(
                 base,
             )
             if boundary is None:
-                raise RebaseError("previous base boundary cannot be verified")
+                raise RebaseSkip("previous base boundary cannot be verified")
 
             if observed(repo, pr["head_ref"]) != head or observed(repo, pr["base_ref"]) != base:
                 raise RebaseError("branch changed since discovery")
@@ -542,12 +542,18 @@ def reconcile(
                 current_base = observed(repo, pr["base_ref"])
             except RebaseError as error:
                 failures.add(number)
-                record(f"PR #{number}: rebased, but base verification failed: {error}")
+                record(
+                    f"PR #{number}: rebased, but base verification failed: {error}",
+                    level="error",
+                )
                 continue
 
             if current_base != base:
                 failures.add(number)
-                record(f"PR #{number}: rebased, but base branch changed during publication")
+                record(
+                    f"PR #{number}: rebased, but base branch changed during publication",
+                    level="error",
+                )
                 continue
 
             record(f"PR #{number}: rebased")
@@ -555,10 +561,10 @@ def reconcile(
             raise
         except RebaseSkip as error:
             expected_skips.add(number)
-            record(f"PR #{number}: skipped: {error}; manual action required", warning=True)
+            record(f"PR #{number}: skipped: {error}; manual action required", level="warning")
         except RebaseError as error:
             failures.add(number)
-            record(f"PR #{number}: skipped: {error}")
+            record(f"PR #{number}: skipped: {error}", level="error")
 
     return messages, bool(failures)
 
@@ -604,18 +610,18 @@ def main() -> int:
         git(repo, "fetch", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*")
         refresh_refs(repo, prs)
 
-        def report(message: str, warning: bool) -> None:
+        def report(message: str, level: str | None) -> None:
             with summary.open("a", encoding="utf-8") as output:
                 output.write(f"* {message}\n")
-            if warning:
-                print(f"::warning::{message}", flush=True)
+            if level is not None:
+                print(f"::{level}::{message}", flush=True)
 
         messages, failed = reconcile(
             repo, repository, prs, state, state_path, report,
         )
 
     if not messages and not skipped:
-        report("No eligible pull requests need rebasing.", False)
+        report("No eligible pull requests need rebasing.", None)
 
     return 1 if failed else 0
 

@@ -38,8 +38,8 @@ requests targeting any branch, including stacked pull requests, and
 * **`Check that Docker base images are up-to-date`** - Checks Docker base
   image updates.
 * **`Build application Docker image`** - Depends on the preceding lint, test,
-  translation, and image-update jobs; builds the production image and fails
-  for qualifying Trivy findings.
+  translation, and image-update jobs; builds the production image, checks
+  the headers that it sends, and fails for qualifying Trivy findings.
 * **`Report CI job results`** - Runs with `always()` and writes the actual
   job results and report-only change classification to the workflow summary.
 

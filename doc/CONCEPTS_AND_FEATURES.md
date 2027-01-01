@@ -195,7 +195,9 @@ The production image sends security and cache headers, which are defined in
 * **Cache:** browsers keep files that have a content hash in their name for one
   year. All the other files are checked from the server each time.
 
-These are not used with `make start` or `make start-production`.
+These are not used with `make start` or `make start-production`. CI checks them
+with `make check-production-image`; see the
+[script guide](../scripts/README.md#production-image-header-check).
 
 ## Interceptors [ᐞ](#table-of-contents)
 

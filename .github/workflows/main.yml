@@ -198,6 +198,11 @@ jobs:
       - name: Build the Docker image
         run: docker build . --file Dockerfile --build-arg TARGET=production --tag angular-ngrx-frontend:${{ steps.vars.outputs.DOCKER_TAG }}
 
+      - name: Check headers of the production image
+        env:
+          IMAGE: angular-ngrx-frontend:${{ steps.vars.outputs.DOCKER_TAG }}
+        run: make EXECUTION_ENV=ci check-production-image
+
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
         with:

@@ -28,3 +28,14 @@ test('merge groups run the existing build gates', () => {
     assert.notEqual(workflow.jobs[id]['continue-on-error'], true);
   }
 });
+
+test('headers of the built production image are checked', () => {
+  const { steps } = workflow.jobs.build;
+  const build = steps.findIndex(({ run }) => run?.startsWith('docker build '));
+  const check = steps.findIndex(({ run }) => run === 'make EXECUTION_ENV=ci check-production-image');
+
+  assert.ok(build !== -1 && check > build);
+  assert.ok(steps[build].run.endsWith(`--tag ${steps[check].env.IMAGE}`));
+  assert.equal(steps[check].if, undefined);
+  assert.notEqual(steps[check]['continue-on-error'], true);
+});

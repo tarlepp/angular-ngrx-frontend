@@ -13,96 +13,237 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
 
     <style>
-      app-root {
-        opacity: 0;
-      }
-
-      app-root:not(:empty) {
-        animation: fadein 1.5s;
-        opacity: 1;
-      }
-
-      app-root:empty + .app-loading {
-        opacity: 1;
-        z-index: 100;
-      }
-
       .app-loading {
+        --loading-background: #303030;
+
         display: flex;
         position: fixed;
-        top: 0;
-        left: 0;
+        inset: 0;
         align-items: center;
         justify-content: center;
-        width: 100%;
-        height: 100%;
+        background: var(--loading-background);
+        perspective: 1400px;
+        z-index: 10000;
+      }
+
+      .light-loading .app-loading {
+        --loading-background: #fafafa;
+      }
+
+      /* Duration needs to match with `LoadingScreenService.endingTime` */
+      .app-loading-hidden {
         opacity: 0;
-        z-index: -1;
+        background: transparent;
+        pointer-events: none;
+        transition: background .35s .25s, opacity .35s .85s ease-in;
       }
 
-      .spinner {
-        position: relative;
-        width: 80px;
-        height: 80px;
-        margin: 200px auto;
+      .honeycomb {
+        transform: rotateX(54.5deg);
       }
 
-      .cube1,
-      .cube2 {
+      .honeycomb,
+      .tile,
+      .tile-body {
+        width: 0;
+        height: 0;
+        transform-style: preserve-3d;
+      }
+
+      .tile {
+        --tile-top: #fbd9b5;
+        --tile-left: #f6b26b;
+        --tile-right: #b8783a;
+        --tilt: 0;
+        --height: 700px;
+
         position: absolute;
-        top: 0;
-        left: 0;
-        width: 30px;
-        height: 30px;
-        background-color: #3f51b5;
-        animation: sk-cubemove 1.8s infinite ease-in-out;
+        transform: translate(calc(var(--x) * 76px), calc(var(--y) * 76px));
       }
 
-      .cube2 {
-        animation-delay: -.9s;
+      .tile-center {
+        --tile-top: #f77b72;
+        --tile-left: #f44336;
+        --tile-right: #a82a20;
+        --tilt: 1;
+        --height: 1150px;
       }
 
-      @keyframes fadein {
-        from {
+      .tile-body {
+        animation:
+          tile-fall .6s var(--delay) cubic-bezier(.3, 1.3, .6, 1) backwards,
+          tile-wave 2.4s calc(1.7s + var(--delay)) ease-in-out infinite;
+      }
+
+      /*
+       * Each tile has six sides, a top and a bottom. Without `will-change`, or
+       * with `overflow: hidden` in `.app-loading`, Chrome leaves holes to tiles
+       * that are partly outside the screen.
+       */
+      .tile i {
+        position: absolute;
+        top: -21.5px;
+        left: -11px;
+        width: 22px;
+        height: 43px;
+        background: var(--tile-left);
+        transform: rotateZ(var(--side)) translateX(36.2px) rotateY(90deg);
+        backface-visibility: hidden;
+        will-change: transform;
+        animation: tile-fade .5s var(--delay) backwards;
+      }
+
+      .tile i:nth-child(1) { --side: 0deg; }
+      .tile i:nth-child(2) { --side: 60deg; }
+      .tile i:nth-child(3) { --side: 120deg; }
+      .tile i:nth-child(4) { --side: 180deg; }
+      .tile i:nth-child(5) { --side: 240deg; }
+      .tile i:nth-child(6) { --side: 300deg; }
+
+      .tile i:nth-child(-n + 2),
+      .tile i:nth-child(6) {
+        background: var(--tile-right);
+      }
+
+      .tile i:nth-child(n + 7) {
+        top: -42px;
+        left: -36.4px;
+        width: 72.8px;
+        height: 84px;
+        background: var(--tile-top);
+        clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+        transform: translateZ(11px);
+      }
+
+      .tile i:nth-child(8) {
+        background: var(--tile-left);
+        transform: rotateX(180deg) translateZ(11px);
+      }
+
+      .app-loading-hidden .honeycomb {
+        animation: honeycomb-face 1.2s forwards;
+      }
+
+      .app-loading-hidden .tile {
+        animation: tile-explode 1.2s forwards;
+      }
+
+      .app-loading-hidden .tile-body,
+      .app-loading-hidden i {
+        animation-play-state: paused;
+      }
+
+      @keyframes tile-fall {
+        0% {
+          transform: translateZ(150px);
+        }
+      }
+
+      @keyframes tile-fade {
+        0% {
           opacity: 0;
         }
-
-        to {
-          opacity: 1;
-        }
       }
 
-      @keyframes sk-cubemove {
+      /* This is shown after the tiles have landed, until the page is ready */
+      @keyframes tile-wave {
         25% {
-          transform: translateX(82px) rotate(-90deg) scale(.5);
+          transform: translateZ(26px);
         }
 
         50% {
-          transform: translateX(82px) translateY(82px) rotate(-179deg);
+          transform: translateZ(0);
         }
+      }
 
-        50.1% {
-          transform: translateX(82px) translateY(82px) rotate(-180deg);
-        }
-
-        75% {
-          transform: translateX(0) translateY(82px) rotate(-270deg) scale(.5);
+      /* Tiles fly over the edges of the screen, no matter how big it is */
+      @keyframes tile-explode {
+        18% {
+          transform: translate(calc(var(--x) * 74px), calc(var(--y) * 74px));
+          animation-timing-function: cubic-bezier(.25, .4, .7, .9);
         }
 
         100% {
-          transform: rotate(-360deg);
+          transform:
+            translate3d(calc(var(--x) * 50vmax), calc(var(--y) * 50vmax), var(--height))
+            rotate3d(calc(var(--y) + var(--tilt)), calc(var(--x) * -1), .4, 620deg);
+        }
+      }
+
+      @keyframes honeycomb-face {
+        18% {
+          transform: rotateX(54.5deg) scale3d(.82, .82, .82);
+        }
+
+        60%,
+        100% {
+          transform: rotateX(0);
+        }
+      }
+
+      @keyframes tile-pulse {
+        50% {
+          opacity: .6;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .app-loading-hidden {
+          background: var(--loading-background);
+          transition: opacity .4s;
+        }
+
+        .tile-body,
+        .app-loading-hidden .honeycomb,
+        .app-loading-hidden .tile {
+          animation: none;
+        }
+
+        .tile i {
+          animation: tile-pulse 3s ease-in-out infinite;
         }
       }
     </style>
+
+    <script>
+      // Use the same theme as application, which stores it to session storage
+      try {
+        if (JSON.parse(sessionStorage.getItem('store_layout')).theme === 'light-theme') {
+          document.documentElement.classList.add('light-loading');
+        }
+      } catch {
+        // Nothing is stored yet, so application uses the default dark theme
+      }
+    </script>
   </head>
 
   <body id="top-page" class="mat-app-background mat-typography">
     <app-root></app-root>
 
-    <div class="app-loading">
-      <div class="spinner">
-        <div class="cube1"></div>
-        <div class="cube2"></div>
+    <!-- This is removed by `LoadingScreenService` when application is ready -->
+    <div class="app-loading" aria-hidden="true">
+      <div class="honeycomb">
+        <div class="tile tile-center" style="--x: 0; --y: 0; --delay: 0s">
+          <div class="tile-body"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="tile" style="--x: .5; --y: -.866; --delay: .1s">
+          <div class="tile-body"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="tile" style="--x: 1; --y: 0; --delay: .2s">
+          <div class="tile-body"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="tile" style="--x: .5; --y: .866; --delay: .3s">
+          <div class="tile-body"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="tile" style="--x: -.5; --y: .866; --delay: .4s">
+          <div class="tile-body"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="tile" style="--x: -1; --y: 0; --delay: .5s">
+          <div class="tile-body"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="tile" style="--x: -.5; --y: -.866; --delay: .6s">
+          <div class="tile-body"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
       </div>
     </div>
   </body>

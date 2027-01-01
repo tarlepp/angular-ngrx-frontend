@@ -28,6 +28,7 @@ test('navigates from the landing page to the login form', async ({ page }) => {
   await page.goto('/');
   expect((await backendVersion).ok()).toBe(true);
   await expect(page.getByText('This is landing page of your application.')).toBeVisible();
+  await expect(page.locator('.app-loading')).toHaveCount(0);
   await page.locator('app-header button[mat-icon-button]').click();
   await page.getByRole('menuitem', { name: /login/i }).click();
 

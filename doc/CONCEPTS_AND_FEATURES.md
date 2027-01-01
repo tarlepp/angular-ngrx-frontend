@@ -20,6 +20,7 @@ application is built and how you can use it.
     * [Authentication](#authentication)
     * [Error](#error)
     * [Layout](#layout)
+  * [Loading screen](#loading-screen)
   * [Interceptors](#interceptors)
     * [Error interceptor](#error-interceptor)
   * [Links](#links)
@@ -154,6 +155,24 @@ used language to specified one + stores that language to `local storage`.
 
 `viewport` and `device` properties are updated automatically when user changes
 browser viewport.
+
+## Loading screen [ᐞ](#table-of-contents)
+
+<a id="loading-screen"></a>
+
+`src/index.html` contains a loading animation that is shown until the first
+page is ready. Application loads behind it, and `LoadingScreenService` hides it
+after the first navigation.
+
+* The whole animation is always shown; tiles land and stay still for a moment
+  before the ending starts. This takes 1.7 seconds, and loading time is included
+  in it. Change `LoadingScreenService.animationTime` to adjust it.
+* If loading takes longer than that, the tiles wave until the page is ready.
+* When the page is ready, the tiles explode over the edges of the screen and
+  reveal it. This takes 1.2 seconds, and the page can be used right from the
+  start of it.
+* The background follows the selected theme. If user has asked for reduced
+  motion, the tiles do not move and the screen just fades out.
 
 ## Interceptors [ᐞ](#table-of-contents)
 

@@ -13,6 +13,7 @@ This directory contains different scripts that are used during development.
     * [Regression test entrypoints](#regression-test-entrypoints)
     * [Yarn management scripts](#yarn-management-scripts)
     * [Multi-platform Docker image helper](#multi-platform-docker-image-helper)
+    * [Production image header check](#production-image-header-check)
     * [Project stats script](#project-stats-script)
     * [GitHub Actions update checker](#github-actions-update-checker)
     * [GitHub Actions workflow validation](#github-actions-workflow-validation)
@@ -49,6 +50,8 @@ the target is explicitly documented as a host-only Docker helper.
   * Manage the pinned Yarn version across the project
 * [Multi-platform Docker image helper](#multi-platform-docker-image-helper)
   * Inspect base images and build the application image with Docker Buildx
+* [Production image header check](#production-image-header-check)
+  * Start the production image and check the headers that it sends
 * [Project stats script](#project-stats-script)
   * Generate simple project statistics
 * [GitHub Actions update checker](#github-actions-update-checker)
@@ -275,6 +278,34 @@ Run the output regression checks on the Docker host with
 Docker/registry stubs without network requests or a running Docker daemon.
 The same helper can apply same-major image updates and digest refreshes with
 `make docker-image-update-pins`; see the Docker guide for automated PR setup.
+
+### Production image header check [ᐞ](#table-of-contents)
+
+<a id="production-image-header-check"></a>
+
+File: `scripts/check-production-image.py`
+
+Build the production image, and check it on the Docker host:
+
+```bash
+docker build . --target production -t angular-ngrx-frontend:production
+make check-production-image IMAGE=angular-ngrx-frontend:production
+```
+
+The script starts the image in a temporary container on a free local port,
+and removes the container afterwards. It checks security headers, caching,
+translations of every language, missing files, HTTPS behavior behind a proxy,
+and that the script policy allows every script in `index.html`. It lists all
+the problems that it finds and exits with a nonzero status.
+
+If you change these on purpose in `docker/nginx.conf`, update the expected
+values in the script too. Domains in `connect-src`, `font-src`, `img-src` and
+`style-src` can be changed freely, but those cannot be removed or allow
+everything with `*`. The script does not use a browser, so test the
+application too after changing the policy.
+
+Run its regression tests, which do not need Docker, with
+`make test-production-image`.
 
 ### Project stats script [ᐞ](#table-of-contents)
 

@@ -102,7 +102,7 @@ TOOL_TARGETS = lint lint-ts lint-scss lint-md fix fix-ts fix-scss fix-md \
 	cve-yarn-context cve-yarn-audit test-scripts \
 	test-pre-pr-checks test-yarn-upgrade test-project-stats test-action-updates \
 	test-workflows test-main-ci test-shell test-workflow-audit test-workflow-validator-pins test-ci-summary test-ci-classification test-dependabot-pr-status test-dependency-pr-consolidation test-auto-rebase \
-	test-cve-source test-skill-prs test-make-entrypoints test-node-version-drift test-local-certificates
+	test-cve-source test-skill-prs test-make-entrypoints test-node-version-drift test-local-certificates test-production-image
 
 SCRIPT_REGRESSION_TESTS = $(filter-out test-scripts test-headless,$(filter test-%,$(TOOL_TARGETS)))
 
@@ -191,6 +191,7 @@ test-skill-prs: ## Test skill conflict automation
 test-make-entrypoints: ## Test Make routing, contexts, and argument forwarding
 test-node-version-drift: ## Test Docker and CI Node version pin alignment
 test-local-certificates: ## Test local HTTPS certificate creation and renewal
+test-production-image: ## Test the production image header check
 
 COMMAND_lint = $(MAKE) lint-ts lint-scss lint-md check-skills
 COMMAND_lint-ts = yarn run lint:ts
@@ -273,11 +274,12 @@ COMMAND_test-skill-prs = python3 scripts/tests/update-skill-prs.py
 COMMAND_test-make-entrypoints = python3 scripts/tests/make-entrypoints.py
 COMMAND_test-node-version-drift = python3 scripts/node-version-drift.py && python3 scripts/tests/node-version-drift.py
 COMMAND_test-local-certificates = python3 scripts/tests/local-certificates.py
+COMMAND_test-production-image = python3 scripts/tests/check-production-image.py
 
 HOST_TARGETS = bash fish start-immutable start-production stop start-build \
 	docker-kill-containers docker-remove-containers docker-remove-images trust-ssl-cert \
 	docker-image-digest docker-image-verify-pins docker-image-updates docker-image-update-pins \
-	docker-builder-platforms docker-setup-qemu docker-build-platform docker-build-multi-platform test-docker-images
+	docker-builder-platforms docker-setup-qemu docker-build-platform docker-build-multi-platform check-production-image test-docker-images
 .PHONY: $(HOST_TARGETS) start yarn upgrade
 $(HOST_TARGETS):
 	$(call RUN_HOST,$(HOST_COMMAND_$@))
@@ -306,6 +308,7 @@ docker-builder-platforms: ## Show platforms supported by Buildx
 docker-setup-qemu: ## Install QEMU on the Docker host (PLATFORMS=...)
 docker-build-platform: ## Build and load one platform (PLATFORM=...)
 docker-build-multi-platform: ## Build and push multiple platforms (PLATFORMS=... TAG=...)
+check-production-image: ## Check headers of a built production image (IMAGE=...)
 test-docker-images: ## Run isolated Docker helper regressions on the Docker host
 
 HOST_COMMAND_bash = docker compose exec node bash
@@ -326,6 +329,7 @@ HOST_COMMAND_docker-builder-platforms = ./scripts/docker-images.sh platforms
 HOST_COMMAND_docker-setup-qemu = ./scripts/docker-images.sh setup-qemu
 HOST_COMMAND_docker-build-platform = ./scripts/docker-images.sh build
 HOST_COMMAND_docker-build-multi-platform = ./scripts/docker-images.sh push
+HOST_COMMAND_check-production-image = python3 scripts/check-production-image.py "$$IMAGE"
 HOST_COMMAND_test-docker-images = bash scripts/tests/docker-images.sh
 
 yarn: ## Compatibility prefix for make yarn upgrade

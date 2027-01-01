@@ -113,7 +113,13 @@
     "vitest": "5.1.2"
   },
   "resolutions": {
-    "micromark-extension-math/katex": "0.18.11"
+    "@jsverse/transloco-keys-manager/glob": "15.0.21",
+    "cheerio-select/css-what": "8.1.0",
+    "cheerio/parse5": "8.1.1",
+    "css-select/css-what": "8.1.0",
+    "micromark-extension-math/katex": "0.18.11",
+    "parse5-htmlparser2-tree-adapter/parse5": "8.1.1",
+    "parse5-parser-stream/parse5": "8.1.1"
   },
   "snyk": true
 }

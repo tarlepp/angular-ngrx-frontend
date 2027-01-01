@@ -30,15 +30,11 @@ if name == "curl":
     if args != ["-fsSL", "https://api.github.com/repos/yarnpkg/berry/releases/latest"]:
         sys.exit(2)
     print(json.dumps({"tag_name": os.environ.get("LATEST_TAG", "@yarnpkg/cli/4.99.0")}))
-elif name == "npm" and len(args) == 3 and args[:2] == ["pkg", "set"]:
-    key, value = args[2].split("=", 1)
-    if key != "packageManager":
-        sys.exit(2)
-    package = json.loads(Path("package.json").read_text())
-    package[key] = value
-    Path("package.json").write_text(json.dumps(package) + "\\n")
 elif name == "yarn" and len(args) == 3 and args[:2] == ["set", "version"]:
     version = args[2]
+    package = json.loads(Path("package.json").read_text())
+    package["packageManager"] = "yarn@" + version
+    Path("package.json").write_text(json.dumps(package) + "\\n")
     releases = Path(".yarn/releases")
     releases.mkdir(parents=True, exist_ok=True)
     (releases / ("yarn-" + version + ".cjs")).write_text("fixture\\n")
@@ -64,7 +60,7 @@ class YarnUpgradeTests(unittest.TestCase):
             shutil.copy2(SCRIPTS / name, scripts / name)
         self.bin = self.root / "bin"
         self.bin.mkdir()
-        for name in ("curl", "npm", "yarn", "corepack"):
+        for name in ("curl", "yarn", "corepack"):
             stub = self.bin / name
             stub.write_text(STUB, encoding="utf-8")
             stub.chmod(0o755)
@@ -108,7 +104,6 @@ class YarnUpgradeTests(unittest.TestCase):
         result = self.run_script("yarn-upgrade.sh", "4.20.0")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls(), [
-            ["npm", "pkg", "set", "packageManager=yarn@4.20.0"],
             ["yarn", "set", "version", "4.20.0"],
             ["corepack", "prepare", "yarn@4.20.0", "--activate"],
             ["yarn", "--version"],
@@ -146,7 +141,7 @@ class YarnUpgradeTests(unittest.TestCase):
         result = self.run_script("update-yarn.sh", "4.20.0")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assert_version_files("4.20.0")
-        self.assertEqual(self.calls()[0], ["npm", "pkg", "set", "packageManager=yarn@4.20.0"])
+        self.assertEqual(self.calls()[0], ["yarn", "set", "version", "4.20.0"])
 
     def test_activation_mismatch_does_not_report_success(self):
         result = self.run_script("yarn-upgrade.sh", "4.20.0", ACTIVE_VERSION="4.1.0")
@@ -157,7 +152,7 @@ class YarnUpgradeTests(unittest.TestCase):
     def test_failed_upgrade_step_stops_later_commands(self):
         result = self.run_script("yarn-upgrade.sh", "4.20.0", FAIL_COMMAND="yarn:set")
         self.assertEqual(result.returncode, 7)
-        self.assertEqual([call[0] for call in self.calls()], ["npm", "yarn"])
+        self.assertEqual([call[0] for call in self.calls()], ["yarn"])
         self.assertNotIn("is configured and active", result.stdout)
 
 

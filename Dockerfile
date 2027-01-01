@@ -53,7 +53,10 @@ COPY requirements-python-lint.txt ./
 COPY requirements-python-typecheck.txt ./
 COPY Makefile package.json ./
 
-RUN APP_IMAGE_BUILD=1 make EXECUTION_ENV=image bootstrap-corepack
+# npm is needed only to install Corepack. Remove it afterwards, because the
+# packages bundled with it get security fixes later than the project's own.
+RUN APP_IMAGE_BUILD=1 make EXECUTION_ENV=image bootstrap-corepack \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 # Copy source code to container
 COPY . .

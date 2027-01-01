@@ -1,7 +1,7 @@
 # What is this?
 
 This document contains information about main concepts and features how this
-application is build and how you can use it.
+application is built and how you can use it.
 
 ## Table of Contents [ᐞ](#table-of-contents)
 

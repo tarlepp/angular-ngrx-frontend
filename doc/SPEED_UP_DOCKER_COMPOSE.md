@@ -1,6 +1,6 @@
 # What is this?
 
-This document contains information about how you can speed up docker-compos
+This document contains information about how you can speed up docker-compose
 usage in development stage.
 
 ## Table of Contents [ᐞ](#table-of-contents)
@@ -29,7 +29,7 @@ will be quite slow.
 
 <a id="environments-with-problems"></a>
 
-Basically Windows and Mac; with linux you should not have these problems at all.
+Basically Windows and Mac; with Linux you should not have these problems at all.
 
 ### Windows [ᐞ](#table-of-contents)
 
@@ -48,7 +48,7 @@ configuration file to help with this.
 
 <a id="mac"></a>
 
-With Mac there is a bit speed difference versus pure _*inux_ installation, but
+With Mac there is a bit speed difference versus a pure Linux installation, but
 you could try to speed that up by using [Docker for Mac Edge](https://docs.docker.com/docker-for-mac/edge-release-notes/)
 
 Some benchmark about `Docker for Mac` versus `Docker for Mac Edge` can be found

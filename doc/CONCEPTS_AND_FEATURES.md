@@ -13,8 +13,8 @@ application is build and how you can use it.
     * [@angular/material](#angularmaterial)
     * [@angular/flex-layout](#angularflex-layout)
     * [@auth0/angular-jwt](#auth0angular-jwt)
+    * [@jsverse/transloco](#jsversetransloco)
     * [@ngrx/store](#ngrxstore)
-    * [@ngx-translate/core](#ngx-translatecore)
     * [ngx-webstorage](#ngx-webstorage)
   * [Application stores](#application-stores)
     * [Authentication](#authentication)
@@ -66,6 +66,14 @@ Helper library for handling JWTs in Angular 2+ apps.
 
 * [Website](https://github.com/auth0/angular2-jwt)
 
+### @jsverse/transloco [ᐞ](#table-of-contents)
+
+<a id="jsversetransloco"></a>
+
+The internationalization (i18n) library for Angular.
+
+* [Website](https://github.com/jsverse/transloco)
+
 ### @ngrx/store [ᐞ](#table-of-contents)
 
 <a id="ngrxstore"></a>
@@ -75,14 +83,6 @@ Redux. Store is a controlled state container designed to help write performant,
 consistent applications on top of Angular.
 
 * [Website](https://ngrx.io/guide/store)
-
-### @ngx-translate/core [ᐞ](#table-of-contents)
-
-<a id="ngx-translatecore"></a>
-
-The internationalization (i18n) library for Angular.
-
-* [Website](http://www.ngx-translate.com/)
 
 ### ngx-webstorage [ᐞ](#table-of-contents)
 
@@ -149,7 +149,7 @@ are still useful and you should use those.
 * `device<Device>`, what kind of "device" user is using. This is determined
 by `Viewports` constant.
 
-When `language` property is changed it triggers `@ngx-translate/core` to change
+When `language` property is changed it triggers `@jsverse/transloco` to change
 used language to specified one + stores that language to `local storage`.
 
 `viewport` and `device` properties are updated automatically when user changes
@@ -180,8 +180,8 @@ so that error is shown within Angular Material snackbar.
 * [@angular/material](https://material.angular.io/)
 * [@angular/flex-layout](https://github.com/angular/flex-layout)
 * [@auth0/angular-jwt](https://github.com/auth0/angular2-jwt)
+* [@jsverse/transloco](https://github.com/jsverse/transloco)
 * [@ngrx/store](https://ngrx.io/guide/store)
-* [@ngx-translate/core](http://www.ngx-translate.com/)
 * [ngx-webstorage](https://github.com/PillowPillow/ng2-webstorage)
 
 ---

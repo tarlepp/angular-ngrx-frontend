@@ -83,7 +83,6 @@
     "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "22.3.4",
     "@angular/language-service": "22.3.4",
-    "@bartholomej/ngx-translate-extract": "8.0.2",
     "@eslint/js": "10.0.1",
     "@ngrx/eslint-plugin": "22.0.1",
     "@playwright/test": "1.66.1",

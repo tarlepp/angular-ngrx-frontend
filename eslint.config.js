@@ -6,6 +6,46 @@ const { defineConfig } = require('eslint/config');
 const angular = require('angular-eslint');
 const ngrx = require('@ngrx/eslint-plugin');
 const stylistic = require('@stylistic/eslint-plugin');
+
+const namingConvention = [
+  {
+    'selector': 'default',
+    'format': [
+      'camelCase'
+    ]
+  },
+  {
+    'selector': 'enumMember',
+    'format': [
+      'UPPER_CASE'
+    ]
+  },
+  {
+    'selector': 'objectLiteralProperty',
+    'format': [
+      'camelCase'
+    ]
+  },
+  {
+    'selector': 'typeParameter',
+    'format': [
+      'PascalCase',
+      'UPPER_CASE'
+    ]
+  },
+  {
+    'selector': [
+      'class',
+      'enum',
+      'interface',
+      'typeAlias'
+    ],
+    'format': [
+      'PascalCase'
+    ]
+  }
+];
+
 module.exports = defineConfig(
   {
     files: ['**/*.ts'],
@@ -129,45 +169,7 @@ module.exports = defineConfig(
           'prefer': 'no-type-imports'
         }
       ],
-      '@typescript-eslint/naming-convention': [
-        'error',
-        {
-          'selector': 'default',
-          'format': [
-            'camelCase'
-          ]
-        },
-        {
-          'selector': 'enumMember',
-          'format': [
-            'UPPER_CASE'
-          ]
-        },
-        {
-          'selector': 'objectLiteralProperty',
-          'format': [
-            'camelCase'
-          ]
-        },
-        {
-          'selector': 'typeParameter',
-          'format': [
-            'PascalCase',
-            'UPPER_CASE'
-          ]
-        },
-        {
-          'selector': [
-            'class',
-            'enum',
-            'interface',
-            'typeAlias'
-          ],
-          'format': [
-            'PascalCase'
-          ]
-        }
-      ],
+      '@typescript-eslint/naming-convention': ['error', ...namingConvention],
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'off',
       '@typescript-eslint/no-inferrable-types': [
@@ -235,6 +237,30 @@ module.exports = defineConfig(
       'no-param-reassign': 'error',
       'no-redeclare': 'error',
       'no-unused-vars': 'off',
+    },
+  },
+  // Browser tests
+  {
+    files: ['e2e/**/*.ts', 'playwright.config.ts'],
+    rules: {
+      // Names that need quotes are paths and HTTP headers of the mocked backend
+      '@typescript-eslint/naming-convention': [
+        'error',
+        ...namingConvention,
+        {
+          'selector': 'objectLiteralProperty',
+          'modifiers': ['requiresQuotes'],
+          'format': null
+        }
+      ],
+      // Without `await` a test can pass before its expectation has been checked
+      '@typescript-eslint/no-floating-promises': 'error',
+      'import/no-extraneous-dependencies': [
+        'error',
+        {
+          'devDependencies': true
+        }
+      ],
     },
   },
   {

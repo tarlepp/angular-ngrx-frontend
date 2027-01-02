@@ -51,7 +51,7 @@ export const mockBackend = async (page: Page, changes: MockResponses = {}): Prom
   await page.route('**/assets/config/config.dev.local.json?*', route => route.fulfill({
     json: { apiUrl, tokenUrl: `${apiUrl}/v1/auth/get_token` },
   }));
-  await page.route(`${apiUrl}/**`, route => {
+  await page.route(`${apiUrl}/**`, (route) => {
     const { pathname } = new URL(route.request().url());
     const response = changes[pathname] ?? responses[pathname];
 

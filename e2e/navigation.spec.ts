@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 test('navigates from the landing page to the login form', async ({ page }) => {
-  const unexpectedApiRequests: string[] = [];
-  const externalRequests: string[] = [];
+  const unexpectedApiRequests: Array<string> = [];
+  const externalRequests: Array<string> = [];
 
-  page.on('request', request => {
+  page.on('request', (request) => {
     const url = new URL(request.url());
     if (url.protocol.startsWith('http') && url.hostname !== '127.0.0.1') {
       externalRequests.push(request.url());
@@ -17,7 +17,7 @@ test('navigates from the landing page to the login form', async ({ page }) => {
       tokenUrl: 'http://127.0.0.1:4311/v1/auth/get_token',
     },
   }));
-  await page.route('http://127.0.0.1:4311/**', route => {
+  await page.route('http://127.0.0.1:4311/**', (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === '/version') {
       return route.fulfill({

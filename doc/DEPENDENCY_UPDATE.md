@@ -16,6 +16,7 @@ application.
   * [Major version update](#major-version-update)
   * [Other updates](#other-updates)
     * [Automated Dependabot consolidation](#automated-dependabot-consolidation)
+    * [Version overrides](#version-overrides)
   * [CVE remediation evidence](#cve-remediation-evidence)
   * [External links and resources](#external-links-and-resources)
 
@@ -122,6 +123,24 @@ write permission to publish updates to workflow files. The workflow's
 missing or failing reports are listed as exclusions in the job summary. See the
 [script guide](../scripts/README.md#dependabot-pr-consolidation) for the
 eligibility and update behavior.
+
+### Version overrides [ᐞ](#table-of-contents)
+
+<a id="version-overrides"></a>
+
+The `resolutions` field in `package.json` makes a dependency use a newer
+version of a package than it asks for. Use it only for a security fix that no
+normal update provides, and test the dependency that uses the package.
+
+The `glob`, `css-what`, and `parse5` overrides are for
+`@jsverse/transloco-keys-manager`, directly or through `cheerio`. When either
+of them is updated, remove the overrides that are no longer needed, and run
+`make install` and `make extract-translations`.
+
+Do not override `domutils` to version 4 while `cheerio` uses version 3. The
+translation tool then fails on templates that have
+[Transloco comment markers](https://github.com/jsverse/transloco/tree/master/libs/transloco-keys-manager)
+inside a `transloco` container.
 
 ## CVE remediation evidence [ᐞ](#table-of-contents)
 

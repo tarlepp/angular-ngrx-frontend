@@ -1,6 +1,26 @@
-import { expect, test } from '@playwright/test';
+import { expect, Locator, test } from '@playwright/test';
 
 import { createToken, logIn, mockBackend, MockResponses, openMenu, submitLoginForm } from './backend';
+
+/**
+ * Returns the contrast ratio between the text of an element and the background
+ * of the login form, as WCAG defines it: at least 4.5 is needed for normal text.
+ */
+const getContrast = (element: Locator): Promise<number> => element.evaluate((node: Element): number => {
+  const luminance = (color: string): number => {
+    const [red, green, blue] = color.match(/[\d.]+/g)!.map((value: string): number => {
+      const channel = Number(value) / 255;
+
+      return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const text = luminance(getComputedStyle(node).color);
+  const background = luminance(getComputedStyle(node.closest('.login-container')!).backgroundColor);
+
+  return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
+});
 
 test('allows to submit the login form only when it is valid', async ({ page }) => {
   await mockBackend(page);
@@ -19,6 +39,52 @@ test('allows to submit the login form only when it is valid', async ({ page }) =
 
   await username.fill('arnold');
   await expect(submit).toBeEnabled();
+});
+
+test('shows readable errors for the login form', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/auth/login');
+
+  await page.locator('input[formcontrolname="username"]').fill('a');
+  await page.locator('input[formcontrolname="password"]').focus();
+  await page.locator('input[formcontrolname="password"]').blur();
+
+  const errors = page.locator('app-login mat-error');
+
+  await expect(errors).toHaveCount(2);
+
+  // Whole text needs to be above the next field
+  const error = await errors.first().boundingBox();
+  const nextField = await page.locator('app-login mat-form-field').last().boundingBox();
+
+  expect(error!.y + error!.height).toBeLessThanOrEqual(nextField!.y);
+
+  for (const element of await errors.all()) {
+    expect(await getContrast(element)).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+test('fits the login form on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await mockBackend(page);
+  await page.goto('/auth/login');
+  await expect(page.locator('app-login form')).toBeVisible();
+
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+
+  expect(scrollWidth).toBe(clientWidth);
+});
+
+test('allows password managers to fill the login form', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/auth/login');
+
+  await expect(page.locator('input[formcontrolname="username"]')).toHaveAttribute('autocomplete', 'username');
+  await expect(page.locator('input[formcontrolname="password"]')).toHaveAttribute('autocomplete', 'current-password');
+  await expect(page.locator('app-login form')).not.toHaveAttribute('autocomplete', 'off');
 });
 
 test('logs the user in and keeps the session after a reload', async ({ page }) => {

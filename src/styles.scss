@@ -42,6 +42,10 @@ $dark-accent-color-contrast: mat.m2-get-contrast-color-from-palette(palette.$app
 $dark-warn-color: mat.m2-get-color-from-palette(map.get($dark-color-config, warn), vars.$dark-hue-warn);
 $dark-warn-color-contrast: mat.m2-get-contrast-color-from-palette(palette.$app-palette-warn, vars.$dark-hue-warn);
 
+// Form field error colors of the dark theme, the lighter one is for labels on hovered and focused fields
+$dark-error-color: mat.m2-get-color-from-palette(palette.$app-palette-warn, A200);
+$dark-error-color-active: mat.m2-get-color-from-palette(palette.$app-palette-warn, A100);
+
 // Include the light theme styles (color and default density) - This is for the baseline
 @include mat.all-component-themes(theme.$light-theme);
 
@@ -87,6 +91,25 @@ body {
 .dark-theme {
   // Include the dark theme styles (color and default density)
   @include mat.all-component-colors(theme.$dark-theme);
+
+  // Default warn color is too dark to be read on the dark background
+  @include mat.form-field-overrides((
+    error-text-color: $dark-error-color,
+    filled-error-label-text-color: $dark-error-color,
+    filled-error-hover-label-text-color: $dark-error-color-active,
+    filled-error-focus-label-text-color: $dark-error-color-active,
+    filled-error-caret-color: $dark-error-color,
+    filled-error-active-indicator-color: $dark-error-color,
+    filled-error-hover-active-indicator-color: $dark-error-color,
+    filled-error-focus-active-indicator-color: $dark-error-color,
+    outlined-error-label-text-color: $dark-error-color,
+    outlined-error-hover-label-text-color: $dark-error-color,
+    outlined-error-focus-label-text-color: $dark-error-color,
+    outlined-error-caret-color: $dark-error-color,
+    outlined-error-outline-color: $dark-error-color,
+    outlined-error-hover-outline-color: $dark-error-color,
+    outlined-error-focus-outline-color: $dark-error-color,
+  ));
 
   /**
   * You can use these `--theme-*` in component specified SCSS files just by

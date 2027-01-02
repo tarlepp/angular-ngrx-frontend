@@ -249,7 +249,7 @@ make test               # Run unit tests and watch for changes
 make test-headless      # Run unit tests once
 make e2e-install-deps   # Install Chromium system libraries (requires root)
 make e2e-install        # Download Playwright Chromium
-make e2e                # Run the browser smoke test
+make e2e                # Run the browser tests
 make lint               # Run the aggregate lint suite
 make fix                # Run supported auto-fixes
 make extract-translations
@@ -262,11 +262,12 @@ make protect-dependencies
 make version
 ```
 
-The browser test starts a separate server on port `4300` and mocks its backend
-version response. Install the system libraries and browser in the development
-container before running it; system package installation requires elevated
-privileges and may prompt for authentication. Container recreation may require
-installing them again. It does not test a live backend.
+The browser tests cover navigation, login and logout, the profile page, and
+changing the language. They start a separate server on port `4300` and mock all
+backend responses, so they do not test a live backend. Install the system
+libraries and browser in the development container before running them; system
+package installation requires elevated privileges and may prompt for
+authentication. Container recreation may require installing them again.
 
 `make ng` is a help-only target, not a generic Angular CLI argument-forwarder.
 

@@ -35,8 +35,11 @@ incidental internal calls.
 Application specs live in a `__tests__` folder next to the code they test, for
 example
 [`authentication.reducer.spec.ts`](../../../src/app/store/authentication/__tests__/authentication.reducer.spec.ts).
-Playwright browser tests live in [`e2e/`](../../../e2e/); their smoke test
-mocks the backend and does not verify a live backend contract.
+Playwright browser tests live in [`e2e/`](../../../e2e/). They
+mock the backend with the shared helpers in
+[`backend.ts`](../../../e2e/backend.ts) and do not verify a live backend
+contract. Use the keyboard for submenus, because a submenu closes if the mouse
+passes over another menu item.
 
 ## Workflow [ᐞ](#table-of-contents)
 

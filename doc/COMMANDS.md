@@ -107,7 +107,7 @@ local mode selects or skips hosted CI jobs.
 
 ```bash
 make lint               # Run TypeScript, SCSS, and Markdown linting
-make lint-ts            # Run Angular/TypeScript linting
+make lint-ts            # Lint the application and browser tests
 make lint-scss          # Run SCSS linting with stylelint
 make lint-shell         # Lint standalone shell scripts with ShellCheck
 make lint-md            # Run markdownlint for all tracked Markdown files

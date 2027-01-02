@@ -628,9 +628,9 @@ Add `SPEC=<path or glob>` to run only matching spec files.
 Playwright configuration lives in `playwright.config.ts`, with tests in `e2e/`.
 Run `make e2e-install-deps` to install system libraries with elevated privileges,
 then `make e2e-install` to download Chromium and `make e2e` to run the tests.
-The isolated server uses port `4300`; the smoke test mocks the backend version
-response rather than testing a live backend. The existing CI unit-test job also
-runs this browser test.
+The isolated server uses port `4300`; the tests mock backend responses with the
+helpers in `e2e/backend.ts` rather than testing a live backend. The existing CI
+unit-test job also runs these browser tests.
 
 ## Common issues and notes [ᐞ](#table-of-contents)
 

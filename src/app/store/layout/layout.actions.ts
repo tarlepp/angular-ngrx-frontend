@@ -50,6 +50,16 @@ const scrollToTop = createAction(LayoutType.SCROLL_TO_TOP);
 // Action to trigger `language`, `locale` and `timezone` change in application
 const updateLocalization = createAction(LayoutType.UPDATE_LOCALIZATION, props<{ localization: LocalizationInterface }>());
 
+/**
+ * Same as above, but with the localization that logged in user has in his/her
+ * account. Store remembers that this has been done, so that a language that
+ * user changes after that isn't replaced when the page is reloaded.
+ */
+const updateUserLocalization = createAction(
+  LayoutType.UPDATE_USER_LOCALIZATION,
+  props<{ localization: LocalizationInterface }>(),
+);
+
 const snackbarMessage = createAction(
   LayoutType.SNACKBAR_MESSAGE,
   props<{ message: string, duration?: number, params?: DictionaryInterface<string> }>(),
@@ -80,6 +90,7 @@ export const layoutActions = {
   scrollTo,
   scrollToTop,
   updateLocalization,
+  updateUserLocalization,
   snackbarMessage,
   clearScrollTo,
   changeViewport,

@@ -152,7 +152,11 @@ are still useful and you should use those.
 by `Viewports` constant.
 
 When `language` property is changed it triggers `@jsverse/transloco` to change
-used language to specified one + stores that language to `local storage`.
+used language to specified one + stores that language to `session storage`.
+Login changes the language to the one in the user's account. If the user changes
+it after that, the choice is kept when the page is reloaded, until the next login
+or logout. It is not saved to the account, so a new tab uses the language of the
+account.
 
 `viewport` and `device` properties are updated automatically when user changes
 browser viewport.

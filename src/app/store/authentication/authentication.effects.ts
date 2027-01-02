@@ -3,7 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { marker } from '@jsverse/transloco-keys-manager/marker';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Action } from '@ngrx/store';
+import { concatLatestFrom } from '@ngrx/operators';
+import { Action, Store } from '@ngrx/store';
 import { from, Observable, of } from 'rxjs';
 import { catchError, exhaustMap, map, mergeMap, switchMap, tap } from 'rxjs/operators';
 
@@ -17,6 +18,7 @@ import {
   AuthenticationProfileTypes,
   AuthenticationType,
   layoutActions,
+  layoutSelectors,
   versionActions,
   VersionType,
 } from 'src/app/store';
@@ -25,6 +27,7 @@ import {
 export class AuthenticationEffects {
   private readonly actions$: Actions = inject(Actions);
   private readonly router: Router = inject(Router);
+  private readonly store: Store = inject(Store);
   private readonly authService: AuthenticationService = inject(AuthenticationService);
   private readonly snackbarService: SnackbarService = inject(SnackbarService);
 
@@ -36,7 +39,7 @@ export class AuthenticationEffects {
    *
    * If the login request is successfully this effect will trigger following
    * store actions;
-   *  - layoutActions.updateLocalization
+   *  - layoutActions.updateUserLocalization
    *  - authenticationActions.loginSuccess
    *
    * First one of these will update application localization data so that user
@@ -81,14 +84,17 @@ export class AuthenticationEffects {
    * profile information from backend.
    *
    * This effect will be also triggered if/when user reloads application page
-   * manually if user token that is stored to local storage is valid one.
+   * manually if user token that is stored to local storage is valid one. In that
+   * case localization of the user is already in use, and we don't want to
+   * replace the language that he/she might have changed after the login.
    */
   private loginSuccessEffect$: Observable<Action<AuthenticationLoginSuccessTypes>> = createEffect(
     (): Observable<Action<AuthenticationLoginSuccessTypes>> => this.actions$.pipe(
       ofType(authenticationActions.loginSuccess),
       map((action): UserDataInterface => action.userData),
-      mergeMap((userData: UserDataInterface): Array<Action<AuthenticationLoginSuccessTypes>> => [
-        layoutActions.updateLocalization({ localization: userData.localization }),
+      concatLatestFrom((): Observable<boolean> => this.store.select(layoutSelectors.selectIsUserLocalizationUsed)),
+      mergeMap(([userData, isUserLocalizationUsed]: [UserDataInterface, boolean]): Array<Action<AuthenticationLoginSuccessTypes>> => [
+        ...(isUserLocalizationUsed ? [] : [layoutActions.updateUserLocalization({ localization: userData.localization })]),
         authenticationActions.profile(),
       ]),
     ),

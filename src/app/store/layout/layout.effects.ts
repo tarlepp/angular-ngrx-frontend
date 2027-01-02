@@ -21,9 +21,10 @@ export class LayoutEffects {
 
   // noinspection JSUnusedLocalSymbols
   /**
-   * NgRx effect for `layoutActions.updateLocalization` action, within this
-   * we are actually switching this original action observable to multiple
-   * new action observables which are making following;
+   * NgRx effect for `layoutActions.updateLocalization` and
+   * `layoutActions.updateUserLocalization` actions, within this we are
+   * actually switching this original action observable to multiple new action
+   * observables which are making following;
    *  1) Change language.
    *  2) Change locale.
    *  3) Change timezone.
@@ -32,7 +33,7 @@ export class LayoutEffects {
    */
   private updateLocalizationEffect$: Observable<Action<LocalizationTypes>> = createEffect(
     (): Observable<Action<LocalizationTypes>> => this.actions$.pipe(
-      ofType(layoutActions.updateLocalization),
+      ofType(layoutActions.updateLocalization, layoutActions.updateUserLocalization),
       map((action): LocalizationInterface => action.localization),
       mergeMap((localization: LocalizationInterface): Array<Action<LocalizationTypes>> => [
         layoutActions.changeLanguage({ language: localization.language }),

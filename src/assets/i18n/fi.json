@@ -11,6 +11,7 @@
       }
     },
     "footer": {
+      "issues": "Tiketit",
       "version": {
         "backend": "Rajapinnan versio",
         "frontend": "Sovelluksen versio"

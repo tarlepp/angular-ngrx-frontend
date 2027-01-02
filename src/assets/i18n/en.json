@@ -30,6 +30,15 @@
       },
       "title": "Angular NgRx frontend"
     },
+    "landing": {
+      "device": {
+        "desktop": "desktop",
+        "mobile": "mobile",
+        "tablet": "tablet"
+      },
+      "layout": "You are currently using this application in {{ device }} mode, and the viewport is {{ viewport }}.",
+      "text": "This is the landing page of your application."
+    },
     "oops": {
       "link": "Back to homepage - let's hope everything works...",
       "subtitle": "Damn gerbils have stopped running again! Someone has been dispatched to poke them with a sharp stick.",

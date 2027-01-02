@@ -30,6 +30,15 @@
       },
       "title": "Angular NgRx frontend"
     },
+    "landing": {
+      "device": {
+        "desktop": "työpöytä",
+        "mobile": "mobiili",
+        "tablet": "tabletti"
+      },
+      "layout": "Käytät sovellusta nyt {{ device }}tilassa, ja näkymän koko on {{ viewport }}.",
+      "text": "Tämä on sovelluksesi etusivu."
+    },
     "oops": {
       "link": "Takaisin etusivulle - toivotaan että kaikki toimii...",
       "subtitle": "Hiton gerbiilit ovat lakanneet taas juoksemasta! Joku on lähetetty tökkäämään niitä terävällä tikulla.",

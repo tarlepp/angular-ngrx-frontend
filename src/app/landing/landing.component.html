@@ -1,9 +1,12 @@
 <div class="padding-vertical-quarter padding-horizontal">
-  <p>
-    This is landing page of your application.
-  </p>
+  <p>{{ 'component.landing.text' | transloco }}</p>
 
-  <p>
-    You're currently using this application in <em>{{ device$ | async }}</em> mode and using viewport: <em>{{ viewport$ | async }}</em>.
-  </p>
+  @if ({ device: device$ | async, viewport: viewport$ | async }; as layout) {
+    <p>
+      {{ 'component.landing.layout' | transloco: {
+        device: 'component.landing.device.' + layout.device | transloco,
+        viewport: layout.viewport
+      } }}
+    </p>
+  }
 </div>

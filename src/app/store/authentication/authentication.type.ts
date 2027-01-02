@@ -21,4 +21,4 @@ export type AuthenticationProfileTypes = AuthenticationType.PROFILE_SUCCESS
   | AuthenticationType.PROFILE_FAILURE;
 
 export type AuthenticationLoginSuccessTypes = AuthenticationType.PROFILE
-  | LayoutType.UPDATE_LOCALIZATION;
+  | LayoutType.UPDATE_USER_LOCALIZATION;

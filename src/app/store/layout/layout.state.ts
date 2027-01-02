@@ -19,6 +19,10 @@ import { Device, Language, Locale, Theme, Viewport } from 'src/app/shared/enums'
  *    Current timezone that is used within application, this will affect to
  *    time, date and datetime formatting.
  *
+ *  isUserLocalizationUsed
+ *    Has localization of the logged in user's account been taken into use
+ *    already. After that user can change it, eg. by changing the language.
+ *
  *  viewport
  *    Current viewport definition of user browser who is using application.
  *
@@ -42,6 +46,7 @@ export interface LayoutState {
   language: Language;
   locale: Locale;
   timezone: string;
+  isUserLocalizationUsed: boolean;
   viewport: Viewport;
   device: Device;
   isDesktop: boolean;

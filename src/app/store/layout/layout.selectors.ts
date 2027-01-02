@@ -24,6 +24,7 @@ const selectTheme = createSelector(selectFeature, (state: LayoutState): Theme =>
 const selectLanguage = createSelector(selectFeature, (state: LayoutState): Language => state.language);
 const selectLocale = createSelector(selectFeature, (state: LayoutState): Locale => state.locale);
 const selectTimezone = selectStringValue(selectFeature, 'timezone');
+const selectIsUserLocalizationUsed = selectBooleanValue(selectFeature, 'isUserLocalizationUsed');
 const selectViewport = createSelector(selectFeature, (state: LayoutState): Viewport => state.viewport);
 const selectDevice = createSelector(selectFeature, (state: LayoutState): Device => state.device);
 const selectIsMobile = selectBooleanValue(selectFeature, 'isMobile');
@@ -56,6 +57,7 @@ export const layoutSelectors = {
   selectLanguage,
   selectLocale,
   selectTimezone,
+  selectIsUserLocalizationUsed,
   selectViewport,
   selectDevice,
   selectIsMobile,

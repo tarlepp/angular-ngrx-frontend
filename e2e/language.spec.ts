@@ -46,3 +46,34 @@ test('uses the language of the user after login', async ({ page }) => {
   await openMenu(page);
   await expect(page.getByRole('menuitem', { name: 'Kirjaudu ulos' })).toBeVisible();
 });
+
+test('keeps the language that a logged in user has changed after a reload', async ({ page }) => {
+  await mockBackend(page);
+  await logIn(page);
+  await changeToFinnish(page);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fi');
+
+  await page.reload();
+  await expect(page.locator('app-header small')).toHaveText('arnold');
+  await openMenu(page);
+  await expect(page.getByRole('menuitem', { name: 'Kirjaudu ulos' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fi');
+
+  // Language of the account is used again on the next login
+  await page.getByRole('menuitem', { name: 'Kirjaudu ulos' }).click();
+  await expect(page.locator('app-header small')).toHaveCount(0);
+  await logIn(page);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('uses the language of the account in a new tab', async ({ context, page }) => {
+  await mockBackend(page, { '/v1/auth/get_token': { json: { token: createToken('fi') } } });
+  await logIn(page);
+
+  const newPage = await context.newPage();
+  await mockBackend(newPage);
+  await newPage.goto('/');
+
+  await expect(newPage.locator('app-header small')).toHaveText('arnold');
+  await expect(newPage.locator('html')).toHaveAttribute('lang', 'fi');
+});

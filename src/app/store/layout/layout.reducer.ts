@@ -8,7 +8,7 @@ import {
   ThemeValueInterface,
   ViewportValueInterface,
 } from 'src/app/shared/interfaces';
-import { layoutActions, LayoutState } from 'src/app/store';
+import { authenticationActions, layoutActions, LayoutState } from 'src/app/store';
 
 // Initial state of `Layout` store.
 const initialState: LayoutState = {
@@ -16,6 +16,7 @@ const initialState: LayoutState = {
   language: Language.DEFAULT,
   locale: Locale.DEFAULT,
   timezone: 'UTC',
+  isUserLocalizationUsed: false,
   viewport: Viewport.XL,
   device: Device.DESKTOP,
   isDesktop: true,
@@ -68,6 +69,26 @@ const reducer = createReducer(
     (state: LayoutState, { timezone }: { timezone: string }): LayoutState => ({
       ...state,
       timezone: Intl.supportedValuesOf('timeZone').includes(timezone) ? timezone : 'Europe/Helsinki',
+    }),
+  ),
+  // Reducer for `layoutActions.updateUserLocalization` action to remember that it has been done.
+  on(
+    layoutActions.updateUserLocalization,
+    (state: LayoutState): LayoutState => ({
+      ...state,
+      isUserLocalizationUsed: true,
+    }),
+  ),
+  /**
+   * Localization of the account needs to be used again on the next login, also
+   * when another user logs in or session has ended without a logout.
+   */
+  on(
+    authenticationActions.login,
+    authenticationActions.logout,
+    (state: LayoutState): LayoutState => ({
+      ...state,
+      isUserLocalizationUsed: false,
     }),
   ),
   /**

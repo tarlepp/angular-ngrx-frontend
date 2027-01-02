@@ -24,6 +24,19 @@ test('changes the language and keeps it after a reload', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'fi');
 });
 
+test('shows the landing page in the selected language', async ({ page }) => {
+  await mockBackend(page);
+  await page.goto('/');
+  await expect(page.locator('app-landing')).toContainText('in desktop mode');
+
+  await changeToFinnish(page);
+  await expect(page.locator('app-landing')).toContainText('Tämä on sovelluksesi etusivu.');
+  await expect(page.locator('app-landing')).toContainText('työpöytätilassa');
+
+  await page.setViewportSize({ width: 360, height: 640 });
+  await expect(page.locator('app-landing')).toContainText('mobiilitilassa');
+});
+
 test('requests data from backend with the selected language', async ({ page }) => {
   await mockBackend(page);
   await logIn(page);

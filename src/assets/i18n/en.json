@@ -11,6 +11,7 @@
       }
     },
     "footer": {
+      "issues": "Issues",
       "version": {
         "backend": "API version",
         "frontend": "Application version"
